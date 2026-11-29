@@ -116,7 +116,7 @@ function PasswordResetsPage() {
         title="Redefinições de senha"
         subtitle="Pedidos feitos pela tela de login. Envie o link por WhatsApp para a diarista / cliente."
         actions={
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
               className="bg-emerald-600 hover:bg-emerald-700"
@@ -164,29 +164,29 @@ function PasswordResetsPage() {
         ) : !q.data || q.data.length === 0 ? (
           <div className="p-8 text-center text-slate-500 text-sm">Sem pedidos {tab === "pending" ? "pendentes" : tab === "sent" ? "enviados" : "ignorados"}.</div>
         ) : (
-          <table className="w-full text-sm min-w-[720px]">
-            <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-              <tr>
-                <th className="text-left px-4 py-2">Pessoa</th>
-                <th className="text-left px-4 py-2">Contato</th>
-                <th className="text-left px-4 py-2">Solicitado em</th>
-                <th className="text-right px-4 py-2">Ações</th>
+          <table role="table" aria-label="Redefinições de senha" className="admin-data-table w-full text-sm min-w-[720px]">
+            <thead role="rowgroup" className="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr role="row">
+                <th role="columnheader" scope="col" className="text-left px-4 py-2">Pessoa</th>
+                <th role="columnheader" scope="col" className="text-left px-4 py-2">Contato</th>
+                <th role="columnheader" scope="col" className="text-left px-4 py-2">Solicitado em</th>
+                <th role="columnheader" scope="col" className="text-right px-4 py-2">Ações</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {q.data.map((r) => (
-                <tr key={r.id} className="border-t border-slate-100">
-                  <td className="px-4 py-3">
+                <tr role="row" key={r.id} className="border-t border-slate-100">
+                  <td role="cell" className="px-4 py-3"><span className="admin-cell-label" aria-hidden="true">Pessoa</span>
                     <div className="font-medium text-slate-800">{r.full_name || "—"}</div>
                     <div className="text-xs text-slate-500">
                       {r.is_professional ? "Diarista" : "Cliente"}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" className="px-4 py-3"><span className="admin-cell-label" aria-hidden="true">Contato</span>
                     <div>{r.email}</div>
                     <div className="text-xs text-slate-500">{r.phone || "Sem telefone"}</div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
+                  <td role="cell" className="px-4 py-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Solicitado em</span>
                     {new Date(r.created_at).toLocaleString("pt-BR")}
                     {r.handled_at && (
                       <div className="text-xs text-slate-400">
@@ -194,7 +194,7 @@ function PasswordResetsPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-wide="true" className="px-4 py-3"><span className="admin-cell-label" aria-hidden="true">Ações</span>
                     <div className="flex justify-end gap-2 flex-wrap">
                       {tab !== "sent" && (
                         <Button

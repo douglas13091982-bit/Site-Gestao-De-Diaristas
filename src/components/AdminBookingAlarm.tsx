@@ -159,7 +159,7 @@ export function AdminBookingAlarmProvider({ children }: { children: ReactNode })
       stop,
     }}>
       {ringing && (
-        <div className="sticky top-[65px] z-20 flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 md:top-0" role="status">
+        <div className="sticky top-[65px] z-20 flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 lg:top-0" role="status">
           <span className="inline-flex items-center gap-2 font-semibold">
             <BellRing className="size-4" aria-hidden="true" />
             {blocked ? "Novo agendamento · toque não reproduzido" : "Novo agendamento"}

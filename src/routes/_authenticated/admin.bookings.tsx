@@ -29,15 +29,15 @@ function BookingsList() {
       <AdminBookingSoundSettings />
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full text-sm min-w-[820px]">
-          <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-            <tr><th className="text-left p-3">Cliente</th><th className="text-left p-3">Diarista</th><th className="text-left p-3">Data</th><th className="text-left p-3">Cidade</th><th className="text-left p-3">Valor</th><th className="text-left p-3">Status</th><th className="text-left p-3">Pagamento</th></tr>
+        <table role="table" aria-label="Agendamentos" className="admin-data-table w-full text-sm min-w-[820px]">
+          <thead role="rowgroup" className="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr role="row"><th role="columnheader" scope="col" className="text-left p-3">Cliente</th><th role="columnheader" scope="col" className="text-left p-3">Diarista</th><th role="columnheader" scope="col" className="text-left p-3">Data</th><th role="columnheader" scope="col" className="text-left p-3">Cidade</th><th role="columnheader" scope="col" className="text-left p-3">Valor</th><th role="columnheader" scope="col" className="text-left p-3">Status</th><th role="columnheader" scope="col" className="text-left p-3">Pagamento</th></tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {(q.data ?? []).map((b: any) => (
-              <tr key={b.id} className="border-t border-slate-100">
-                <td className="p-3 font-medium">{b.client_email ?? "—"}</td>
-                <td className="p-3">
+              <tr role="row" key={b.id} className="border-t border-slate-100">
+                <td role="cell" className="p-3 font-medium"><span className="admin-cell-label" aria-hidden="true">Cliente</span>{b.client_email ?? "—"}</td>
+                <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Diarista</span>
                   {b.professional?.full_name ? (
                     <div className="flex items-center gap-2">
                       {b.professional.profile_photo ? (
@@ -53,11 +53,11 @@ function BookingsList() {
                     <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Aguardando</span>
                   )}
                 </td>
-                <td className="p-3 text-slate-600">{b.booking_date ?? "—"}</td>
-                <td className="p-3 text-slate-600">{b.city ?? "—"}</td>
-                <td className="p-3 font-semibold">R$ {Number(b.total_price ?? 0).toFixed(2)}</td>
-                <td className="p-3"><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100">{b.status}</span></td>
-                <td className="p-3"><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100">{b.payment_status ?? "—"}</span></td>
+                <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Data</span>{b.booking_date ?? "—"}</td>
+                <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Cidade</span>{b.city ?? "—"}</td>
+                <td role="cell" className="p-3 font-semibold"><span className="admin-cell-label" aria-hidden="true">Valor</span>R$ {Number(b.total_price ?? 0).toFixed(2)}</td>
+                <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Status</span><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100">{b.status}</span></td>
+                <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Pagamento</span><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100">{b.payment_status ?? "—"}</span></td>
               </tr>
             ))}
           </tbody>

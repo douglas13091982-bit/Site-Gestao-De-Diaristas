@@ -59,24 +59,24 @@ function AdminBlocked() {
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full text-sm min-w-[640px]">
-          <thead className="bg-slate-50 text-slate-600">
-            <tr>
-              <th className="text-left px-4 py-3">Email</th>
-              <th className="text-left px-4 py-3">Motivo</th>
-              <th className="text-left px-4 py-3">Bloqueado em</th>
-              <th className="text-right px-4 py-3">Ações</th>
+        <table role="table" aria-label="E-mails bloqueados" className="admin-data-table w-full text-sm min-w-[640px]">
+          <thead role="rowgroup" className="bg-slate-50 text-slate-600">
+            <tr role="row">
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">Email</th>
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">Motivo</th>
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">Bloqueado em</th>
+              <th role="columnheader" scope="col" className="text-right px-4 py-3">Ações</th>
             </tr>
           </thead>
-          <tbody>
-            {isLoading && <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-400">Carregando…</td></tr>}
-            {!isLoading && data?.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-400">Nenhum email bloqueado</td></tr>}
+          <tbody role="rowgroup">
+            {isLoading && <tr role="row"><td role="cell" colSpan={4} className="px-4 py-6 text-center text-slate-400">Carregando…</td></tr>}
+            {!isLoading && data?.length === 0 && <tr role="row"><td role="cell" colSpan={4} className="px-4 py-6 text-center text-slate-400">Nenhum email bloqueado</td></tr>}
             {data?.map((b: any) => (
-              <tr key={b.id} className="border-t border-slate-100">
-                <td className="px-4 py-2 font-medium">{b.email}</td>
-                <td className="px-4 py-2 text-slate-600">{b.reason ?? "—"}</td>
-                <td className="px-4 py-2 text-slate-500">{new Date(b.created_at).toLocaleString("pt-BR")}</td>
-                <td className="px-4 py-2 text-right">
+              <tr role="row" key={b.id} className="border-t border-slate-100">
+                <td role="cell" className="px-4 py-2 font-medium"><span className="admin-cell-label" aria-hidden="true">E-mail</span>{b.email}</td>
+                <td role="cell" className="px-4 py-2 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Motivo</span>{b.reason ?? "—"}</td>
+                <td role="cell" className="px-4 py-2 text-slate-500"><span className="admin-cell-label" aria-hidden="true">Bloqueado em</span>{new Date(b.created_at).toLocaleString("pt-BR")}</td>
+                <td role="cell" data-wide="true" className="px-4 py-2 text-right"><span className="admin-cell-label" aria-hidden="true">Ações</span>
                   <button onClick={() => confirm("Desbloquear este email?") && remove.mutate(b.id)} className="text-xs px-2 py-1 rounded text-red-600 hover:bg-red-50 inline-flex items-center gap-1">
                     <Trash2 className="h-3.5 w-3.5" /> Remover
                   </button>

@@ -105,7 +105,7 @@ function UsersPage() {
           <TabButton active={tab === "clients"} onClick={() => setTab("clients")} icon={Users} label="Clientes" count={clients.length} />
           <TabButton active={tab === "professionals"} onClick={() => setTab("professionals")} icon={Briefcase} label="Profissionais" count={professionals.length} />
         </div>
-        <div className="relative flex-1 min-w-[220px] max-w-md">
+        <div className="relative min-w-0 flex-1 basis-full sm:max-w-md sm:basis-56">
           <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={search}
@@ -118,42 +118,42 @@ function UsersPage() {
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full text-sm min-w-[900px]">
-          <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-            <tr>
-              <th className="text-left p-3">Usuário</th>
-              <th className="text-left p-3">Telefone</th>
-              <th className="text-left p-3">Tipo</th>
-              <th className="text-left p-3">Cidade</th>
-              <th className="text-left p-3">Status</th>
-              <th className="text-left p-3">Cadastro</th>
-              <th className="text-right p-3 pr-4">Ações</th>
+        <table role="table" aria-label="Usuários" className="admin-data-table w-full text-sm min-w-[900px]">
+          <thead role="rowgroup" className="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr role="row">
+              <th role="columnheader" scope="col" className="text-left p-3">Usuário</th>
+              <th role="columnheader" scope="col" className="text-left p-3">Telefone</th>
+              <th role="columnheader" scope="col" className="text-left p-3">Tipo</th>
+              <th role="columnheader" scope="col" className="text-left p-3">Cidade</th>
+              <th role="columnheader" scope="col" className="text-left p-3">Status</th>
+              <th role="columnheader" scope="col" className="text-left p-3">Cadastro</th>
+              <th role="columnheader" scope="col" className="text-right p-3 pr-4">Ações</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {rows.map((u) => {
               const blocked = isBlocked(u);
               return (
-                <tr key={u.id} className="border-t border-slate-100 hover:bg-slate-50/50">
-                  <td className="p-3">
+                <tr role="row" key={u.id} className="border-t border-slate-100 hover:bg-slate-50/50">
+                  <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Usuário</span>
                     <div className="font-medium text-slate-900">{u.full_name ?? "—"}</div>
                     <div className="text-xs text-slate-500">{u.email ?? "—"}</div>
                   </td>
-                  <td className="p-3 text-slate-600">{u.phone ?? "—"}</td>
-                  <td className="p-3">
+                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Telefone</span>{u.phone ?? "—"}</td>
+                  <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Tipo</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${u.is_professional ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"}`}>
                       {u.is_professional ? "Profissional" : "Cliente"}
                     </span>
                   </td>
-                  <td className="p-3 text-slate-600">{u.city ?? "—"}</td>
-                  <td className="p-3">
+                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Cidade</span>{u.city ?? "—"}</td>
+                  <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Status</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${blocked ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}`}>
                       {blocked ? "Bloqueado" : "Ativo"}
                     </span>
                   </td>
-                  <td className="p-3 text-slate-500 text-xs">{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
-                  <td className="p-3 pr-4">
-                    <div className="flex items-center justify-end gap-2">
+                  <td role="cell" className="p-3 text-slate-500 text-xs"><span className="admin-cell-label" aria-hidden="true">Cadastro</span>{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
+                  <td role="cell" data-wide="true" className="p-3 pr-4"><span className="admin-cell-label" aria-hidden="true">Ações</span>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <button onClick={() => setEditing(u)} title="Editar" className="p-1.5 rounded hover:bg-blue-50 text-blue-600"><Pencil className="h-4 w-4" /></button>
                       <button onClick={() => toggleBlock.mutate(u)} title={blocked ? "Desbloquear" : "Bloquear"} className={`p-1.5 rounded hover:bg-slate-100 ${blocked ? "text-emerald-600" : "text-slate-500"}`}>
                         {blocked ? <ShieldCheck className="h-4 w-4" /> : <Ban className="h-4 w-4" />}
@@ -178,10 +178,10 @@ function UsersPage() {
       {editing && <EditModal user={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); qc.invalidateQueries({ queryKey: ["admin-users"] }); }} />}
       {confirmDelete && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setConfirmDelete(null)}>
-          <div className="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[calc(100dvh_-_2rem)] w-full max-w-sm overflow-y-auto rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-bold text-slate-900">Excluir usuário?</h3>
             <p className="text-sm text-slate-600 mt-2">Esta ação removerá <strong>{confirmDelete.full_name ?? confirmDelete.email}</strong> permanentemente do banco.</p>
-            <div className="flex justify-end gap-2 mt-5">
+            <div className="flex flex-wrap justify-end gap-2 mt-5">
               <button onClick={() => setConfirmDelete(null)} className="px-3 py-1.5 rounded-md text-sm text-slate-600 hover:bg-slate-100">Cancelar</button>
               <button onClick={() => del.mutate(confirmDelete)} disabled={del.isPending} className="px-3 py-1.5 rounded-md text-sm bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
                 {del.isPending ? "Excluindo…" : "Excluir"}
@@ -217,7 +217,7 @@ function EditModal({ user, onClose, onSaved }: { user: Row; onClose: () => void;
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl max-w-md w-full shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[calc(100dvh_-_2rem)] w-full max-w-md overflow-y-auto rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-3 border-b">
           <h3 className="text-lg font-bold text-slate-900">Editar usuário</h3>
           <button onClick={onClose} className="p-1 rounded hover:bg-slate-100"><X className="h-4 w-4" /></button>

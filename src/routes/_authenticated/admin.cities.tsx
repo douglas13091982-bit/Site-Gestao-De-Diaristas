@@ -97,20 +97,20 @@ function AdminCities() {
       </div>
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full text-sm min-w-[640px]">
-          <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-            <tr><th className="text-left px-4 py-2">Cidade</th><th className="text-left px-4 py-2">UF</th><th className="text-left px-4 py-2">Slug</th><th className="text-left px-4 py-2">Status</th><th></th></tr>
+        <table role="table" aria-label="Cidades" className="admin-data-table w-full text-sm min-w-[640px]">
+          <thead role="rowgroup" className="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr role="row"><th role="columnheader" scope="col" className="text-left px-4 py-2">Cidade</th><th role="columnheader" scope="col" className="text-left px-4 py-2">UF</th><th role="columnheader" scope="col" className="text-left px-4 py-2">Slug</th><th role="columnheader" scope="col" className="text-left px-4 py-2">Status</th><th role="columnheader" scope="col"></th></tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {q.data?.map((c) => (
-              <tr key={c.id} className="border-t border-slate-100">
-                <td className="px-4 py-2 font-medium">{c.name}</td>
-                <td className="px-4 py-2">{c.state}</td>
-                <td className="px-4 py-2 text-slate-500">{c.slug}</td>
-                <td className="px-4 py-2">
+              <tr role="row" key={c.id} className="border-t border-slate-100">
+                <td role="cell" className="px-4 py-2 font-medium"><span className="admin-cell-label" aria-hidden="true">Cidade</span>{c.name}</td>
+                <td role="cell" className="px-4 py-2"><span className="admin-cell-label" aria-hidden="true">UF</span>{c.state}</td>
+                <td role="cell" className="px-4 py-2 text-slate-500"><span className="admin-cell-label" aria-hidden="true">Slug</span>{c.slug}</td>
+                <td role="cell" className="px-4 py-2"><span className="admin-cell-label" aria-hidden="true">Status</span>
                   <button onClick={() => toggle.mutate(c)} className={`text-xs px-2 py-0.5 rounded-full ${c.is_enabled ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}`}>{c.is_enabled ? "Ativa" : "Inativa"}</button>
                 </td>
-                <td className="px-4 py-2 text-right"><button onClick={() => confirm("Remover?") && remove.mutate(c.id)} className="text-xs text-red-600 hover:underline">Excluir</button></td>
+                <td role="cell" data-wide="true" className="px-4 py-2 text-right"><span className="admin-cell-label" aria-hidden="true">Ações</span><button onClick={() => confirm("Remover?") && remove.mutate(c.id)} className="text-xs text-red-600 hover:underline">Excluir</button></td>
               </tr>
             ))}
           </tbody>

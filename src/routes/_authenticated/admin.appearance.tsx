@@ -139,7 +139,7 @@ function AppearancePage() {
 
   return (
     <div className="p-4 md:p-8 space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <AdminPageHeader title="Aparência" subtitle="Personalize identidade visual, contato e botões flutuantes" />
         <button
           onClick={() => saveMut.mutate(form)}
@@ -168,7 +168,7 @@ function AppearancePage() {
             <TextInput value={form.site_subtitle} onChange={(v) => set("site_subtitle", v)} />
           </Field>
         </div>
-        <div className="mt-4 flex items-center gap-4">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <div className="h-16 w-16 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
             {form.logo_url ? (
               <img src={form.logo_url} alt="Logo" className="max-h-full max-w-full object-contain" />

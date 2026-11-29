@@ -208,7 +208,7 @@ function ProsPage() {
   return (
     <div className="p-4 md:p-8">
       <Dialog open={!!modal} onOpenChange={open=>{if(!open && !saving) setModal(null);}}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl">
+        <DialogContent className="max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl">
           <DialogHeader>
             <DialogTitle>{modal?.kind==="verify"?"Confirmar WhatsApp":modal?.kind==="config"?"Configurar WhatsApp":modal?.kind==="pix"?"Editar chave PIX":"Confirmar exclusão"}</DialogTitle>
             <DialogDescription>{modal?.kind==="verify"?"Informe o remetente real e o código recebido na mensagem.":modal?.kind==="bulk"?"Excluir "+modal.ids?.length+" profissionais selecionadas, inclusive fora do filtro. Esta ação não pode ser desfeita.":modal?.kind==="delete"?"Esta ação não pode ser desfeita.":"Atualize os dados abaixo."}</DialogDescription>
@@ -248,40 +248,40 @@ function ProsPage() {
       </div>
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full table-fixed text-xs min-w-[1250px]">
+          <table role="table" aria-label="Profissionais" className="admin-data-table admin-data-table--professionals w-full table-fixed text-xs min-w-[1250px]">
             <colgroup>
               {["4%","15%","14%","12%","8%","5%","5%","12%","8%","6%","11%"].map((width, i) => <col key={i} style={{ width }} />)}
             </colgroup>
-            <thead className="bg-slate-50 text-slate-600 text-xs uppercase">
-              <tr>
-                <th className="p-2"><input type="checkbox" aria-label="Selecionar todas as profissionais visíveis" disabled={bulkDelete.isPending || !filtered.length} checked={filtered.length > 0 && filtered.every(p => selected.includes(p.id))} onChange={e => setSelected(prev => e.target.checked ? Array.from(new Set([...prev, ...filtered.map(p => p.id)])) : prev.filter(id => !filtered.some(p => p.id === id)))} className="h-4 w-4 accent-emerald-600" /></th>
-                <th className="text-left p-2 font-medium">Profissional</th>
-                <th className="text-left p-2 font-medium">Telefone / WhatsApp</th>
-                <th className="text-left p-2 font-medium">Status WhatsApp</th>
-                <th className="text-left p-2 font-medium">Cidade</th>
-                <th className="text-left p-2 font-medium">Aval.</th>
-                <th className="text-left p-2 font-medium">Limp.</th>
-                <th className="text-left p-2 font-medium">Chave PIX</th>
-                <th className="text-left p-2 font-medium">Saldo</th>
-                <th className="text-left p-2 font-medium">Verif.</th>
-                <th className="text-left p-2 font-medium">Ações</th>
+            <thead role="rowgroup" className="bg-slate-50 text-slate-600 text-xs uppercase">
+              <tr role="row">
+                <th role="columnheader" scope="col" className="p-2"><input type="checkbox" aria-label="Selecionar todas as profissionais visíveis" disabled={bulkDelete.isPending || !filtered.length} checked={filtered.length > 0 && filtered.every(p => selected.includes(p.id))} onChange={e => setSelected(prev => e.target.checked ? Array.from(new Set([...prev, ...filtered.map(p => p.id)])) : prev.filter(id => !filtered.some(p => p.id === id)))} className="h-4 w-4 accent-emerald-600" /></th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Profissional</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Telefone / WhatsApp</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Status WhatsApp</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Cidade</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Aval.</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Limp.</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Chave PIX</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Saldo</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Verif.</th>
+                <th role="columnheader" scope="col" className="text-left p-2 font-medium">Ações</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {list.isLoading && (
-                <tr><td colSpan={11} className="p-6 text-center text-slate-500">Carregando...</td></tr>
+                <tr role="row"><td role="cell" colSpan={11} className="p-6 text-center text-slate-500">Carregando...</td></tr>
               )}
               {!list.isLoading && filtered.map(p => (
-                <tr key={p.id} className="border-t border-slate-100 hover:bg-slate-50/50">
-                  <td className="p-2">
+                <tr role="row" key={p.id} className="border-t border-slate-100 hover:bg-slate-50/50">
+                  <td role="cell" className="p-2"><span className="admin-cell-label" aria-hidden="true">Seleção</span>
                     <input type="checkbox" checked={selected.includes(p.id)} disabled={bulkDelete.isPending} onChange={() => toggleSelection(p.id)} aria-label={`Selecionar ${p.full_name ?? "profissional"}`} className="h-4 w-4 accent-emerald-600" />
                   </td>
-                  <td className="p-2 font-medium text-slate-900">
+                  <td role="cell" className="p-2 font-medium text-slate-900"><span className="admin-cell-label" aria-hidden="true">Profissional</span>
                     <div className="truncate" title={p.full_name ?? ""}>{p.full_name ?? "—"}</div>
                     {verified.data?.[p.id] ? <span className="text-xs text-emerald-700">✓ WhatsApp confirmado</span> : <button type="button" onClick={() => openModal({kind:"verify",pro:p})} className="mt-1 text-xs text-emerald-700 underline">Confirmar código</button>}
                   </td>
-                  <td className="p-2 text-slate-600">
-                    <div className="flex items-center gap-1.5 whitespace-nowrap">
+                  <td role="cell" data-wide="true" className="p-2 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Telefone / WhatsApp</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span>{p.phone ?? "—"}</span>
                       {whatsappUrl(p.phone) && (
                         <a href={whatsappUrl(p.phone)!} target="_blank" rel="noopener noreferrer"
@@ -294,34 +294,34 @@ function ProsPage() {
                       )}
                     </div>
                   </td>
-                  <td className="p-2">
+                  <td role="cell" className="p-2"><span className="admin-cell-label" aria-hidden="true">Status WhatsApp</span>
                     <select value={statuses[statusKey(p)] ?? "unchecked"} onChange={e => setStatus(p, e.target.value as WhatsStatus)} aria-label={`Status WhatsApp de ${p.full_name ?? "profissional"}`} className={`w-full rounded-md border border-slate-200 px-1 py-1.5 text-xs font-medium ${statuses[statusKey(p)] === "active" ? "bg-emerald-50 text-emerald-700" : statuses[statusKey(p)] === "inactive" ? "bg-rose-50 text-rose-700" : "bg-slate-50 text-slate-600"}`}>
                       <option value="unchecked">Não verificada</option>
                       <option value="active">Ativa</option>
                       <option value="inactive">Inativa</option>
                     </select>
                   </td>
-                  <td className="p-2 text-slate-600 truncate">{p.city ?? "—"}</td>
-                  <td className="p-2">
+                  <td role="cell" className="p-2 text-slate-600 truncate"><span className="admin-cell-label" aria-hidden="true">Cidade</span>{p.city ?? "—"}</td>
+                  <td role="cell" className="p-2"><span className="admin-cell-label" aria-hidden="true">Avaliação</span>
                     <span className="inline-flex items-center gap-1">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                       <span className="font-medium">{Number(p.rating ?? 0).toFixed(1)}</span>
                     </span>
                   </td>
-                  <td className="p-2 text-slate-700">{p.total_bookings ?? 0}</td>
-                  <td className="p-2">
+                  <td role="cell" className="p-2 text-slate-700"><span className="admin-cell-label" aria-hidden="true">Limpezas</span>{p.total_bookings ?? 0}</td>
+                  <td role="cell" data-wide="true" className="p-2"><span className="admin-cell-label" aria-hidden="true">Chave Pix</span>
                     <button onClick={() => openModal({kind:"pix",pro:p},p.pix_key ?? "")} className="inline-flex items-center gap-1 text-slate-600 hover:text-emerald-600 w-full">
                       <span className="truncate">{p.pix_key ?? "—"}</span>
                       <Pencil className="h-3 w-3 shrink-0" />
                     </button>
                   </td>
-                  <td className="p-2">
+                  <td role="cell" className="p-2"><span className="admin-cell-label" aria-hidden="true">Saldo</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                       <Wallet className="h-3.5 w-3.5" />
                       {balances.isLoading ? "…" : `R$ ${balanceOf(p.id).toFixed(2)}`}
                     </span>
                   </td>
-                  <td className="p-2">
+                  <td role="cell" className="p-2"><span className="admin-cell-label" aria-hidden="true">Verificação</span>
                     <button
                       onClick={() => toggleVerified.mutate(p)}
                       className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${p.is_verified ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
@@ -329,8 +329,8 @@ function ProsPage() {
                       {p.is_verified ? "Sim" : "Não"}
                     </button>
                   </td>
-                  <td className="p-2">
-                    <div className="flex items-center gap-1">
+                  <td role="cell" data-wide="true" className="p-2"><span className="admin-cell-label" aria-hidden="true">Ações</span>
+                    <div className="flex flex-wrap items-center gap-1">
                       <a href={`/professionals/${p.id}`} target="_blank" rel="noreferrer" className="p-1.5 rounded hover:bg-slate-100 text-slate-500" title="Ver perfil">
                         <Eye className="h-4 w-4" />
                       </a>
