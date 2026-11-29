@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DashboardModuleGrid, DashboardQuickAction, type DashboardModule } from "@/components/DashboardModuleGrid";
 import { AdminBookingAlarmProvider } from "@/components/AdminBookingAlarm";
+import "@/styles/admin-responsive.css";
 import { useAuth } from "@/hooks/use-auth";
 import {
  LayoutDashboard, Users, Briefcase, Calendar, DollarSign,
@@ -171,6 +172,15 @@ function AdminLayout() {
   }, [queryClient]);
   const totalBadges = Object.values(badges).reduce((a, b) => a + b, 0);
   useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
+
   const handleSignOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -178,13 +188,15 @@ function AdminLayout() {
     navigate({ to: "/auth", replace: true });
   };
   return (
-    <div className="min-h-screen md:flex bg-slate-50">
+    <div className="min-h-dvh lg:flex bg-slate-50">
       {/* Mobile top bar */}
-      <header className="md:hidden sticky top-0 z-30 flex items-center justify-between bg-primary text-primary-foreground px-4 py-2 border-b border-border">
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-primary text-primary-foreground px-4 py-2 border-b border-border">
         <button
           onClick={() => setMobileOpen(true)}
           className="relative inline-flex items-center justify-center size-12 rounded-2xl bg-primary-foreground/10 hover:bg-primary-foreground/20"
           aria-label="Abrir menu"
+          aria-expanded={mobileOpen}
+          aria-controls="admin-sidebar"
         >
           <Menu className="h-5 w-5" />
           {totalBadges > 0 && (
@@ -211,15 +223,16 @@ function AdminLayout() {
         <button
           aria-label="Fechar menu"
           onClick={() => setMobileOpen(false)}
-          className="md:hidden fixed inset-0 z-40 bg-black/50"
+          className="lg:hidden fixed inset-0 z-40 bg-black/50"
         />
       )}
 
       <aside
+        id="admin-sidebar"
         className={`bg-slate-900 text-slate-100 flex flex-col
-          fixed z-50 top-0 left-0 h-screen w-72 max-w-[85vw] transform transition-transform duration-200
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
-          md:static md:translate-x-0 md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:max-w-none`}
+          fixed z-50 top-0 left-0 h-dvh w-72 max-w-[85vw] transform transition-transform duration-200
+          ${mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible"}
+          lg:static lg:translate-x-0 lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:max-w-none`}
       >
         <div className="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
           <div>
@@ -228,7 +241,7 @@ function AdminLayout() {
           </div>
           <button
             onClick={() => setMobileOpen(false)}
-            className="md:hidden inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-slate-800"
+            className="lg:hidden inline-flex items-center justify-center size-11 rounded-md hover:bg-slate-800"
             aria-label="Fechar menu"
           >
             <X className="h-4 w-4" />
@@ -244,10 +257,10 @@ function AdminLayout() {
           </button>
         </div>
       </aside>
-      <main className={`flex-1 min-w-0 ${isHome ? "pb-28 md:pb-0" : ""}`}>
+      <main className={`flex-1 min-w-0 max-w-full ${isHome ? "pb-28 lg:pb-0" : ""}`}>
         <AdminBookingAlarmProvider>
           {isHome && (
-            <div className="mx-auto max-w-[430px] space-y-5 px-4 pt-4 md:hidden">
+            <div className="mx-auto max-w-[430px] space-y-5 px-4 pt-4 lg:hidden">
               <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
                 <div className="text-sm text-muted-foreground">Painel de administração</div>
                 <div className="mt-1 text-xl font-bold">Gersepa Solutions</div>
@@ -268,7 +281,7 @@ function NavGroupBlock({ group, pathname, badges }: { group: NavGroup; pathname:
   const groupTotal = group.items.reduce((s, it) => s + (badges[it.to] ?? 0), 0);
   return (
     <div>
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300 hover:text-emerald-200">
+      <button onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center justify-between px-3 py-1.5 lg:min-h-0 text-[11px] font-bold uppercase tracking-wider text-emerald-300 hover:text-emerald-200">
         <span className="inline-flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           {group.label}
@@ -287,7 +300,7 @@ function NavGroupBlock({ group, pathname, badges }: { group: NavGroup; pathname:
             const count = badges[it.to] ?? 0;
             return (
               <li key={it.to}>
-                <Link to={it.to} className={`flex items-center gap-2 px-3 py-1.5 rounded-md ${active ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-slate-800"}`}>
+                <Link to={it.to} className={`flex min-h-11 items-center gap-2 rounded-md px-3 py-1.5 lg:min-h-0 ${active ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-slate-800"}`}>
                   <it.icon className="h-3.5 w-3.5" />
                   <span className="flex-1">{it.label}</span>
                   {count > 0 && (
@@ -307,24 +320,24 @@ function NavGroupBlock({ group, pathname, badges }: { group: NavGroup; pathname:
 
 export function AdminPageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 mb-6">
+    <div className="mb-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+        <h1 className="break-words text-xl font-bold text-slate-900 sm:text-2xl">{title}</h1>
         {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
       </div>
-      {actions}
+      {actions && <div className="min-w-0 max-w-full">{actions}</div>}
     </div>
   );
 }
 
 export function StatCard({ label, value, icon: Icon, color }: { label: string; value: ReactNode; icon: typeof Users; color: string }) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5">
-      <div className="flex items-start justify-between">
-        <div className="text-xs text-slate-500">{label}</div>
-        <div className={`h-8 w-8 rounded-lg grid place-items-center text-white ${color}`}><Icon className="h-4 w-4" /></div>
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 break-words text-xs text-slate-500">{label}</div>
+        <div className={`grid size-7 shrink-0 place-items-center rounded-lg sm:size-8 text-white ${color}`}><Icon className="h-4 w-4" /></div>
       </div>
-      <div className="mt-3 text-2xl font-bold text-slate-900">{value}</div>
+      <div className="mt-2 break-words text-lg font-bold text-slate-900 sm:text-2xl">{value}</div>
     </div>
   );
 }

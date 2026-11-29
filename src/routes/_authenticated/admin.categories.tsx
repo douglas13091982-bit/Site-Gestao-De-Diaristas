@@ -152,7 +152,7 @@ function AdminCategories() {
               </div>
               <button
                 onClick={() => setOpenSpecs(openSpecs === c.id ? null : c.id)}
-                className="mt-3 ml-16 text-sm text-emerald-600 hover:text-emerald-700 flex items-center gap-1.5"
+                className="mt-3 sm:ml-16 text-sm text-emerald-600 hover:text-emerald-700 flex items-center gap-1.5"
               >
                 <Layers className="w-4 h-4" />
                 Gerenciar Especialidades
@@ -205,7 +205,7 @@ function SpecialtiesEditor({ categoryId }: { categoryId: number }) {
 
   return (
     <div className="mt-3 ml-16 p-4 bg-slate-50 rounded-lg border border-slate-200">
-      <div className="flex gap-2 mb-3">
+      <div className="mb-3 flex flex-wrap gap-2">
         <Input
           placeholder="Nova especialidade (ex: Limpeza Residencial)"
           value={name}

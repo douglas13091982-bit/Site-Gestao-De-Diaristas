@@ -62,7 +62,7 @@ function AdminOverview() {
   return (
     <div className="p-4 md:p-8">
       <AdminPageHeader title="Visão Geral" subtitle="Métricas e estatísticas da plataforma" />
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4 xl:gap-4">
         <StatCard label="Total Usuários" value={d?.totalUsers ?? "—"} icon={Users} color="bg-blue-500" />
         <StatCard label="Profissionais" value={d?.totalPros ?? "—"} icon={Briefcase} color="bg-emerald-500" />
         <StatCard label="Agendamentos" value={d?.totalBookings ?? "—"} icon={Calendar} color="bg-purple-500" />
@@ -91,9 +91,9 @@ function AdminOverview() {
           {recent.data?.bookings.length ? (
             <ul className="divide-y divide-slate-100">
               {recent.data.bookings.map(b => (
-                <li key={b.id} className="py-3 flex justify-between text-sm">
+                <li key={b.id} className="flex flex-wrap items-start justify-between gap-1 py-3 text-sm">
                   <div>
-                    <div className="font-medium text-slate-800">{b.client_email ?? "—"}</div>
+                    <div className="break-all font-medium text-slate-800">{b.client_email ?? "—"}</div>
                     <div className="text-xs text-slate-500">{b.booking_date} · {b.status}</div>
                   </div>
                   <div className="font-semibold text-slate-900">{fmt(Number(b.total_price ?? 0))}</div>

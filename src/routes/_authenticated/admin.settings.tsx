@@ -99,7 +99,7 @@ function SettingsPage() {
 
   return (
     <div className="p-4 md:p-8 space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <AdminPageHeader
           title="Configurações"
           subtitle="Configurar integrações de pagamento e parâmetros do sistema"
@@ -199,7 +199,7 @@ function SettingsPage() {
 
       {form.payment_platform === "mercadopago" && (
         <section className="bg-white rounded-xl border border-slate-200 p-6">
-          <div className="flex items-center justify-between mb-5">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-slate-800">
               <Key className="h-5 w-5 text-emerald-600" />
               <h3 className="font-semibold">Credenciais Mercado Pago</h3>

@@ -150,7 +150,7 @@ function AdminNotifications() {
         <PushNotificationButton />
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-6 mb-6">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 mb-6">
         <div className="flex items-center gap-2 mb-5">
           <Bell className="w-5 h-5 text-emerald-600" />
           <h3 className="font-semibold text-slate-900">Nova Notificação</h3>
@@ -257,7 +257,7 @@ function AdminNotifications() {
             placeholder="ou cole uma URL https://..."
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
-            className="flex-1"
+            className="w-full min-w-0 sm:flex-1"
           />
           {imageUrl && (
             <button
@@ -285,7 +285,7 @@ function AdminNotifications() {
           <div className="text-sm text-slate-500">
             {users.isError ? "Não foi possível carregar a cobertura de push." : users.isLoading ? "Carregando destinatários…" : <><strong>{eligible.length} de {targets.length}</strong> conta(s) com push · <strong>{devices}</strong> dispositivo(s) registrado(s)</>}
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               type="button"
               onClick={() => sendTestToMe.mutate()}

@@ -78,7 +78,7 @@ function AdminWithdrawals() {
   const pendingCount = rows.filter((r) => r.status === "pending").length;
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-6xl p-4 sm:p-6">
       <AdminPageHeader
         title="Solicitações de saque"
         subtitle="Aprove e marque como pago os pedidos das diaristas. Atualizações chegam em tempo real."
@@ -127,9 +127,9 @@ function WRItem({ r, onUpdate, pending }: { r: WR; onUpdate: (status: string, ad
   return (
     <li className={`rounded-xl border p-4 ${cls}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex min-w-0 max-w-full items-center gap-3">
           {r.professional?.profile_photo ? (
-            <img src={r.professional.profile_photo} alt="" className="h-10 w-10 rounded-full object-cover" />
+            <img src={r.professional.profile_photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
           ) : (
             <div className="h-10 w-10 rounded-full bg-slate-200" />
           )}
@@ -166,7 +166,7 @@ function WRItem({ r, onUpdate, pending }: { r: WR; onUpdate: (status: string, ad
         </div>
       )}
       {r.status === "approved" && (
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Comprovante / observação" className="flex-1 rounded-lg border px-3 py-2 text-sm" />
           <button disabled={pending} onClick={() => onUpdate("paid", note || "Pago via PIX")} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 text-white text-sm font-semibold px-3 py-2 hover:bg-emerald-700 disabled:opacity-50">
             <Send className="h-4 w-4" /> Marcar como pago

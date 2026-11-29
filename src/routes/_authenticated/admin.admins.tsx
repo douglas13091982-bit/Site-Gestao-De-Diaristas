@@ -109,7 +109,7 @@ function AdminsPage() {
             e.preventDefault();
             addMut.mutate();
           }}
-          className="grid grid-cols-1 md:grid-cols-[1fr_240px_auto] gap-3"
+          className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-3"
         >
           <input
             type="email"
@@ -147,7 +147,7 @@ function AdminsPage() {
             <li className="p-6 text-center text-slate-500">Nenhum admin cadastrado.</li>
           )}
           {rows.map((a) => (
-            <li key={a.user_id} className="px-5 py-4 flex items-center gap-4">
+            <li key={a.user_id} className="px-3 py-4 flex flex-wrap items-center gap-3 sm:px-5">
               <div className="h-10 w-10 rounded-full bg-emerald-50 flex items-center justify-center shrink-0">
                 <ShieldCheck className="h-5 w-5 text-emerald-600" />
               </div>
@@ -157,7 +157,7 @@ function AdminsPage() {
                 </div>
                 <div className="text-xs text-slate-500 truncate">{a.email ?? "—"}</div>
               </div>
-              <div className="text-xs text-slate-400 whitespace-nowrap">
+              <div className="basis-full pl-[52px] text-xs text-slate-500 sm:basis-auto sm:pl-0">
                 Desde {new Date(a.created_at).toLocaleDateString("pt-BR")}
               </div>
               <button
@@ -166,7 +166,7 @@ function AdminsPage() {
                     delMut.mutate(a.user_id);
                   }
                 }}
-                className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
+                className="grid size-11 shrink-0 place-items-center text-red-500 hover:bg-red-50 rounded-lg"
                 title="Remover admin"
               >
                 <Trash2 className="h-4 w-4" />

@@ -53,7 +53,7 @@ function WebhooksPage() {
 
   return (
     <div className="p-4 md:p-8 space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <AdminPageHeader
           title="Webhooks"
           subtitle="Eventos recebidos dos provedores de pagamento com validação de assinatura"
@@ -73,7 +73,7 @@ function WebhooksPage() {
               {p === "mercadopago" ? "Mercado Pago" : "PagSeguro"}
             </div>
             <div className="flex items-center gap-2">
-              <code className="flex-1 text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1.5 truncate">
+              <code className="min-w-0 flex-1 text-xs bg-slate-50 border border-slate-200 rounded px-2 py-1.5 truncate">
                 {urls[p]}
               </code>
               <button onClick={() => copy(urls[p])} className="h-8 w-8 rounded-md border border-slate-200 flex items-center justify-center hover:bg-slate-50">
@@ -102,38 +102,38 @@ function WebhooksPage() {
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full text-sm min-w-[900px]">
-          <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide">
-            <tr>
-              <th className="text-left px-4 py-3">Data</th>
-              <th className="text-left px-4 py-3">Provedor</th>
-              <th className="text-left px-4 py-3">Evento</th>
-              <th className="text-left px-4 py-3">ID Externo</th>
-              <th className="text-left px-4 py-3">Assinatura</th>
-              <th className="text-left px-4 py-3">Status</th>
-              <th className="text-right px-4 py-3"></th>
+        <table role="table" aria-label="Eventos de webhook" className="admin-data-table w-full text-sm min-w-[900px]">
+          <thead role="rowgroup" className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide">
+            <tr role="row">
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">Data</th>
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">Provedor</th>
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">Evento</th>
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">ID Externo</th>
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">Assinatura</th>
+              <th role="columnheader" scope="col" className="text-left px-4 py-3">Status</th>
+              <th role="columnheader" scope="col" className="text-right px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody role="rowgroup" className="divide-y divide-slate-100">
             {q.isLoading && (
-              <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-500">Carregando...</td></tr>
+              <tr role="row"><td role="cell" colSpan={7} className="px-4 py-6 text-center text-slate-500">Carregando...</td></tr>
             )}
             {!q.isLoading && (q.data?.length ?? 0) === 0 && (
-              <tr><td colSpan={7} className="px-4 py-10 text-center text-slate-500">Nenhum evento recebido ainda.</td></tr>
+              <tr role="row"><td role="cell" colSpan={7} className="px-4 py-10 text-center text-slate-500">Nenhum evento recebido ainda.</td></tr>
             )}
             {q.data?.map((e) => (
-              <tr key={e.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 text-slate-600 whitespace-nowrap">
+              <tr role="row" key={e.id} className="hover:bg-slate-50">
+                <td role="cell" className="px-4 py-3 text-slate-600 whitespace-nowrap"><span className="admin-cell-label" aria-hidden="true">Data</span>
                   {new Date(e.created_at).toLocaleString("pt-BR")}
                 </td>
-                <td className="px-4 py-3">
+                <td role="cell" className="px-4 py-3"><span className="admin-cell-label" aria-hidden="true">Provedor</span>
                   <span className="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                     {e.provider === "mercadopago" ? "Mercado Pago" : "PagSeguro"}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-slate-700">{e.event_type ?? "—"}</td>
-                <td className="px-4 py-3 text-slate-500 font-mono text-xs">{e.external_id ?? "—"}</td>
-                <td className="px-4 py-3">
+                <td role="cell" className="px-4 py-3 text-slate-700"><span className="admin-cell-label" aria-hidden="true">Evento</span>{e.event_type ?? "—"}</td>
+                <td role="cell" className="px-4 py-3 text-slate-500 font-mono text-xs"><span className="admin-cell-label" aria-hidden="true">ID externo</span>{e.external_id ?? "—"}</td>
+                <td role="cell" className="px-4 py-3"><span className="admin-cell-label" aria-hidden="true">Assinatura</span>
                   {e.signature_valid ? (
                     <span className="inline-flex items-center gap-1 text-xs text-emerald-700">
                       <CheckCircle2 className="h-4 w-4" /> Válida
@@ -148,10 +148,10 @@ function WebhooksPage() {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs text-slate-600">
+                <td role="cell" className="px-4 py-3 text-xs text-slate-600"><span className="admin-cell-label" aria-hidden="true">Status</span>
                   HTTP {e.http_status ?? "—"} · {e.status}
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td role="cell" data-wide="true" className="px-4 py-3 text-right"><span className="admin-cell-label" aria-hidden="true">Ações</span>
                   <button onClick={() => setSelected(e)} className="text-xs text-emerald-700 hover:underline">
                     Ver payload
                   </button>
@@ -165,7 +165,7 @@ function WebhooksPage() {
 
       {selected && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
-          <div className="bg-white rounded-xl max-w-3xl w-full max-h-[85vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white rounded-xl max-w-3xl w-full max-h-[calc(100dvh_-_2rem)] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <div className="font-semibold text-slate-900">Detalhes do Evento</div>
@@ -173,7 +173,7 @@ function WebhooksPage() {
               </div>
               <button onClick={() => setSelected(null)} className="text-slate-500 hover:text-slate-700">✕</button>
             </div>
-            <div className="overflow-y-auto p-5 space-y-4">
+            <div className="min-h-0 overflow-y-auto space-y-4 p-3 sm:p-5">
               <div>
                 <div className="text-xs font-semibold text-slate-500 uppercase mb-1">Payload</div>
                 <pre className="text-xs bg-slate-900 text-slate-100 rounded-lg p-3 overflow-x-auto">
