@@ -128,6 +128,8 @@ const GROUPS: NavGroup[] = [
   ]},
 ];
 
+const MOBILE_MODULES = GROUPS.flatMap(({ items }) => items.filter(({ to }) => to !== "/admin"));
+
 function AdminLayout() {
   const { user, signOut } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -250,12 +252,7 @@ function AdminLayout() {
                 <div className="text-sm text-muted-foreground">Painel de administração</div>
                 <div className="mt-1 text-xl font-bold">Gersepa Solutions</div>
               </div>
-              {GROUPS.slice(1).map(({ label, items }) => (
-                <section key={label}>
-                  <h2 className="mb-2 text-sm font-semibold text-foreground">{label}</h2>
-                  <DashboardModuleGrid label={label} modules={items} badges={badges} />
-                </section>
-              ))}
+              <DashboardModuleGrid label="Menu do Super Admin" modules={MOBILE_MODULES} badges={badges} />
               <DashboardQuickAction to="/admin/bookings" label="Agendamentos" icon={Calendar} />
             </div>
           )}
