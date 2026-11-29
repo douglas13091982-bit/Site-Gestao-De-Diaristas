@@ -175,6 +175,7 @@ export type Database = {
           client_name: string | null
           client_phone: string | null
           created_at: string
+          dashboard_completed_at: string | null
           duration_hours: number | null
           guest_token: string
           id: number
@@ -209,6 +210,7 @@ export type Database = {
           client_name?: string | null
           client_phone?: string | null
           created_at?: string
+          dashboard_completed_at?: string | null
           duration_hours?: number | null
           guest_token?: string
           id?: number
@@ -243,6 +245,7 @@ export type Database = {
           client_name?: string | null
           client_phone?: string | null
           created_at?: string
+          dashboard_completed_at?: string | null
           duration_hours?: number | null
           guest_token?: string
           id?: number
@@ -1012,6 +1015,19 @@ export type Database = {
       }
     }
     Functions: {
+      get_admin_dashboard_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          revenue: number
+          commission_base: number
+          revenue_since: string | null
+          commission_since: string | null
+        }[]
+      }
+      reset_admin_dashboard_metric: {
+        Args: { metric: string }
+        Returns: string
+      }
       cancel_professional_booking: {
         Args: { booking_id: number }
         Returns: string
