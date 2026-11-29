@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { encodeRecoveryCode } from "@/shared/lib/recovery-link";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /**
@@ -132,8 +133,10 @@ export const generateResetLinkForRequest = createServerFn({ method: "POST" })
       options: { redirectTo: data.redirectTo },
     });
     if (linkErr) throw new Error(linkErr.message);
-    const actionLink = link?.properties?.action_link ?? null;
-    if (!actionLink) throw new Error("Não foi possível gerar o link");
+    const hash = link?.properties?.hashed_token;
+    if (!hash) throw new Error("Não foi possível gerar o link");
+    const recoveryUrl = new URL("/reset-password", data.redirectTo);
+    recoveryUrl.hash = `r=${encodeRecoveryCode(hash)}`;
 
     await supabaseAdmin
       .from("password_reset_requests")
@@ -141,7 +144,7 @@ export const generateResetLinkForRequest = createServerFn({ method: "POST" })
       .eq("id", data.requestId);
 
     return {
-      link: actionLink as string,
+      link: recoveryUrl.toString(),
       phone: req.phone ?? null,
       fullName: req.full_name ?? null,
       email: req.email,
