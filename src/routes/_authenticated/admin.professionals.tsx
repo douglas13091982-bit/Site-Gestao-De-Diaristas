@@ -246,7 +246,42 @@ function ProsPage() {
         <button type="button" disabled={!selected.length || bulkDelete.isPending} onClick={() => openModal({kind:"bulk",ids:[...selected]})} className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"><Trash2 className="h-4 w-4" />{bulkDelete.isPending ? "Excluindo..." : "Excluir selecionadas"}</button>
         <span className="text-xs text-slate-500">Status WhatsApp manual, salvo neste navegador.</span>
       </div>
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-3 md:hidden">
+        {list.isLoading && <p className="p-4 text-center text-slate-500">Carregando...</p>}
+        {!list.isLoading && filtered.length === 0 && <p className="p-4 text-center text-slate-500">Nenhuma profissional encontrada.</p>}
+        {filtered.map(p => (
+          <article key={p.id} className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-bold text-emerald-700">{(p.full_name ?? "P").split(" ").filter(Boolean).slice(0,2).map(n=>n[0]).join("").toUpperCase()}</div>
+              <div className="min-w-0 flex-1">
+                <h3 className="break-words font-semibold text-slate-900">{p.full_name ?? "Profissional"}</h3>
+                <p className="text-xs text-slate-500">Diarista</p>
+              </div>
+              <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${p.is_available ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{p.is_available ? "Ativa" : "Inativa"}</span>
+              <input type="checkbox" checked={selected.includes(p.id)} disabled={bulkDelete.isPending} onChange={()=>toggleSelection(p.id)} aria-label={`Selecionar ${p.full_name ?? "profissional"}`} className="h-4 w-4 shrink-0 accent-emerald-600"/>
+            </div>
+            <div className="mt-3 space-y-2 text-sm text-slate-600">
+              <div className="flex flex-wrap items-center justify-between gap-2"><span>{p.phone ?? "Sem telefone"}</span>{whatsappUrl(p.phone) && <a href={whatsappUrl(p.phone)!} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-emerald-50 px-3 py-2 font-medium text-emerald-700">WhatsApp</a>}</div>
+              <p className="break-words">{p.city ?? "Cidade não informada"}</p>
+              {verified.data?.[p.id] ? <p className="text-xs text-emerald-700">✓ WhatsApp confirmado</p> : <button type="button" onClick={()=>openModal({kind:"verify",pro:p})} className="text-sm text-emerald-700 underline">Confirmar código</button>}
+              <label className="block text-xs">Status WhatsApp<select value={statuses[statusKey(p)] ?? "unchecked"} onChange={e=>setStatus(p,e.target.value as WhatsStatus)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm"><option value="unchecked">Não verificada</option><option value="active">Ativa</option><option value="inactive">Inativa</option></select></label>
+            </div>
+            <div className="my-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center text-xs text-slate-600">
+              <div><span>Avaliação</span><div className="mt-1 font-semibold text-slate-900">★ {Number(p.rating ?? 0).toFixed(1)}</div></div>
+              <div><span>Limpezas</span><div className="mt-1 font-semibold text-slate-900">{p.total_bookings ?? 0}</div></div>
+              <div className="min-w-0"><span>Saldo</span><div className="mt-1 break-words font-semibold text-emerald-700">{balances.isLoading ? "…" : `R$ ${balanceOf(p.id).toFixed(2)}`}</div></div>
+            </div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"><span className="min-w-0 break-all">PIX: {p.pix_key ?? "—"}</span><button type="button" onClick={()=>toggleVerified.mutate(p)} className="rounded-full border px-2 py-1">{p.is_verified ? "Verificada" : "Não verificada"}</button></div>
+            <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+              <a href={`/professionals/${p.id}`} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-2 py-2.5 text-sm font-medium"><Eye className="h-4 w-4"/>Ver perfil</a>
+              <button type="button" onClick={()=>openModal({kind:"pix",pro:p},p.pix_key ?? "")} className="flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-2 py-2.5 text-sm font-medium text-white"><Pencil className="h-4 w-4"/>Editar PIX</button>
+              <button type="button" onClick={()=>toggleAvailable.mutate(p)} className="rounded-lg border border-slate-200 px-2 py-2 text-xs font-medium">{p.is_available ? "Desativar" : "Reativar"}</button>
+              <button type="button" onClick={()=>openModal({kind:"delete",pro:p})} className="flex items-center justify-center gap-1 rounded-lg border border-rose-200 px-2 py-2 text-xs font-medium text-rose-600"><Trash2 className="h-4 w-4"/>Excluir</button>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="hidden md:block bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table role="table" aria-label="Profissionais" className="admin-data-table admin-data-table--professionals w-full table-fixed text-xs min-w-[1250px]">
             <colgroup>
