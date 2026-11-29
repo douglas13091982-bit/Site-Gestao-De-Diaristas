@@ -156,6 +156,7 @@ function AdminLayout() {
       .channel("admin-badges-realtime")
       .on("postgres_changes", { event: "*", schema: "public", table: "bookings" }, () => {
         queryClient.invalidateQueries({ queryKey: ["admin-badges"] });
+        queryClient.invalidateQueries({ queryKey: ["admin-dashboard-totals"] });
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "withdrawal_requests" }, () => {
         queryClient.invalidateQueries({ queryKey: ["admin-badges"] });
