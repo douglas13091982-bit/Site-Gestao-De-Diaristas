@@ -2,12 +2,12 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { PasswordChecklist } from "@/shared/components/PasswordChecklist";
+import { decodeRecoveryCode } from "@/shared/lib/recovery-link";
 import { evaluatePassword } from "@/shared/lib/password-policy";
 
 export const Route = createFileRoute("/reset-password")({
@@ -25,11 +25,21 @@ export const Route = createFileRoute("/reset-password")({
 function ResetPasswordPage() {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
+  const [recoveryHash, setRecoveryHash] = useState<string | null>(null);
+  const [invalidLink, setInvalidLink] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    const code = new URLSearchParams(window.location.hash.slice(1)).get("r");
+    if (code !== null) {
+      const hash = decodeRecoveryCode(code);
+      if (hash) setRecoveryHash(hash);
+      else setInvalidLink(true);
+      return;
+    }
+
     // Supabase parses the recovery hash and emits PASSWORD_RECOVERY / SIGNED_IN
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
@@ -43,8 +53,29 @@ function ResetPasswordPage() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  async function verifyLink() {
+    if (!recoveryHash || busy) return;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({ token_hash: recoveryHash, type: "recovery" });
+      if (error || !data.session) {
+        setRecoveryHash(null);
+        setInvalidLink(true);
+        return;
+      }
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      setRecoveryHash(null);
+      setReady(true);
+    } catch {
+      toast.error("Não foi possível validar o link. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!ready || busy) return;
     if (!evaluatePassword(password).allPassed) {
       return toast.error(
         "A senha deve ter no mínimo 8 caracteres, com maiúscula, minúscula, número e caractere especial.",
@@ -74,10 +105,17 @@ function ResetPasswordPage() {
             <p className="text-sm text-muted-foreground mt-1">
               {ready
                 ? "Defina uma senha para acessar sua conta"
-                : "Validando link de acesso..."}
+                : invalidLink
+                  ? "Este link expirou ou já foi usado. Solicite um novo link."
+                  : recoveryHash ? "Valide seu link para escolher uma nova senha." : "Validando link de acesso…"}
             </p>
           </div>
-          <form onSubmit={submit} className="space-y-3">
+          {recoveryHash && (
+            <Button type="button" className="w-full" disabled={busy} onClick={() => void verifyLink()}>
+              {busy ? "Validando…" : "Continuar"}
+            </Button>
+          )}
+          {ready && <form onSubmit={submit} className="space-y-3">
             <div className="space-y-1">
               <Label htmlFor="password">Nova senha</Label>
               <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} disabled={!ready} autoComplete="new-password" />
@@ -94,7 +132,7 @@ function ResetPasswordPage() {
             >
               {busy ? "..." : "Salvar senha"}
             </Button>
-          </form>
+          </form>}
         </div>
       </div>
     </div>

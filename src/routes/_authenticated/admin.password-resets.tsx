@@ -65,10 +65,11 @@ function PasswordResetsPage() {
         },
       });
       const nome = res.fullName?.split(" ")[0] ?? "";
-      const oi = nome ? `Olá, ${nome}! ` : "Olá! ";
+      const oi = nome ? `Olá, ${nome}!` : "Olá!";
       const msg =
-        `${oi}Aqui é da Gersepa Solutions. Segue seu link para criar uma nova senha ` +
-        `(válido por 1 hora): ${res.link}`;
+        `${oi} Aqui é da Gersepa Solutions.\n\n` +
+        `*Criar nova senha*\n${res.link}\n\n` +
+        "O link é válido por 1 hora.";
       if (res.phone) {
         window.open(waLink(res.phone, msg), "_blank", "noopener,noreferrer");
         toast.success("Link gerado — WhatsApp aberto em nova aba.");
