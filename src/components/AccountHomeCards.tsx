@@ -17,7 +17,7 @@ const CARD = "min-w-0 rounded-xl border p-4 text-left transition-colors focus-vi
 const DEFAULT_CARD = "border-[#e1e6df] bg-white hover:border-[#59937d]";
 
 export function AccountHomeCards({ cards }: { cards: readonly AccountCard[] }) {
-  const { canPrompt, requestInstall } = useAppInstall();
+  const { canInstall, requestInstall } = useAppInstall();
   const { signOut } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -40,7 +40,7 @@ export function AccountHomeCards({ cards }: { cards: readonly AccountCard[] }) {
           <CardContent icon={icon} label={label} description={description} primary={primary} />
         </Link>
       ))}
-      {canPrompt && (
+      {canInstall && (
         <button type="button" className={`${CARD} border-[#c4d9c9] bg-[#e7efe6] hover:border-[#59937d]`} onClick={requestInstall}>
           <CardContent icon={Download} label="Instalar aplicativo" description="Abrir pela tela inicial" />
         </button>
