@@ -13,8 +13,8 @@ export const Route = createFileRoute("/_authenticated/pro")({
 });
 
 const PRO_MODULES = [
-  { to: "/pro/leads", label: "Serviços", description: "Veja novas oportunidades", icon: Briefcase, primary: true },
-  { to: "/pro/agenda", label: "Agenda", description: "Organize seus compromissos", icon: Calendar },
+  { to: "/pro/leads", label: "Serviços", description: "Veja ofertas e agendamentos", icon: Briefcase, primary: true },
+  { to: "/pro/agenda", label: "Agenda", description: "Configure horários e bloqueios", icon: Calendar },
   { to: "/pro/carteira", label: "Carteira", description: "Acompanhe seus recebimentos", icon: Wallet },
   { to: "/pro/profile", label: "Meu perfil", description: "Gerencie seus dados", icon: User },
   { to: "/notificacoes", label: "Notificações", description: "Veja os avisos da sua conta", icon: Bell },
