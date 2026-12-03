@@ -75,7 +75,7 @@ function ProLayout() {
     <div className="min-h-screen bg-background">
       <Header dashboardHome={isHome} />
       <main className={`mx-auto max-w-6xl px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-8 ${isHome ? "" : "sm:px-6"}`}>
-        {!isHome && <div className="flex items-center gap-3 sm:gap-4">
+        {!isHome && loc.pathname.replace(/\/$/, "") !== "/pro/agenda" && <div className="flex items-center gap-3 sm:gap-4">
           <Link to="/pro/profile" className="shrink-0">
             <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-muted border-2 border-primary/20">
               {profile.data?.profile_photo ? (
