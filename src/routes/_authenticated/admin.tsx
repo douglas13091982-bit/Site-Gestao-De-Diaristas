@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useRouterState, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { DashboardModuleGrid, DashboardQuickAction, type DashboardModule } from "@/components/DashboardModuleGrid";
+import { type DashboardModule } from "@/components/DashboardModuleGrid";
 import { AdminBookingAlarmProvider } from "@/components/AdminBookingAlarm";
 import "@/styles/admin-responsive.css";
 import { useAuth } from "@/hooks/use-auth";
@@ -9,7 +9,7 @@ import {
  LayoutDashboard, Users, Briefcase, Calendar, DollarSign,
   BarChart3, Palette, Settings as SettingsIcon, ShieldCheck, LogOut,
   ChevronDown, ChevronRight, MapPin, Tag, Package, Bell, Ban, Webhook, Wallet, KeyRound,
-  Menu, X, Smartphone,
+  Menu, X, Smartphone, Search,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -129,7 +129,8 @@ const GROUPS: NavGroup[] = [
   ]},
 ];
 
-const MOBILE_MODULES = GROUPS.flatMap(({ items }) => items.filter(({ to }) => to !== "/admin"));
+const MOBILE_MODULES = GROUPS.flatMap(({ items }) => items);
+const normalizeModule = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function AdminLayout() {
   const { user, signOut } = useAuth();
@@ -138,6 +139,8 @@ function AdminLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moduleSearch, setModuleSearch] = useState("");
+  const visibleModules = MOBILE_MODULES.filter(m => normalizeModule(m.label).includes(normalizeModule(moduleSearch.trim())));
   const badges = useAdminBadges();
   useEffect(() => {
     if (pathname !== "/admin/bookings") return;
@@ -257,19 +260,30 @@ function AdminLayout() {
           </button>
         </div>
       </aside>
-      <main className={`flex-1 min-w-0 max-w-full ${isHome ? "pb-28 lg:pb-0" : ""}`}>
+      <main className={`flex-1 min-w-0 max-w-full ${isHome ? "pb-4 lg:pb-0" : ""}`}>
         <AdminBookingAlarmProvider>
           {isHome && (
-            <div className="mx-auto max-w-[430px] space-y-5 px-4 pt-4 lg:hidden">
-              <div className="rounded-2xl border border-border bg-card p-4 text-card-foreground">
-                <div className="text-sm text-muted-foreground">Painel de administração</div>
-                <div className="mt-1 text-xl font-bold">Gersepa Solutions</div>
-              </div>
-              <DashboardModuleGrid label="Menu do Super Admin" modules={MOBILE_MODULES} badges={badges} />
-              <DashboardQuickAction to="/admin/bookings" label="Agendamentos" icon={Calendar} />
+            <div className="mx-auto max-w-[540px] space-y-4 px-3 pt-3 lg:hidden">
+              <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#103d33] to-[#215f4d] p-5 text-white">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full border border-white/15 ring-[20px] ring-white/5"/>
+                <ShieldCheck className="absolute right-5 top-5 size-10 text-[#e4c18c]" aria-hidden="true"/>
+                <p className="text-[10px] font-bold tracking-widest text-[#e4c18c]">SUPER ADMIN</p>
+                <h1 className="relative mt-2 pr-10 text-xl font-bold tracking-tight">Central de gestão</h1>
+                <p className="mt-1 text-xs text-[#c6ddd0]">Sua operação em um só lugar.</p>
+              </section>
+              <div className="flex items-center justify-between gap-2"><div><h2 className="font-bold text-[#173b33]">Painel de controle</h2><p className="text-xs text-[#536b5f]">Todos os recursos ao seu alcance.</p></div><span className="shrink-0 rounded-lg bg-[#e7ece4] px-2 py-1 text-xs text-[#496453]">{MOBILE_MODULES.length} módulos</span></div>
+              <div className="flex items-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-3"><Search className="size-4 shrink-0 text-[#536b5f]"/><input aria-label="Buscar módulo" placeholder="Encontrar um módulo..." value={moduleSearch} onChange={e=>setModuleSearch(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-[#173b33] outline-none"/>{moduleSearch && <button type="button" aria-label="Limpar busca" onClick={()=>setModuleSearch("")} className="grid size-9 place-items-center"><X className="size-4"/></button>}</div>
+              <nav aria-label="Menu do Super Admin"><ul className="grid grid-cols-3 gap-2.5">
+                {visibleModules.map(({to,label,icon:Icon})=>{
+                  const count=badges[to]??0;
+                  const style="relative flex min-h-[104px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-[#e0e5df] bg-white px-1.5 py-3 text-center shadow-sm transition hover:border-[#559773] focus-visible:outline-2 focus-visible:outline-[#17604b] motion-safe:active:scale-[.97]";
+                  const content=<><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#eaf2e9] text-[#24614e]"><Icon className="size-6" aria-hidden="true"/></span><span className="flex min-h-8 w-full items-center justify-center break-words text-xs font-semibold leading-tight text-[#263c33]">{label}</span>{count>0&&<span className="absolute right-1 top-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">{count>99?"99+":count}<span className="sr-only"> pendências</span></span>}</>;
+                  return <li key={to} className="min-w-0">{to==="/admin"?<button type="button" className={style} onClick={()=>document.getElementById("admin-overview")?.scrollIntoView({block:"start"})}>{content}</button>:<Link to={to} className={style}>{content}</Link>}</li>;
+                })}
+              </ul>{!visibleModules.length&&<p className="py-4 text-center text-sm text-[#536b5f]">Nenhum módulo encontrado.</p>}</nav>
             </div>
           )}
-          <Outlet />
+          <div id="admin-overview" className="scroll-mt-20"><Outlet /></div>
         </AdminBookingAlarmProvider>
       </main>
     </div>
