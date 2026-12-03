@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Import the Home hero photograph from the generated local WebP asset so its display does not depend on a third-party photo host.

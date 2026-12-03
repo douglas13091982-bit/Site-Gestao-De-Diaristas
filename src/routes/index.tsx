@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/hooks/use-auth";
 import { ProfessionalCard } from "@/components/ProfessionalCard";
+import heroPhoto from "@/assets/hero-profissional-limpeza.webp";
 import {
   ShieldCheck, ArrowRight, Zap, Users, Home, Building2,
   Store, Building, BadgeCheck, Lock, RefreshCcw, Wallet,
@@ -83,7 +84,7 @@ function HeroSection({ city }: { city: string }) {
   return (
     <section className="bg-[#f8f6f0] pb-8">
       <div className="relative isolate overflow-hidden bg-[#073e39] text-white">
-        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1800&q=85" alt="Profissional realizando limpeza" className="absolute inset-y-0 right-0 h-full w-full object-cover object-center lg:w-[65%]" fetchPriority="high" />
+        <img src={heroPhoto} alt="Profissional de limpeza sorrindo enquanto limpa uma bancada de pedra com pano verde, luvas amarelas e borrifador branco" className="absolute inset-y-0 right-0 h-full w-full object-cover object-[60%_center] lg:w-[65%] lg:object-center" fetchPriority="high" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#073e39] via-[#073e39]/90 to-[#073e39]/25" />
         <div className="relative mx-auto max-w-7xl px-5 pb-28 pt-12 sm:px-8 lg:px-10 lg:pb-36 lg:pt-20">
           <div className="bc-rise max-w-xl">
@@ -91,8 +92,8 @@ function HeroSection({ city }: { city: string }) {
             <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Seu espaço mais limpo, organizado e com mais tempo <span className="text-orange-300">para você.</span></h1>
             <p className="mt-5 max-w-md text-base leading-relaxed text-white/90">Encontre profissionais para cuidar da sua casa, empresa ou condomínio com praticidade e qualidade.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#agendar" className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 font-bold text-white hover:bg-orange-600">Agendar uma limpeza <ArrowRight className="h-4 w-4" /></a>
-              <a href="#por-que" className="rounded-xl border border-white/70 px-5 py-3 font-semibold text-white">Como funciona</a>
+              <a href="#agendar" className="inline-flex items-center gap-2 rounded-md bg-orange-500 px-5 py-3 font-bold text-white hover:bg-orange-600">Agendar uma limpeza <ArrowRight className="h-4 w-4" /></a>
+              <a href="#por-que" className="rounded-md border border-white/70 px-5 py-3 font-semibold text-white">Como funciona</a>
             </div>
             <ul className="mt-7 flex flex-wrap gap-4">{trust.map(({icon: Icon,label}) => <li key={label} className="flex items-center gap-2 text-xs font-medium"><Icon className="h-5 w-5 text-orange-200" />{label}</li>)}</ul>
           </div>
