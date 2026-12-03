@@ -12,7 +12,8 @@ declare global {
   }
 }
 
-const INSTALLED_KEY = "gersepa:app-installed";
+// v2: descarta marcações antigas que podiam esconder o convite de instalação indevidamente.
+const INSTALLED_KEY = "gersepa:app-installed:v2";
 // Tempo para o navegador disparar `beforeinstallprompt` antes de mostrarmos as instruções manuais.
 const NATIVE_PROMPT_WAIT_MS = 3500;
 
@@ -53,6 +54,8 @@ type AppInstallValue = {
   canPrompt: boolean;
   /** Vale mostrar um convite de instalação (nativo ou com instruções). */
   canInstall: boolean;
+  /** Estado interno, exibido em /?pwa=debug para diagnóstico. */
+  debug: { installed: boolean; hasNativePrompt: boolean; waited: boolean };
   manualKind: ManualInstallKind;
   manualHelp: string;
   /** Abre o instalador nativo; sem ele, mostra as instruções do navegador atual. */
@@ -62,6 +65,7 @@ type AppInstallValue = {
 const AppInstallContext = createContext<AppInstallValue>({
   canPrompt: false,
   canInstall: false,
+  debug: { installed: false, hasNativePrompt: false, waited: false },
   manualKind: "browser-menu",
   manualHelp: getManualInstallHelp("browser-menu"),
   requestInstall: async () => false,
@@ -90,11 +94,6 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
       markInstalled();
     } else {
       try { setInstalled(localStorage.getItem(INSTALLED_KEY) === "true"); } catch { /* storage may be unavailable */ }
-      // Android: detecta o app (TWA/PWA) já instalado, mesmo aberto pelo navegador.
-      const nav = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<unknown[]> };
-      nav.getInstalledRelatedApps?.()
-        .then((apps) => { if (apps.length > 0) markInstalled(); })
-        .catch(() => { /* API indisponível */ });
     }
 
     const pendingPrompt = window.__gersepaInstallPrompt;
@@ -157,6 +156,7 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
       value={{
         canPrompt,
         canInstall: !installed && (!!deferred || ready),
+        debug: { installed, hasNativePrompt: !!deferred, waited: ready },
         manualKind,
         manualHelp: getManualInstallHelp(manualKind),
         requestInstall,

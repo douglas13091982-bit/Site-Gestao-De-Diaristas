@@ -3,23 +3,52 @@ import { Download, X } from "lucide-react";
 
 import { useAppInstall } from "@/components/AppInstallProvider";
 
-const DISMISS_KEY = "gersepa:install-dismissed-at";
-const DISMISS_MS = 1000 * 60 * 60 * 24 * 7;
+// Fechar o convite só o esconde nesta sessão: ao abrir o site de novo ele volta a aparecer.
+const DISMISS_KEY = "gersepa:install-dismissed-session";
+
+function PwaDebug() {
+  const { debug, canInstall, manualKind } = useAppInstall();
+  const [info, setInfo] = useState<string[]>([]);
+  useEffect(() => {
+    (async () => {
+      const lines: string[] = [];
+      const regs = await navigator.serviceWorker?.getRegistrations().catch(() => []) ?? [];
+      lines.push(`service worker: ${regs.map((r) => r.active?.scriptURL.split("/").pop()).join(", ") || "NENHUM"}`);
+      lines.push(`controlando a página: ${navigator.serviceWorker?.controller ? "sim" : "não"}`);
+      lines.push(`manifest: ${await fetch("/manifest.webmanifest").then((r) => r.status).catch(() => "erro")}`);
+      lines.push(`ícone 512: ${await fetch("/icons/icon-512.png").then((r) => r.status).catch(() => "erro")}`);
+      lines.push(`aberto como app: ${window.matchMedia("(display-mode: standalone)").matches ? "sim" : "não"}`);
+      lines.push(`em iframe/preview: ${window.self !== window.top ? "sim" : "não"}`);
+      setInfo(lines);
+    })();
+  }, []);
+  return (
+    <div className="fixed top-2 left-2 right-2 z-[80] rounded-xl bg-black/85 p-3 text-[11px] leading-snug text-white">
+      <div className="font-bold">Diagnóstico PWA</div>
+      <div>instalador nativo recebido: {debug.hasNativePrompt ? "SIM" : "não"}</div>
+      <div>marcado como instalado: {debug.installed ? "SIM (esconde o convite)" : "não"}</div>
+      <div>espera de 3,5 s concluída: {debug.waited ? "sim" : "não"}</div>
+      <div>convite liberado: {canInstall ? "sim" : "não"} · tipo: {manualKind}</div>
+      {info.map((l) => <div key={l}>{l}</div>)}
+    </div>
+  );
+}
 
 export function InstallPrompt() {
   const { canPrompt, canInstall, manualHelp, requestInstall } = useAppInstall();
   const [hidden, setHidden] = useState(true);
+  const [debug, setDebug] = useState(false);
 
   useEffect(() => {
+    setDebug(new URLSearchParams(window.location.search).get("pwa") === "debug");
     try {
-      const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
-      if (dismissedAt && Date.now() - dismissedAt < DISMISS_MS) return;
+      if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
     } catch { /* storage may be unavailable */ }
     setHidden(false);
   }, []);
 
   function dismiss() {
-    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* storage may be unavailable */ }
+    try { sessionStorage.setItem(DISMISS_KEY, "1"); } catch { /* storage may be unavailable */ }
     setHidden(true);
   }
 
@@ -29,9 +58,11 @@ export function InstallPrompt() {
     if (opened) setHidden(true);
   }
 
-  if (hidden || !canInstall) return null;
+  if (hidden || !canInstall) return debug ? <PwaDebug /> : null;
 
   return (
+    <>
+    {debug && <PwaDebug />}
     <div className="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 z-[70] w-[min(92vw,420px)] rounded-2xl border border-border bg-background shadow-2xl p-4 flex items-start gap-3 animate-in slide-in-from-bottom">
       <img src="/icons/icon-192.png" alt="" className="w-11 h-11 rounded-xl" />
       <div className="flex-1 min-w-0">
@@ -60,5 +91,6 @@ export function InstallPrompt() {
         <X className="h-4 w-4" />
       </button>
     </div>
+    </>
   );
 }
