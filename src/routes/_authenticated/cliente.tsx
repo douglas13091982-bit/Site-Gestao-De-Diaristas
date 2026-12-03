@@ -27,6 +27,7 @@ function ClienteLayout() {
   const saved = profile.data;
   const steps = saved && [
     { label: "nome completo", done: !!saved.full_name?.trim() },
+    { label: "foto de perfil", done: !!saved.profile_photo?.trim() },
     { label: "WhatsApp de contato", done: /^(?:55)?[1-9]\d{9,10}$/.test((saved.phone ?? "").replace(/\D/g, "")) },
     { label: "e-mail", done: paymentEmailSchema.safeParse(user?.email?.trim() || user?.user_metadata?.payment_email).success },
     { label: "CPF válido", done: isValidCPF(saved.cpf ?? "") },
