@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { AdminPageHeader } from "./admin";
 import { useEffect, useMemo, useState } from "react";
-import { Users, Briefcase, Search, Pencil, Ban, Trash2, X, ShieldCheck } from "lucide-react";
+import { Users, Briefcase, Search, Pencil, Ban, Trash2, X, ShieldCheck, Mail, Phone, MapPin, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
@@ -24,20 +23,23 @@ type Row = {
 function UsersPage() {
   const [tab, setTab] = useState<"clients" | "professionals">("clients");
   const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"all" | "active" | "blocked">("all");
   const [editing, setEditing] = useState<Row | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
   const qc = useQueryClient();
 
   const q = useQuery({
     queryKey: ["admin-users"],
-    queryFn: async () =>
-      (
-        await supabase
-          .from("profiles")
-          .select("id,full_name,email,phone,city,is_professional,is_available,created_at")
-          .order("created_at", { ascending: false })
-          .limit(500)
-      ).data ?? [],
+    queryFn: async () => {
+      const result: Row[] = [];
+      for (let offset=0;;offset+=500) {
+        const {data,error}=await supabase.from("profiles").select("id,full_name,email,phone,city,is_professional,is_available,created_at").order("created_at",{ascending:false}).order("id").range(offset,offset+499);
+        if(error) throw error;
+        result.push(...(data??[]));
+        if(!data || data.length<500) break;
+      }
+      return result;
+    },
   });
 
   const blockedQ = useQuery({
@@ -88,38 +90,41 @@ function UsersPage() {
   const clients = useMemo(() => all.filter((u) => !u.is_professional), [all]);
   const professionals = useMemo(() => all.filter((u) => u.is_professional), [all]);
   const source = tab === "clients" ? clients : professionals;
-  const rows = useMemo(() => {
+  const searchedRows = useMemo(() => {
     const s = search.trim().toLowerCase();
     if (!s) return source;
     return source.filter((u) =>
       [u.full_name, u.email, u.phone, u.city].some((v) => v?.toLowerCase().includes(s)),
     );
   }, [source, search]);
+  const rows = searchedRows.filter(u=>filter==="all" || (filter==="blocked"?!!isBlocked(u):!isBlocked(u)));
 
   return (
     <div className="p-4 md:p-8 space-y-4">
-      <AdminPageHeader title="Usuários" subtitle="Clientes e profissionais cadastrados na plataforma" />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="inline-flex rounded-full bg-white border border-slate-200 p-1">
-          <TabButton active={tab === "clients"} onClick={() => setTab("clients")} icon={Users} label="Clientes" count={clients.length} />
-          <TabButton active={tab === "professionals"} onClick={() => setTab("professionals")} icon={Briefcase} label="Profissionais" count={professionals.length} />
-        </div>
-        <div className="relative min-w-0 flex-1 basis-full sm:max-w-md sm:basis-56">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nome, email, telefone ou cidade..."
-            className="w-full h-10 pl-9 pr-3 rounded-full border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-          />
-        </div>
+      <section className="rounded-2xl bg-gradient-to-br from-[#092e26] to-[#286b53] p-4 text-white shadow-sm md:p-6">
+        <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold tracking-widest text-[#e6ca97]">GESTÃO DA PLATAFORMA</p><h1 className="mt-1 text-2xl font-bold">Usuários</h1><p className="text-xs text-[#c6ddd0]">Gerencie clientes e profissionais.</p></div><span className="grid size-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-[#e6ca97]"><Users className="size-8"/></span></div>
+        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/20 pt-4">{[["Total",all.length],["Clientes",clients.length],["Profissionais",professionals.length]].map(([label,count])=><div key={label}><p className="text-2xl font-bold tabular-nums">{q.data?count:"—"}</p><p className="text-xs text-[#c6ddd0]">{label}</p></div>)}</div>
+      </section>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#dfe6dd] bg-white p-1"><TabButton active={tab==="clients"} onClick={()=>setTab("clients")} icon={Users} label="Clientes" count={clients.length}/><TabButton active={tab==="professionals"} onClick={()=>setTab("professionals")} icon={Briefcase} label="Profissionais" count={professionals.length}/></div>
+        <div className="flex items-center gap-2 rounded-xl border border-[#dfe6dd] bg-white px-3"><Search className="size-4 shrink-0 text-[#65796c]"/><input aria-label="Buscar usuários" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nome, telefone, e-mail ou cidade..." className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"/>{search&&<button aria-label="Limpar busca" onClick={()=>setSearch("")}><X className="size-4"/></button>}</div>
       </div>
+      <div className="flex flex-wrap gap-2">{([["all","Todos"],["active","Ativos"],["blocked","Bloqueados"]] as const).map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)} className={"rounded-full border px-3 py-2 text-xs font-semibold "+(filter===key?"border-[#b9d5c0] bg-[#e0eee5] text-[#17604b]":"border-[#dfe6dd] bg-white text-[#536b5f]")}>{label}</button>)}</div>
+      <div className="flex items-center justify-between gap-2"><h2 className="font-bold text-[#173b33]">{tab==="clients"?"Clientes":"Profissionais"} cadastrados</h2><span className="text-xs text-[#536b5f]">{rows.length} resultados</span></div>
+      <div className="space-y-3 lg:hidden">{rows.map(u=>{
+        const blocked=!!isBlocked(u);
+        const initials=(u.full_name||u.email||"?").trim().split(/\s+/).slice(0,2).map(v=>v[0]?.toUpperCase()).join("");
+        return <article key={u.id} className="min-w-0 space-y-3 rounded-2xl border border-[#dfe6dd] bg-white p-3 shadow-sm">
+          <div className="flex items-center gap-2"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e4eee5] font-bold text-[#24614e]">{initials}</span><div className="min-w-0 flex-1"><p className="break-words text-sm font-bold text-[#173b33]">{u.full_name||"Sem nome"}</p><p className="text-xs text-[#536b5f]">{u.is_professional?"Profissional":"Cliente"}</p></div><span className={"shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold "+(blocked?"bg-red-100 text-red-700":"bg-[#e8f3e9] text-[#28734c]")}>{blocked?"Bloqueado":"Ativo"}</span></div>
+          <div className="space-y-2 text-xs text-[#536b5f]"><div className="flex items-center gap-2"><Mail className="size-4 shrink-0 text-[#65796c]"/><span className="min-w-0 break-all">{u.email||"—"}</span></div><div className="flex items-center gap-2"><Phone className="size-4 shrink-0 text-[#65796c]"/><span className="font-medium text-[#173b33]">{u.phone||"—"}</span></div><div className="flex flex-wrap items-center gap-2"><MapPin className="size-4 shrink-0"/><span className="min-w-0 break-words">{u.city||"—"}</span><span className="ml-auto flex items-center gap-1"><CalendarDays className="size-4"/>{new Date(u.created_at).toLocaleDateString("pt-BR")}</span></div></div>
+          <div className="flex gap-2 border-t border-[#e7ece5] pt-3"><button onClick={()=>setEditing(u)} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-[#eaf2e9] text-xs font-semibold text-[#24614e]"><Pencil className="size-4"/>Editar</button><button disabled={toggleBlock.isPending} onClick={()=>toggleBlock.mutate(u)} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-[#f3f5f1] text-xs font-semibold text-[#536b5f]">{blocked?<ShieldCheck className="size-4"/>:<Ban className="size-4"/>}{blocked?"Desbloquear":"Bloquear"}</button><button aria-label="Excluir usuário" onClick={()=>setConfirmDelete(u)} className="grid size-10 shrink-0 place-items-center rounded-lg bg-red-50 text-red-600"><Trash2 className="size-4"/></button></div>
+        </article>;
+      })}{q.isLoading?<p className="py-5 text-center text-sm">Carregando...</p>:q.isError?<p className="py-5 text-center text-sm text-red-700">Não foi possível carregar usuários.</p>:!rows.length?<p className="py-5 text-center text-sm text-[#536b5f]">Nenhum usuário encontrado.</p>:null}</div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="hidden lg:block bg-white rounded-2xl border border-[#dfe6dd] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
         <table role="table" aria-label="Usuários" className="admin-data-table w-full text-sm min-w-[900px]">
-          <thead role="rowgroup" className="bg-slate-50 text-slate-600 text-xs uppercase">
+          <thead role="rowgroup" className="bg-[#eaf2e9] text-[#24614e] text-xs uppercase">
             <tr role="row">
               <th role="columnheader" scope="col" className="text-left p-3">Usuário</th>
               <th role="columnheader" scope="col" className="text-left p-3">Telefone</th>
@@ -218,8 +223,8 @@ function EditModal({ user, onClose, onSaved }: { user: Row; onClose: () => void;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={onClose}>
       <div className="max-h-[calc(100dvh_-_2rem)] w-full max-w-md overflow-y-auto rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 py-3 border-b">
-          <h3 className="text-lg font-bold text-slate-900">Editar usuário</h3>
+        <div className="flex items-center justify-between rounded-t-xl bg-[#103d33] px-5 py-4 text-white">
+          <h3 className="text-lg font-bold text-white">Editar usuário</h3>
           <button onClick={onClose} className="p-1 rounded hover:bg-slate-100"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-5 space-y-3">
@@ -254,8 +259,8 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center gap-2 h-9 px-4 rounded-full text-sm font-medium transition ${
-        active ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-slate-50"
+      className={`inline-flex items-center justify-center gap-1 min-h-10 px-2 rounded-lg text-xs font-medium transition ${
+        active ? "bg-[#17604b] text-white" : "text-slate-600 hover:bg-slate-50"
       }`}
     >
       <Icon className="h-4 w-4" />
