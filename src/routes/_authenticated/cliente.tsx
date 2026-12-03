@@ -3,7 +3,8 @@ import { Header } from "@/components/Header";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Home, Calendar, User } from "lucide-react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { Home, Calendar, User, LayoutGrid, Bell, Sparkles, Users } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/cliente")({
   head: () => ({ meta: [{ title: "Minha conta — Gersepa" }, { name: "description", content: "Área do cliente Gersepa." }] }),
@@ -32,22 +33,23 @@ function ClienteLayout() {
   return (
     <div className="min-h-screen bg-background">
       <Header dashboardHome={isHome} />
-      <main className={`mx-auto px-4 py-4 sm:py-8 ${isHome ? "max-w-[430px] pb-28 md:pb-8" : "max-w-5xl pb-24 sm:px-6 md:pb-8"}`}>
-        <div className="flex items-center gap-3 sm:gap-4">
+      <main className={`mx-auto px-4 py-4 sm:py-8 ${isHome ? "max-w-5xl pb-28 md:pb-8" : "max-w-5xl pb-24 sm:px-6 md:pb-8"}`}>
+        <div className={isHome ? "relative overflow-hidden flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white" : "flex items-center gap-3 sm:gap-4"}>
           <Link to="/cliente/perfil" className="shrink-0">
-            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-muted border-2 border-primary/20">
+            <div className={`h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden border-2 ${isHome ? "bg-[#e8dfcc] border-white/60" : "bg-muted border-primary/20"}`}>
               {profile.data?.profile_photo ? (
                 <img src={profile.data.profile_photo} alt="Foto" className="h-full w-full object-cover" />
               ) : (
-                <div className="h-full w-full flex items-center justify-center text-lg sm:text-xl font-semibold text-muted-foreground">
+                <div className="h-full w-full flex items-center justify-center text-lg sm:text-xl font-semibold text-[#24614e]">
                   {(profile.data?.full_name || user?.email || "?").charAt(0).toUpperCase()}
                 </div>
               )}
             </div>
           </Link>
           <div className="min-w-0 flex-1">
+            {isHome && <p className="text-[10px] font-bold uppercase tracking-widest text-[#edc39a]">Minha conta</p>}
             <h1 className="truncate text-xl sm:text-3xl font-bold">Olá, {profile.data?.full_name?.split(" ")[0] ?? "cliente"}</h1>
-            <p className="text-muted-foreground text-xs sm:text-sm mt-0.5 sm:mt-1">Minha conta Gersepa</p>
+            <p className={`text-xs sm:text-sm mt-1 ${isHome?"text-[#d4e6dc]":"text-muted-foreground"}`}>{isHome?"Sua casa merece esse cuidado.":"Minha conta Gersepa"}</p>
           </div>
         </div>
         {!isHome && (
@@ -64,20 +66,12 @@ function ClienteLayout() {
         )}
         <div className="mt-4 sm:mt-6"><Outlet /></div>
       </main>
-      {!isHome && (
-        <nav aria-label="Navegação do cliente" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur border-t border-border grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">
-          {tabs.map((t) => {
-            const active = isActive(t);
-            const Icon = t.icon;
-            return (
-              <Link key={t.to} to={t.to} className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold ${active ? "text-primary" : "text-muted-foreground"}`}>
-                <Icon className="h-5 w-5" />
-                {t.label}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
+      <DropdownMenu.Root key={loc.pathname} modal={false}>
+        <DropdownMenu.Trigger aria-label="Abrir menu do cliente" className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-[#17604b] text-white shadow-lg md:hidden"><LayoutGrid className="size-6"/></DropdownMenu.Trigger>
+        <DropdownMenu.Portal><DropdownMenu.Content side="top" align="end" sideOffset={10} className="z-50 min-w-52 rounded-xl border border-border bg-popover p-1.5 shadow-lg md:hidden">
+          {[tabs[0],{to:"/agendamento-rapido",label:"Agendamento rápido",icon:Sparkles},{to:"/professionals",label:"Profissionais",icon:Users},...tabs.slice(1),{to:"/notificacoes",label:"Notificações",icon:Bell}].map(t=>{const Icon=t.icon;return <DropdownMenu.Item key={t.to} asChild><Link to={t.to} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none data-[highlighted]:bg-accent ${isActive(t)?"text-primary bg-primary/10":""}`}><Icon className="size-5 shrink-0"/>{t.label}</Link></DropdownMenu.Item>})}
+        </DropdownMenu.Content></DropdownMenu.Portal>
+      </DropdownMenu.Root>
     </div>
   );
 }
