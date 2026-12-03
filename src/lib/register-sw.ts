@@ -1,6 +1,6 @@
 export function registerAppServiceWorker(): void {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
-  // Não registra em previews do Lovable / iframe / dev.
+  // Evita registrar em previews do Lovable e páginas embutidas.
   try {
     const host = window.location.hostname;
     const inIframe = window.self !== window.top;
@@ -19,9 +19,14 @@ export function registerAppServiceWorker(): void {
       );
       return;
     }
-    window.addEventListener("load", () => {
+    const register = () => {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
-    });
+    };
+    if (document.readyState === "complete") {
+      register();
+    } else {
+      window.addEventListener("load", register, { once: true });
+    }
   } catch {
     /* noop */
   }

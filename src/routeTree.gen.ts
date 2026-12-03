@@ -18,6 +18,7 @@ import { Route as BaixarAppRouteImport } from './routes/baixar-app'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as CidadesRouteImport } from './routes/cidades'
+import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as CompartilharRouteImport } from './routes/compartilhar'
 import { Route as HandlerRouteImport } from './routes/handler'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -106,6 +107,11 @@ const CategoriasRoute = CategoriasRouteImport.update({
 const CidadesRoute = CidadesRouteImport.update({
   id: '/cidades',
   path: '/cidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientesRoute = ClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompartilharRoute = CompartilharRouteImport.update({
@@ -367,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/cadastro': typeof CadastroRoute
   '/categorias': typeof CategoriasRouteWithChildren
   '/cidades': typeof CidadesRouteWithChildren
+  '/clientes': typeof ClientesRoute
   '/compartilhar': typeof CompartilharRoute
   '/handler': typeof HandlerRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -422,6 +429,7 @@ export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
   '/categorias': typeof CategoriasRouteWithChildren
   '/cidades': typeof CidadesRouteWithChildren
+  '/clientes': typeof ClientesRoute
   '/compartilhar': typeof CompartilharRoute
   '/handler': typeof HandlerRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -477,6 +485,7 @@ export interface FileRoutesById {
   '/cadastro': typeof CadastroRoute
   '/categorias': typeof CategoriasRouteWithChildren
   '/cidades': typeof CidadesRouteWithChildren
+  '/clientes': typeof ClientesRoute
   '/compartilhar': typeof CompartilharRoute
   '/handler': typeof HandlerRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -534,6 +543,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/categorias'
     | '/cidades'
+    | '/clientes'
     | '/compartilhar'
     | '/handler'
     | '/reset-password'
@@ -589,6 +599,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/categorias'
     | '/cidades'
+    | '/clientes'
     | '/compartilhar'
     | '/handler'
     | '/reset-password'
@@ -643,6 +654,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/categorias'
     | '/cidades'
+    | '/clientes'
     | '/compartilhar'
     | '/handler'
     | '/reset-password'
@@ -700,6 +712,7 @@ export interface RootRouteChildren {
   CadastroRoute: typeof CadastroRoute
   CategoriasRoute: typeof CategoriasRouteWithChildren
   CidadesRoute: typeof CidadesRouteWithChildren
+  ClientesRoute: typeof ClientesRoute
   CompartilharRoute: typeof CompartilharRoute
   HandlerRoute: typeof HandlerRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -776,6 +789,13 @@ declare module '@tanstack/react-router' {
       path: '/cidades'
       fullPath: '/cidades'
       preLoaderRoute: typeof CidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clientes': {
+      id: '/clientes'
+      path: '/clientes'
+      fullPath: '/clientes'
+      preLoaderRoute: typeof ClientesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compartilhar': {
@@ -1229,6 +1249,7 @@ const rootRouteChildren: RootRouteChildren = {
   CadastroRoute: CadastroRoute,
   CategoriasRoute: CategoriasRouteWithChildren,
   CidadesRoute: CidadesRouteWithChildren,
+  ClientesRoute: ClientesRoute,
   CompartilharRoute: CompartilharRoute,
   HandlerRoute: HandlerRoute,
   ResetPasswordRoute: ResetPasswordRoute,
