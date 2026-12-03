@@ -4,7 +4,7 @@ import { AccountHomeCards, type AccountCard } from "@/components/AccountHomeCard
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { Calendar, MapPin, Sparkles, Users, User, Bell, CalendarCheck } from "lucide-react";
+import { Calendar, MapPin, Sparkles, Users, User, Bell, CalendarCheck, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/cliente/")({
   head: () => ({ meta: [{ title: "Início — Minha conta Gersepa" }, { name: "description", content: "Resumo dos seus agendamentos." }] }),
@@ -12,6 +12,10 @@ export const Route = createFileRoute("/_authenticated/cliente/")({
 });
 
 const STATUS: Record<string, { label: string; color: string }> = {
+  awaiting_payment: { label: "Aguardando pagamento", color: "bg-amber-50 text-amber-800" },
+  paid: { label: "Pago", color: "bg-emerald-50 text-emerald-800" },
+  payment_failed: { label: "Pagamento não aprovado", color: "bg-red-50 text-red-700" },
+  expired: { label: "Expirado", color: "bg-slate-100 text-slate-700" },
   pending:     { label: "Aguardando", color: "bg-amber-100 text-amber-700" },
   confirmed:   { label: "Confirmado", color: "bg-emerald-100 text-emerald-700" },
   in_progress: { label: "Em andamento", color: "bg-blue-100 text-blue-700" },
@@ -68,22 +72,22 @@ function ClienteHome() {
         )}
         <ul className="space-y-2">
           {q.data?.map((b) => {
-            const s = STATUS[b.status] ?? { label: b.status, color: "bg-slate-100 text-slate-700" };
+            const s = STATUS[String(b.status).toLowerCase()] ?? { label: "Status em atualização", color: "bg-slate-100 text-slate-700" };
             return (
-              <li key={b.id} className="bg-white border border-[#e1e6df] rounded-xl p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#edf2eb] text-[#24614e]"><CalendarCheck className="size-5"/></span><div className="min-w-0 flex-1">
-                    <div className="font-semibold capitalize truncate">{b.service_type ?? "Serviço"}</div>
-                    <div className="text-xs text-muted-foreground mt-1 space-y-1">
-                      <div className="flex items-start gap-1"><Calendar className="mt-0.5 h-3 w-3 shrink-0" /><span className="min-w-0 wrap-anywhere">{b.booking_date} · {b.start_time?.slice(0,5)} · {b.duration_hours}h</span></div>
-                      <div className="flex items-start gap-1"><MapPin className="mt-0.5 h-3 w-3 shrink-0" /><span className="min-w-0 wrap-anywhere">{b.city} — {b.address}</span></div>
-                    </div>
+              <li key={b.id} className="rounded-xl border border-[#e1e6df] bg-white p-3.5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#edf2eb] text-[#24614e]"><CalendarCheck className="size-5"/></span>
+                    <span className="min-w-0 font-semibold capitalize text-[#173b33]">{b.service_type ?? "Serviço"}</span>
                   </div>
-                  <div className="max-w-[40%] shrink-0 text-right wrap-anywhere">
-                    <span className={`inline-block rounded-lg px-2 py-1 text-[10px] uppercase tracking-wide ${s.color}`}>{s.label}</span>
-                    {b.total_price != null && <div className="mt-2 font-bold text-primary text-sm">{Number(b.total_price).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</div>}
-                  </div>
+                  <span className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ${s.color}`}><span className="size-1.5 shrink-0 rounded-full bg-current"/>{s.label}</span>
                 </div>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#536b5f]">
+                  <span className="flex items-center gap-1.5"><Calendar className="size-3.5 shrink-0"/>{b.booking_date?.split("-").reverse().join("/") || "Data a definir"}</span>
+                  <span className="flex items-center gap-1.5"><Clock className="size-3.5 shrink-0"/>{b.start_time?.slice(0,5) || "A definir"}{b.duration_hours != null && ` · ${b.duration_hours}h`}</span>
+                </div>
+                <div className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-[#536b5f]"><MapPin className="mt-0.5 size-3.5 shrink-0"/><span className="min-w-0 wrap-anywhere">{[b.city, b.address].filter(Boolean).join(" — ") || "Endereço a definir"}</span></div>
+                {b.total_price != null && <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#edf0eb] pt-2.5"><span className="text-xs text-[#536b5f]">Valor do serviço</span><strong className="text-base text-[#17604b]">{Number(b.total_price).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></div>}
               </li>
             );
           })}
