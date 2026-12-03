@@ -26,6 +26,7 @@ export type Database = {
           setting_value: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -62,6 +63,7 @@ export type Database = {
           state: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -95,6 +97,7 @@ export type Database = {
           reason: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_by?: string | null
           created_at?: string
@@ -124,6 +127,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: number
           created_at?: string
@@ -197,6 +201,7 @@ export type Database = {
           total_price: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           address_complement?: string | null
@@ -294,6 +299,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id: number
           created_at?: string
@@ -336,6 +342,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           booking_id?: number | null
@@ -390,6 +397,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -434,6 +442,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -473,6 +482,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -509,6 +519,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -548,6 +559,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_of_week: number
@@ -587,6 +599,7 @@ export type Database = {
           reason: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_date: string
           created_at?: string
@@ -648,6 +661,7 @@ export type Database = {
           total_reviews: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           address_complement?: string | null
@@ -728,6 +742,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -768,6 +783,7 @@ export type Database = {
           rating: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           booking_id?: number | null
           client_email?: string | null
@@ -821,6 +837,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -849,6 +866,7 @@ export type Database = {
           signature_valid: boolean
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -879,22 +897,29 @@ export type Database = {
       }
       whatsapp_manual_checks: {
         Row: {
+          attempts: number
           code: string
           expires_at: string
+          issued_at: string | null
           phone: string
           professional_id: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
+          attempts?: number
           code: string
           expires_at: string
+          issued_at?: string | null
           phone: string
           professional_id: string
           verified_at?: string | null
         }
         Update: {
+          attempts?: number
           code?: string
           expires_at?: string
+          issued_at?: string | null
           phone?: string
           professional_id?: string
           verified_at?: string | null
@@ -914,6 +939,7 @@ export type Database = {
           id: boolean
           phone: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           phone: string
@@ -939,6 +965,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           amount: number
@@ -980,6 +1007,7 @@ export type Database = {
           professional_id: string | null
           rating: number | null
         }
+        ComputedFields: never
         Insert: {
           booking_id?: number | null
           comment?: string | null
@@ -1015,22 +1043,18 @@ export type Database = {
       }
     }
     Functions: {
-      get_admin_dashboard_totals: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          revenue: number
-          commission_base: number
-          revenue_since: string | null
-          commission_since: string | null
-        }[]
-      }
-      reset_admin_dashboard_metric: {
-        Args: { metric: string }
-        Returns: string
-      }
       cancel_professional_booking: {
         Args: { booking_id: number }
         Returns: string
+      }
+      get_admin_dashboard_totals: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          commission_base: number
+          commission_since: string
+          revenue: number
+          revenue_since: string
+        }[]
       }
       get_professional_blocked_dates: {
         Args: { _pro: string }
@@ -1113,14 +1137,24 @@ export type Database = {
         Args: { p_name: string; p_slug: string; p_state: string }
         Returns: number
       }
+      reset_admin_dashboard_metric: {
+        Args: { metric: string }
+        Returns: string
+      }
       whatsapp_manual_config: { Args: { p_phone?: string }; Returns: string }
       whatsapp_manual_confirm: {
         Args: { p_code: string; p_id: string; p_sender: string }
         Returns: boolean
       }
-      whatsapp_manual_request: { Args: never; Returns: string }
+      whatsapp_manual_request: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       whatsapp_manual_status: { Args: { p_id: string }; Returns: boolean }
       whatsapp_normalize: { Args: { p: string }; Returns: string }
+      whatsapp_validation_issue: { Args: { p_id: string }; Returns: Json }
+      whatsapp_validation_state: { Args: { p_id: string }; Returns: string }
+      whatsapp_validation_verify: { Args: { p_code: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "professional" | "client"
