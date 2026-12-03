@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { AuthProvider } from "@/hooks/use-auth";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 import { MobileAppShell, MobileBottomSpacer } from "@/components/MobileAppShell";
+import { AppInstallProvider } from "@/components/AppInstallProvider";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { registerAppServiceWorker } from "@/lib/register-sw";
@@ -221,10 +222,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Outlet />
-        <MobileBottomSpacer />
-        <MobileAppShell />
-        <InstallPrompt />
+        <AppInstallProvider>
+          <Outlet />
+          <MobileBottomSpacer />
+          <MobileAppShell />
+          <InstallPrompt />
+        </AppInstallProvider>
         <NotificationPrompt />
         <Toaster position="top-right" richColors />
       </AuthProvider>
