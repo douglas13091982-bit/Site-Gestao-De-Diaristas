@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
 import { DashboardModuleGrid } from "@/components/DashboardModuleGrid";
 import { PROFESSIONAL_TABS, PRO_MODULES, ProfessionalFloatingMenu } from "@/components/ProfessionalFloatingMenu";
 import { Header } from "@/components/Header";
@@ -52,6 +52,11 @@ function ProLayout() {
         </main>
       </div>
     );
+  }
+
+  if (profile.data?.is_professional && loc.pathname.replace(/\/$/, "") !== "/pro/profile") {
+    if (verification.isPending) return <p className="p-10 text-muted-foreground">Consultando validação…</p>;
+    if (verification.data !== true || verification.isError) return <Navigate to="/pro/profile" replace />;
   }
 
   const isHome = loc.pathname === "/pro" || loc.pathname === "/pro/";

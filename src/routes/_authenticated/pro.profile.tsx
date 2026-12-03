@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { normalizeLoginPhone } from "@/features/auth/login/service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,7 +37,8 @@ function citySlug(name: string) {
 }
 
 function ProfilePage() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const profile = useQuery({
     queryKey: ["me-full", user?.id],
@@ -54,14 +57,28 @@ function ProfilePage() {
     },
   });
   const [code, setCode] = useState("");
+  const [phoneDraft, setPhoneDraft] = useState("");
+  const contactPhone = profile.data?.phone ?? "";
+  const loginPhone = user?.phone ?? "";
+  const contactDigits = contactPhone.replace(/\D/g, "");
+  const needsContact = !/^(?:55)?[1-9]\d{9,10}$/.test(contactDigits) || (!!loginPhone &&
+    contactDigits.replace(/^55(?=\d{11}$)/, "") !==
+    loginPhone.replace(/\D/g, "").replace(/^55(?=\d{11}$)/, ""));
   useEffect(() => { setCode(""); }, [profile.data?.phone]);
   const requestCode = useMutation({
     mutationFn: async () => {
+      if (needsContact) {
+        const phone = normalizeLoginPhone(loginPhone || phoneDraft).slice(1);
+        const { error } = await supabase.from("profiles").update({ phone })
+          .eq("id", user!.id).select("id").single();
+        if (error) throw new Error("Não foi possível salvar o WhatsApp. Tente novamente.");
+        await qc.invalidateQueries({ queryKey: ["me-full", user?.id] });
+        void qc.invalidateQueries({ queryKey: ["me-profile", user?.id] });
+      }
       const result = await rpc("whatsapp_manual_request");
       if (result.error) throw new Error(result.error.message);
     },
-    onSuccess: () => { void whatsapp.refetch(); toast.success("Validação solicitada à equipe."); },
-    onError: (error) => toast.error(error.message),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["whatsapp-manual", user?.id] }); toast.success("Validação solicitada à equipe."); },
   });
   const verifyCode = useMutation({
     mutationFn: async () => {
@@ -75,7 +92,7 @@ function ProfilePage() {
       void qc.invalidateQueries({ queryKey: ["onboarding-whatsapp", user?.id] });
       toast.success("WhatsApp confirmado.");
     },
-    onError: (error) => { void whatsapp.refetch(); toast.error(error.message); },
+    onError: () => { void whatsapp.refetch(); },
   });
   const states = useQuery({
     queryKey: ["ibge-states"],
@@ -238,6 +255,68 @@ function ProfilePage() {
   if (profile.isLoading) return <p className="text-muted-foreground">Carregando…</p>;
   if (!p) return <p className="text-muted-foreground">Não foi possível carregar o perfil.</p>;
 
+  if (p.is_professional && (whatsapp.data !== "verified" || whatsapp.isError)) {
+    return (
+      <Dialog open>
+        <DialogContent
+          showCloseButton={false}
+          className="w-[calc(100%_-_2rem)]"
+          onEscapeKeyDown={(event) => event.preventDefault()}
+          onInteractOutside={(event) => event.preventDefault()}
+        >
+          <DialogHeader>
+            <DialogTitle>Validação do WhatsApp</DialogTitle>
+            <DialogDescription>Confirme seu WhatsApp para liberar a foto e os outros dados do perfil.</DialogDescription>
+          </DialogHeader>
+          {whatsapp.isLoading && <p role="status" className="text-sm">Consultando validação…</p>}
+          {whatsapp.isError && <p role="alert" className="text-sm text-destructive">Falha ao consultar a validação.</p>}
+          {whatsapp.isSuccess && (whatsapp.data === "unrequested" || whatsapp.data === "expired") && (
+            <form className="space-y-2" onSubmit={(event) => {
+              event.preventDefault();
+              if (!requestCode.isPending) requestCode.mutate();
+            }}>
+              {needsContact && !loginPhone ? (
+                <>
+                  <Label htmlFor="verification-phone">WhatsApp com DDD</Label>
+                  <Input id="verification-phone" type="tel" autoComplete="tel" required value={phoneDraft} onChange={(event) => setPhoneDraft(event.target.value)} />
+                </>
+              ) : (
+                <p className="text-sm">A equipe enviará o código para {needsContact ? loginPhone : contactPhone}.</p>
+              )}
+              <Button type="submit" disabled={requestCode.isPending}>
+                {whatsapp.data === "expired" ? "Pedir novo código" : "Pedir validação"}
+              </Button>
+            </form>
+          )}
+          {whatsapp.data === "requested" && <p role="status" className="text-sm">Aguardando a equipe enviar o código para {contactPhone}.</p>}
+          {whatsapp.data === "issued" && (
+            <form className="space-y-2" onSubmit={(event) => {
+              event.preventDefault();
+              if (!verifyCode.isPending) verifyCode.mutate();
+            }}>
+              <Label htmlFor="whatsapp-code">Código enviado para {contactPhone}</Label>
+              <Input id="whatsapp-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} />
+              <Button type="submit" disabled={code.length !== 6 || verifyCode.isPending}>Confirmar código</Button>
+            </form>
+          )}
+          {requestCode.isError && <p role="alert" className="text-sm text-destructive">{requestCode.error.message}</p>}
+          {verifyCode.isError && <p role="alert" className="text-sm text-destructive">{verifyCode.error.message}</p>}
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="ghost" disabled={whatsapp.isFetching} onClick={() => void whatsapp.refetch()}>Atualizar status</Button>
+            <Button type="button" variant="ghost" onClick={async () => {
+              try {
+                await signOut();
+                await navigate({ to: "/auth", replace: true });
+              } catch {
+                toast.error("Não foi possível sair. Tente novamente.");
+              }
+            }}>Sair da conta</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <div className="max-w-3xl space-y-4">
       <div className="flex items-center justify-between gap-3 py-2">
@@ -246,37 +325,7 @@ function ProfilePage() {
           <span className={`h-2.5 w-2.5 rounded-full ${isAvailable?"bg-emerald-500":"bg-red-500"}`}/>{isAvailable?"Online":"Offline"}
         </button>
       </div>
-      {p.is_professional && (
-        <section className="space-y-3 rounded-lg border bg-card p-4">
-          <h2 className="font-semibold">Validação do WhatsApp</h2>
-          {whatsapp.isLoading && <p className="text-sm text-muted-foreground">Consultando validação…</p>}
-          {whatsapp.isError && <p role="alert" className="text-sm text-destructive">Falha ao consultar a validação.</p>}
-          {whatsapp.data === "verified" && <p className="text-sm text-emerald-700">WhatsApp confirmado.</p>}
-          {whatsapp.isSuccess && whatsapp.data !== "verified" && (
-            <p className="text-sm text-muted-foreground">
-              A confirmação é obrigatória para a aprovação do perfil. Se você entra pelo WhatsApp, use esse mesmo número no perfil.
-            </p>
-          )}
-          {(whatsapp.data === "unrequested" || whatsapp.data === "expired") && (
-            <Button type="button" size="sm" variant="outline" disabled={requestCode.isPending || !p.phone} onClick={() => requestCode.mutate()}>
-              {whatsapp.data === "expired" ? "Pedir novo código" : "Pedir validação"}
-            </Button>
-          )}
-          {whatsapp.data === "unrequested" && !p.phone && <p className="text-sm">Salve seu WhatsApp de contato para pedir a validação.</p>}
-          {whatsapp.data === "requested" && <p className="text-sm">Aguardando a equipe enviar o código para {p.phone}.</p>}
-          {whatsapp.data === "issued" && (
-            <form className="space-y-2" onSubmit={(event) => {
-              event.preventDefault();
-              if (!verifyCode.isPending) verifyCode.mutate();
-            }}>
-              <Label htmlFor="whatsapp-code">Código enviado para {p.phone}</Label>
-              <Input id="whatsapp-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} />
-              <Button type="submit" size="sm" disabled={code.length !== 6 || verifyCode.isPending}>Confirmar código</Button>
-            </form>
-          )}
-          {whatsapp.data !== "verified" && <Button type="button" size="sm" variant="ghost" onClick={() => void whatsapp.refetch()}>Atualizar status</Button>}
-        </section>
-      )}
+      {p.is_professional && <p className="text-sm text-emerald-700">WhatsApp confirmado.</p>}
 
       {!editing ? (
         <section className="space-y-6 py-2">
