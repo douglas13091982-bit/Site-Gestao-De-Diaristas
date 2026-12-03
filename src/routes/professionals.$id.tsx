@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { Star, MapPin, ShieldCheck, Calendar, MessageCircle, Phone, ArrowLeft, Sparkles, Award } from "lucide-react";
+import { useState } from "react";
+import { Star, MapPin, ShieldCheck, Calendar, ArrowLeft, Sparkles, BriefcaseBusiness, UserRound, LockKeyhole } from "lucide-react";
 
 export const Route = createFileRoute("/professionals/$id")({
   head: ({ params }) => ({
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/professionals/$id")({
 function ProfessionalPage() {
   const { id } = Route.useParams();
   const nav = useNavigate();
+  const [expanded,setExpanded]=useState(false);
 
   const profile = useQuery({
     queryKey: ["pro", id],
@@ -45,169 +47,46 @@ function ProfessionalPage() {
   const rating = Number(p?.rating ?? 0);
   const dist = [5, 4, 3, 2, 1].map((star) => {
     const count = (reviews.data ?? []).filter((r) => r.rating === star).length;
-    return { star, pct: totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0 };
+    return { star, pct: (reviews.data?.length ?? 0) > 0 ? Math.round((count / reviews.data!.length) * 100) : 0 };
   });
 
+  const book=()=>nav({to:"/agendamento",search:{pro:id,city:p?.city_slug??"",dur:4,type:"residential",rooms:2,baths:1}});
   return (
-    <div className="min-h-screen bg-secondary/40">
-      <Header />
-      <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
-        <Link to="/professionals" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Voltar
-        </Link>
-        {profile.isLoading && <div className="text-muted-foreground">Carregando…</div>}
-        {!profile.isLoading && !p && (
-          <div className="text-center py-16">
-            Perfil não encontrado. <Link to="/professionals" className="text-primary font-semibold">Voltar</Link>
+    <div className="min-h-screen bg-[#f5f7f2]">
+      <Header/>
+      <main className="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-6 md:py-8">
+        <Link to="/professionals" className="inline-flex items-center gap-2 text-sm font-medium text-[#24614e]"><ArrowLeft className="size-4"/>Voltar aos profissionais</Link>
+        {profile.isLoading&&<p>Carregando…</p>}
+        {profile.isError&&<p role="alert">Não foi possível carregar o perfil.</p>}
+        {!profile.isLoading&&!profile.isError&&!p&&<p className="py-12 text-center">Perfil não encontrado.</p>}
+        {p&&<>
+          <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#092e26] to-[#286b53] p-5 text-white md:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full border border-white/10 ring-[24px] ring-white/5"/>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tracking-wider text-[#e6ca97]"><span>PERFIL PROFISSIONAL</span>{p.is_verified&&<span className="flex items-center gap-1"><ShieldCheck className="size-4"/>Verificada</span>}</div>
+            <div className="mt-5 flex flex-col items-center gap-5 text-center md:flex-row md:text-left">
+              <div className="relative grid size-28 shrink-0 place-items-center overflow-hidden rounded-full border-[3px] border-[#e6ca97] bg-[#d1e3d7] text-3xl font-bold text-[#24614e] md:size-32">{(p.full_name??"D").split(" ").slice(0,2).map(n=>n[0]).join("")}{p.profile_photo&&<img src={p.profile_photo} alt={p.full_name??"Diarista"} className="absolute inset-0 size-full object-cover" onError={e=>{e.currentTarget.style.display="none"}}/>}</div>
+              <div className="min-w-0 space-y-2"><h1 className="break-words text-2xl font-bold md:text-4xl">{p.full_name??"Diarista"}</h1><p className="text-sm font-semibold text-[#e6ca97]">Diarista profissional</p><p className="flex items-center justify-center gap-1 text-sm text-[#c6ddd0] md:justify-start"><MapPin className="size-4"/>{p.city??"Cidade não informada"}</p><div className="flex flex-wrap items-center justify-center gap-1 md:justify-start">{Array.from({length:5},(_,i)=><Star key={i} className={"size-4 text-[#e6ca97] "+(i<Math.round(rating)?"fill-current":"")}/>)}<strong>{totalReviews?rating.toFixed(1).replace(".",","):"—"}</strong><span className="text-xs text-[#c6ddd0]">({totalReviews} avaliações)</span></div></div>
+            </div>
+            <div className="mt-6 grid grid-cols-3 gap-2 border-t border-white/20 pt-5 text-center">{[{icon:BriefcaseBusiness,value:p.experience||"—",label:"Experiência"},{icon:Sparkles,value:p.total_bookings??0,label:"Serviços"},{icon:Star,value:totalReviews?rating.toFixed(1).replace(".",","):"—",label:"Avaliação"}].map(({icon:Icon,value,label})=><div key={label} className="min-w-0 space-y-1"><Icon className="mx-auto size-5 text-[#e6ca97]"/><p className="break-words text-base font-bold sm:text-xl">{value}</p><p className="text-xs text-[#c6ddd0]">{label}</p></div>)}</div>
+          </section>
+          <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
+            <div className="min-w-0 space-y-4">
+              <ProfilePanel title="Sobre mim" icon={UserRound}><p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[#536b5f]">{p.bio||"Profissional dedicada e comprometida com a qualidade do serviço."}</p></ProfilePanel>
+              <ProfilePanel title="Especialidades" icon={Sparkles}>{specialties.length?<div className="grid grid-cols-2 gap-3">{specialties.map((v,i)=><div key={i} className="flex min-w-0 items-center gap-2 rounded-xl bg-[#f1f5ef] p-3 text-xs font-medium text-[#173b33]"><Sparkles className="size-4 shrink-0 text-[#24614e]"/><span className="min-w-0 break-words">{v}</span></div>)}</div>:<p className="text-sm text-[#536b5f]">Sem especialidades cadastradas.</p>}</ProfilePanel>
+              <ProfilePanel title="Regiões atendidas" icon={MapPin}>{regions.length?<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{regions.map((v,i)=><div key={i} className="flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-[#dce5da] bg-[#f0f4ed] px-3 py-2 text-center text-xs font-medium leading-relaxed text-[#24614e]"><span className="min-w-0 break-words">{v}</span></div>)}</div>:<p className="text-sm text-[#536b5f]">Sem regiões cadastradas.</p>}</ProfilePanel>
+            </div>
+            <aside className="space-y-3 md:sticky md:top-24"><ProfilePanel title="Agende seu serviço" icon={Calendar}><p className="text-sm text-[#536b5f]">Escolha a data, o horário e a duração do serviço com {firstName}.</p><Button onClick={book} className="mt-4 h-auto min-h-12 w-full whitespace-normal rounded-xl bg-[#17604b] text-white hover:bg-[#103d33]"><Calendar className="size-4 shrink-0"/>Agendar com {firstName}</Button><p className="mt-4 flex items-center gap-2 border-t border-[#dce5da] pt-3 text-xs text-[#536b5f]"><LockKeyhole className="size-4 shrink-0 text-[#24614e]"/>Agendamento pela plataforma.</p></ProfilePanel><div className="rounded-xl bg-[#e8efe5] p-4 text-[#173b33]"><ShieldCheck className="mb-2 size-6 text-[#24614e]"/><h3 className="font-semibold">Praticidade e confiança</h3><p className="mt-1 text-xs text-[#536b5f]">Realize seu agendamento diretamente pela plataforma Gersepa.</p></div></aside>
           </div>
-        )}
-        {p && (
-          <>
-            {/* Hero card */}
-            <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-              <div className="flex flex-col md:flex-row gap-6 items-start">
-                <div className="relative">
-                  {p.profile_photo ? (
-                    <img
-                      src={p.profile_photo}
-                      alt={p.full_name ?? "Diarista"}
-                      className="h-28 w-28 rounded-2xl object-cover border border-border"
-                    />
-                  ) : (
-                    <div className="h-28 w-28 rounded-2xl bg-primary/10 text-primary grid place-items-center text-3xl font-bold">
-                      {(p.full_name ?? "?")[0]}
-                    </div>
-                  )}
-                  {p.is_verified && (
-                    <div className="absolute -top-2 -right-2 h-8 w-8 rounded-full bg-accent text-white grid place-items-center shadow">
-                      <Award className="h-4 w-4" />
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 space-y-3">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-3xl font-bold">{p.full_name ?? "Diarista"}</h1>
-                    {p.is_verified && <ShieldCheck className="h-6 w-6 text-accent" />}
-                  </div>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-                    <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" />{p.city ?? "—"}</span>
-                    {p.experience && <span>· {p.experience}</span>}
-                    <span>· {p.total_bookings ?? 0}+ limpezas</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`h-5 w-5 ${i < Math.round(rating) ? "fill-accent text-accent" : "text-muted-foreground/30"}`} />
-                    ))}
-                    <b className="text-lg">{rating.toFixed(1)}</b>
-                    <span className="text-muted-foreground text-sm">({totalReviews} avaliações)</span>
-                  </div>
-                </div>
-              </div>
-              <div className="border-t border-border mt-6 pt-6 grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-3">
-                <Button
-                  size="lg"
-                  className="gap-2"
-                  onClick={() => nav({
-                    to: "/agendamento",
-                    search: { pro: id, city: p.city_slug ?? "", dur: 4, type: "residential", rooms: 2, baths: 1 },
-                  })}
-                >
-                  <Calendar className="h-4 w-4" /> Agendar com {firstName}
-                </Button>
-                <Button size="lg" variant="outline" className="gap-2">
-                  <MessageCircle className="h-4 w-4" /> Mensagem
-                </Button>
-                <Button size="lg" variant="outline" className="gap-2" disabled>
-                  <Phone className="h-4 w-4" /> Ligar após reservar
-                </Button>
-              </div>
-            </div>
-
-            {/* Sobre mim */}
-            <div className="bg-card border border-border rounded-2xl p-6">
-              <h2 className="font-bold text-xl mb-3">Sobre mim</h2>
-              <p className="text-muted-foreground">
-                {p.bio || "Profissional dedicada e comprometida com a qualidade do serviço."}
-              </p>
-            </div>
-
-            {/* Especialidades + Regiões */}
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-card border border-border rounded-2xl p-6">
-                <h2 className="font-bold text-xl mb-4 flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-primary" /> Especialidades
-                </h2>
-                {specialties.length ? (
-                  <div className="flex flex-wrap gap-2">
-                    {specialties.map((s, i) => (
-                      <span key={i} className="text-xs font-semibold px-3 py-1.5 rounded-full bg-primary/10 text-primary">{s}</span>
-                    ))}
-                  </div>
-                ) : <div className="text-sm text-muted-foreground">Sem especialidades cadastradas.</div>}
-              </div>
-              <div className="bg-card border border-border rounded-2xl p-6">
-                <h2 className="font-bold text-xl mb-4 flex items-center gap-2">
-                  <MapPin className="h-5 w-5 text-primary" /> Regiões atendidas
-                </h2>
-                {regions.length ? (
-                  <div className="flex flex-wrap gap-2">
-                    {regions.map((r, i) => (
-                      <span key={i} className="text-xs font-semibold px-3 py-1.5 rounded-full bg-accent/10 text-accent">{r}</span>
-                    ))}
-                  </div>
-                ) : <div className="text-sm text-muted-foreground">Sem regiões cadastradas.</div>}
-              </div>
-            </div>
-
-            {/* Avaliações */}
-            <div className="bg-card border border-border rounded-2xl p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="font-bold text-xl">Avaliações</h2>
-                <span className="text-sm text-muted-foreground">{totalReviews} avaliações</span>
-              </div>
-              <div className="grid md:grid-cols-[auto_1fr] gap-8 mb-6">
-                <div className="text-center">
-                  <div className="text-5xl font-bold">{rating.toFixed(1)}</div>
-                  <div className="flex justify-center gap-0.5 my-2">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={`h-4 w-4 ${i < Math.round(rating) ? "fill-accent text-accent" : "text-muted-foreground/30"}`} />
-                    ))}
-                  </div>
-                  <div className="text-xs text-muted-foreground">Baseado em {totalReviews} avaliações</div>
-                </div>
-                <div className="space-y-2">
-                  {dist.map((d) => (
-                    <div key={d.star} className="flex items-center gap-3 text-sm">
-                      <span className="w-4">{d.star}</span>
-                      <Star className="h-3.5 w-3.5 fill-accent text-accent" />
-                      <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden">
-                        <div className="h-full bg-accent" style={{ width: `${d.pct}%` }} />
-                      </div>
-                      <span className="w-10 text-right text-muted-foreground">{d.pct}%</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {reviews.data?.length ? (
-                <ul className="space-y-4 border-t border-border pt-4">
-                  {reviews.data.map((r) => (
-                    <li key={r.id} className="border-b border-border pb-3 last:border-0">
-                      <div className="flex items-center gap-2 text-sm">
-                        {Array.from({ length: r.rating }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-accent text-accent" />)}
-                      </div>
-                      {r.comment && <p className="text-sm text-muted-foreground mt-1">{r.comment}</p>}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="text-center text-sm text-muted-foreground py-6 border-t border-border">
-                  Esta profissional ainda não possui avaliações.
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </div>
+          <ProfilePanel title="Avaliações dos clientes" icon={Star}>
+            <div className="grid gap-5 md:grid-cols-[220px_1fr]"><div className="rounded-xl bg-[#f1f5ef] p-5 text-center"><p className="text-4xl font-bold text-[#173b33]">{totalReviews?rating.toFixed(1).replace(".",","):"—"}</p><div className="my-2 flex justify-center gap-1">{Array.from({length:5},(_,i)=><Star key={i} className={"size-5 text-[#b58a45] "+(i<Math.round(rating)?"fill-current":"")}/>)}</div><p className="text-xs text-[#536b5f]">{totalReviews} avaliações recebidas</p></div><div className="space-y-2"><p className="text-xs text-[#536b5f]">Distribuição das últimas {reviews.data?.length??0} avaliações disponíveis</p>{dist.map(d=><div key={d.star} className="flex items-center gap-2 text-xs text-[#536b5f]"><span>{d.star}</span><Star className="size-3 fill-[#b58a45] text-[#b58a45]"/><div className="h-2 flex-1 overflow-hidden rounded-full bg-[#e7eee7]"><div className="h-full rounded-full bg-[#32825c]" style={{width:d.pct+"%"}}/></div><span className="w-10 text-right">{d.pct}%</span></div>)}</div></div>
+            <div className="mt-5 space-y-3">{reviews.data?.length?reviews.data.slice(0,expanded?20:2).map(r=><article key={r.id} className="rounded-xl bg-[#f8f9f6] p-3"><div className="flex flex-wrap items-center gap-2"><UserRound className="size-5 text-[#24614e]"/><span className="text-xs font-semibold text-[#173b33]">Cliente Gersepa</span><span className="ml-auto text-xs text-[#536b5f]">{new Date(r.created_at).toLocaleDateString("pt-BR")}</span></div><div className="my-2 flex gap-1">{Array.from({length:Math.max(0,Math.min(5,r.rating))},(_,i)=><Star key={i} className="size-4 fill-[#b58a45] text-[#b58a45]"/>)}</div>{r.comment&&<p className="break-words text-sm text-[#536b5f]">{r.comment}</p>}</article>):<p className="text-sm text-[#536b5f]">{reviews.isLoading?"Carregando avaliações…":"Nenhuma avaliação disponível."}</p>}{(reviews.data?.length??0)>2&&<Button variant="outline" className="w-full rounded-xl text-[#24614e]" onClick={()=>setExpanded(!expanded)}>{expanded?"Mostrar menos":"Ver mais avaliações"}</Button>}</div>
+          </ProfilePanel>
+          <div className="h-20 md:hidden"/><div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#dce5da] bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg md:hidden"><Button onClick={book} className="h-12 w-full rounded-xl bg-[#17604b] text-white hover:bg-[#103d33]"><Calendar className="size-4"/>Agendar com {firstName}</Button></div>
+        </>}
+      </main>
     </div>
   );
+}
+function ProfilePanel({title,icon:Icon,children}:{title:string;icon:typeof Star;children:React.ReactNode}) {
+  return <section className="min-w-0 rounded-2xl border border-[#dce5da] bg-white p-4 shadow-sm sm:p-5"><h2 className="mb-4 flex items-center gap-3 text-lg font-bold text-[#173b33]"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#eaf2e9] text-[#24614e]"><Icon className="size-5"/></span>{title}</h2>{children}</section>;
 }
