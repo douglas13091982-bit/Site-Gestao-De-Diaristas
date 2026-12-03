@@ -5,8 +5,11 @@ import { MessageCircle, ArrowUpRight } from "lucide-react";
 export function SupportCard({ professional = false }: { professional?: boolean }) {
   const settings = useQuery({
     queryKey: ["support-whatsapp"],
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
     queryFn: async () => {
-      const { data, error } = await supabase.from("app_settings").select("setting_value").eq("setting_key", "support_whatsapp").maybeSingle();
+      const { data, error } = await supabase.from("app_settings").select("setting_value").eq("setting_key", "social_whatsapp").maybeSingle();
       if (error) throw error;
       return data?.setting_value ?? "";
     },
