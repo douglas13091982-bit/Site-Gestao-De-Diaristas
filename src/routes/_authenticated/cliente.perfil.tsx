@@ -2,9 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Camera, Upload, Loader2, UserRound, MapPin, ShieldCheck, Save, LogOut } from "lucide-react";
+import { isValidCPF } from "@/shared/lib/cpf";
+import { paymentEmailSchema } from "@/features/booking/utils/payment-email";
 import { compressImage } from "@/lib/image-utils";
 
 export const Route = createFileRoute("/_authenticated/cliente/perfil")({
@@ -24,6 +26,11 @@ function ClientePerfil() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [form, setForm] = useState<Form>(EMPTY);
+  const [emailDraft, setEmailDraft] = useState<string | null>(null);
+  const accountEmail = user?.email?.trim();
+  const savedPaymentEmail = paymentEmailSchema.safeParse(user?.user_metadata?.payment_email);
+  const originalPaymentEmail = savedPaymentEmail.success ? savedPaymentEmail.data : "";
+  const paymentEmail = emailDraft ?? originalPaymentEmail;
   const [saving, setSaving] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -83,14 +90,41 @@ function ClientePerfil() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!user) return;
+    if (!user || saving) return;
+    if (form.cpf.trim() && !isValidCPF(form.cpf)) {
+      toast.error("Informe um CPF válido.");
+      return;
+    }
+    const emailChanged = !accountEmail && paymentEmail !== originalPaymentEmail;
+    const parsedEmail = paymentEmailSchema.safeParse(paymentEmail);
+    if (emailChanged && !parsedEmail.success) {
+      toast.error("Informe um e-mail válido para os agendamentos.");
+      return;
+    }
+
     setSaving(true);
-    const { error } = await supabase.from("profiles").update(form).eq("id", user.id);
-    setSaving(false);
-    if (error) return toast.error("Erro ao salvar: " + error.message);
-    toast.success("Perfil atualizado");
-    qc.invalidateQueries({ queryKey: ["cliente-perfil"] });
-    qc.invalidateQueries({ queryKey: ["me-client-profile"] });
+    try {
+      const { error } = await supabase.from("profiles").update(form).eq("id", user.id).select("id").single();
+      if (error) throw new Error(error.message);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["cliente-perfil", user.id] }),
+        qc.invalidateQueries({ queryKey: ["me-client-profile", user.id] }),
+        qc.invalidateQueries({ queryKey: ["ag-me", user.id] }),
+      ]);
+      if (emailChanged && parsedEmail.success) {
+        const { error: emailError } = await supabase.auth.updateUser({ data: { payment_email: parsedEmail.data } });
+        if (emailError) {
+          toast.error("Os dados do perfil foram salvos. Não foi possível salvar o e-mail. Tente novamente.");
+          return;
+        }
+        setEmailDraft(null);
+      }
+      toast.success("Perfil atualizado");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível salvar o perfil.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function signOut() {
@@ -142,10 +176,12 @@ function ClientePerfil() {
         <Field label="Nome completo" value={form.full_name} onChange={set("full_name")} required />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="WhatsApp de contato" value={form.phone} onChange={set("phone")} placeholder="(47) 99999-9999" />
-          <Field label="CPF" value={form.cpf} onChange={set("cpf")} placeholder="Somente números" />
+          <Field label="CPF" inputMode="numeric" value={form.cpf} onChange={set("cpf")} placeholder="Somente números" />
         </div>
+        <Field label="E-mail para agendamentos" type="email" autoComplete="email" maxLength={255}
+          value={accountEmail || paymentEmail} onChange={setEmailDraft} readOnly={!!accountEmail} placeholder="voce@email.com" />
         <div className="space-y-2 rounded-xl bg-[#f4f7f2] p-3 break-words"><div className="flex items-center gap-2 text-xs font-semibold text-[#24614e]"><ShieldCheck className="size-4" /> Dados de acesso</div>{user?.phone && <div className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</div>}
-        {profile.data?.email && <div className="text-xs text-muted-foreground">E-mail: {profile.data.email}</div>}</div>
+        </div>
       </section>
 
       <section className="min-w-0 rounded-2xl border border-[#e1e6df] bg-white p-4 sm:p-6 space-y-4">
@@ -186,11 +222,12 @@ function ClientePerfil() {
 }
 
 type FieldProps = { label: string; value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">;
-function Field({ label, value, onChange, ...rest }: FieldProps) {
+function Field({ id, label, value, onChange, ...rest }: FieldProps) {
+  const fieldId = useId();
   return (
     <div>
-      <label className="text-sm font-medium text-[#173b33]">{label}</label>
-      <input {...rest} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1.5 w-full min-w-0 h-11 rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-3 text-sm text-[#173b33] outline-none transition-colors focus:border-[#397b61] focus:ring-2 focus:ring-[#397b61]/20" />
+      <label htmlFor={id ?? fieldId} className="text-sm font-medium text-[#173b33]">{label}</label>
+      <input {...rest} id={id ?? fieldId} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1.5 w-full min-w-0 h-11 rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-3 text-sm text-[#173b33] outline-none transition-colors focus:border-[#397b61] focus:ring-2 focus:ring-[#397b61]/20" />
     </div>
   );
 }
