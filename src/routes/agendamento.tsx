@@ -1,3 +1,4 @@
+import { paymentEmailSchema } from "@/features/booking/utils/payment-email";
 import { PaymentEmailField } from "@/features/booking/components/PaymentEmailField";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -65,7 +66,7 @@ function AgendamentoPage() {
   const [address, setAddress] = useState("");
   const [complement, setComplement] = useState("");
   const [notes, setNotes] = useState("");
-  const [email, setEmail] = useState("");
+  const [emailDraft, setEmail] = useState<string | null>(null);
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -252,7 +253,9 @@ function AgendamentoPage() {
     if (time && !times.includes(time)) setTime("");
   }, [time, times]);
 
-  const payerEmail = z.string().trim().max(255).email().safeParse(user?.email?.trim() || email);
+  const savedPaymentEmail = paymentEmailSchema.safeParse(user?.user_metadata?.payment_email);
+  const email = emailDraft ?? (savedPaymentEmail.success ? savedPaymentEmail.data : "");
+  const payerEmail = paymentEmailSchema.safeParse(user?.email?.trim() || email);
   const canNextFromStep2 = !!(selectedPkg && date && time && !selectedDay?.blocked && times.includes(time));
   const canNextFromStep3 = !!(
     address.trim().length >= 3 &&

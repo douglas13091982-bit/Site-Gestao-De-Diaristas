@@ -53,7 +53,7 @@ describe("signInWithPassword", () => {
 });
 
 describe("signUpAccount", () => {
-  const args = { phone: "(47) 98888-7777", password: "S3nha!!!", fullName: " Ana " };
+  const args = { phone: "(47) 98888-7777", password: "S3nha!!!", fullName: " Ana ", paymentEmail: " ana@example.com " };
 
   it.each(["client", "professional"] as const)("cria conta por WhatsApp para %s", async (role) => {
     signUp.mockResolvedValueOnce({ data: { user: { id: "user-1" }, session: {} }, error: null });
@@ -61,8 +61,14 @@ describe("signUpAccount", () => {
     expect(signUp).toHaveBeenCalledWith({
       phone: "+5547988887777",
       password: args.password,
-      options: { data: { full_name: "Ana", role } },
+      options: { data: { full_name: "Ana", role, ...(role === "client" ? { payment_email: "ana@example.com" } : {}) } },
     });
+  });
+
+  it.each([undefined, "invalido"])("exige e-mail válido no cadastro do cliente (%s)", async (paymentEmail) => {
+    await expect(signUpAccount({ ...args, role: "client", paymentEmail }))
+      .rejects.toThrow("Informe um e-mail válido para seus agendamentos.");
+    expect(signUp).not.toHaveBeenCalled();
   });
 
   it("avisa quando a conta foi criada sem sessão", async () => {

@@ -1,3 +1,4 @@
+import { paymentEmailSchema } from "@/features/booking/utils/payment-email";
 import { PaymentEmailField } from "@/features/booking/components/PaymentEmailField";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -152,8 +153,10 @@ function QuickBookingPage() {
     setStep(2);
   }
 
-  const [email, setEmail] = useState("");
-  const payerEmail = z.string().trim().max(255).email().safeParse(user?.email?.trim() || email);
+  const [emailDraft, setEmail] = useState<string | null>(null);
+  const savedPaymentEmail = paymentEmailSchema.safeParse(user?.user_metadata?.payment_email);
+  const email = emailDraft ?? (savedPaymentEmail.success ? savedPaymentEmail.data : "");
+  const payerEmail = paymentEmailSchema.safeParse(user?.email?.trim() || email);
 
   async function submitPayment() {
     if (!formData || !selectedPkg || !user || loading) return;
