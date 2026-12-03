@@ -2,9 +2,16 @@
 // para instalabilidade (beforeinstallprompt) + suporte offline básico com
 // página de fallback, background sync e periodic sync.
 
-const CACHE = "gersepa-runtime-v4";
+const CACHE = "gersepa-runtime-v5";
 const OFFLINE_URL = "/offline.html";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
+const PRECACHE = [
+  OFFLINE_URL,
+  "/icons/icon-192.png?v=103e33",
+  "/icons/icon-512.png?v=103e33",
+  "/icons/maskable-192.png?v=103e33",
+  "/icons/maskable-512.png?v=103e33",
+  "/manifest.webmanifest",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
