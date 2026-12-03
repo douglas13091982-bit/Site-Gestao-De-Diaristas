@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { DashboardModuleGrid, DashboardQuickAction, type DashboardModule } from "@/components/DashboardModuleGrid";
+import { type DashboardModule } from "@/components/DashboardModuleGrid";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { Calendar, MapPin, Sparkles, Users, User, Bell } from "lucide-react";
+import { Calendar, MapPin, Sparkles, Users, User, Bell, ArrowUpRight, CalendarCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/cliente/")({
   head: () => ({ meta: [{ title: "Início — Minha conta Gersepa" }, { name: "description", content: "Resumo dos seus agendamentos." }] }),
@@ -45,12 +45,15 @@ function ClienteHome() {
   const cityLabel = profile.data?.city || "sua cidade";
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-border bg-card p-4">
-        <div className="text-sm text-muted-foreground">Serviços em</div>
-        <div className="break-words text-xl font-bold">{cityLabel}</div>
-      </div>
-      <DashboardModuleGrid label="Menu do cliente" modules={CLIENT_MODULES} />
+    <div className="grid gap-5 lg:grid-cols-2 lg:gap-8"> <div className="space-y-4">
+      <div className="flex items-center gap-2 rounded-xl border border-[#dce5dc] bg-[#edf2eb] px-4 py-3 text-sm text-[#24614e]"><MapPin className="size-4 shrink-0"/><span>Serviços em <strong>{cityLabel}</strong></span></div>
+      <div className="flex items-center justify-between"><h2 className="text-lg font-bold text-[#173b33]">Meu espaço</h2><span className="text-xs text-muted-foreground">Acesso rápido</span></div>
+      <div className="grid grid-cols-2 gap-3">
+        {CLIENT_MODULES.map(({to,label,icon:Icon},i)=><Link key={to} to={to} className={`min-w-0 rounded-xl border p-4 transition-colors motion-safe:hover:-translate-y-0.5 motion-safe:transition-transform ${i===0?"border-[#c4d9c9] bg-[#e7efe6]":"border-[#e1e6df] bg-white hover:border-[#59937d]"}`}>
+          <div className="flex items-center justify-between"><span className={`grid size-10 place-items-center rounded-lg ${i===0?"bg-[#1d604b] text-white":"bg-[#edf2eb] text-[#24614e]"}`}><Icon className="size-5"/></span><ArrowUpRight className="size-4 text-[#64786c]"/></div>
+          <h3 className="mt-3 text-sm font-bold text-[#173b33]">{["Agendamento rápido","Profissionais","Agendamentos","Meu perfil"][i] || label}</h3><p className="mt-1 text-xs leading-relaxed text-[#536b5f]">{["Agende sua próxima limpeza","Escolha sua profissional","Acompanhe seus serviços","Gerencie seus dados"][i]}</p>
+        </Link>)}
+      </div></div>
 
       <section>
         <div className="flex items-center justify-between mb-3">
@@ -67,9 +70,9 @@ function ClienteHome() {
           {q.data?.map((b) => {
             const s = STATUS[b.status] ?? { label: b.status, color: "bg-slate-100 text-slate-700" };
             return (
-              <li key={b.id} className="bg-card border border-border rounded-2xl p-4">
+              <li key={b.id} className="bg-white border border-[#e1e6df] rounded-xl p-3">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#edf2eb] text-[#24614e]"><CalendarCheck className="size-5"/></span><div className="min-w-0 flex-1">
                     <div className="font-semibold capitalize truncate">{b.service_type ?? "Serviço"}</div>
                     <div className="text-xs text-muted-foreground mt-1 space-y-1">
                       <div className="flex items-center gap-1"><Calendar className="h-3 w-3 shrink-0" />{b.booking_date} · {b.start_time?.slice(0,5)} · {b.duration_hours}h</div>
@@ -78,7 +81,7 @@ function ClienteHome() {
                   </div>
                   <div className="text-right shrink-0">
                     <span className={`text-[10px] uppercase tracking-wide px-2 py-1 rounded-full ${s.color}`}>{s.label}</span>
-                    {b.total_price != null && <div className="mt-2 font-bold text-primary text-sm">R$ {Number(b.total_price).toFixed(2)}</div>}
+                    {b.total_price != null && <div className="mt-2 font-bold text-primary text-sm">{Number(b.total_price).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</div>}
                   </div>
                 </div>
               </li>
@@ -86,7 +89,7 @@ function ClienteHome() {
           })}
         </ul>
       </section>
-      <DashboardQuickAction to="/notificacoes" label="Notificações" icon={Bell} />
+      <Link to="/notificacoes" className="flex items-center gap-2 text-sm font-semibold text-[#24614e] lg:col-span-2"><Bell className="size-4"/> Notificações</Link>
     </div>
   );
 }
