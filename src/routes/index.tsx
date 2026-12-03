@@ -228,80 +228,56 @@ function FeaturedSection({ city, pros }: { city: string; pros: Pro[] }) {
 /* ————————————————— WHY ————————————————— */
 function WhySection() {
   const items = [
-    { icon: BadgeCheck, title: "Curadoria exclusiva", desc: "Profissionais com referências comprovadas são admitidas na rede após protocolo rigoroso." },
-    { icon: ShieldCheck, title: "Seguro e garantia", desc: "Garantimos o refazimento total do serviço caso ele não atinja nosso padrão de excelência." },
-    { icon: Wallet, title: "Pagamento sem fricção", desc: "Agende, pague e gerencie tudo pelo app. Transparência total, sem surpresas." },
+    { icon: BadgeCheck, title: "Curadoria exclusiva", desc: "Profissionais selecionadas por um protocolo de verificação." },
+    { icon: ShieldCheck, title: "Seguro e garantia", desc: "Compromisso com o refazimento do serviço conforme nosso padrão." },
+    { icon: Wallet, title: "Pagamento sem fricção", desc: "Agende, pague e acompanhe seus serviços pela plataforma." },
   ];
-  const checklist = ["Cozinha", "Banheiros", "Quartos", "Sala e áreas comuns"];
-
+  const checklist = [
+    { title: "Cozinha", detail: "Bancadas e superfícies" },
+    { title: "Banheiros", detail: "Higiene e cuidado" },
+    { title: "Quartos", detail: "Limpeza e organização" },
+    { title: "Sala e áreas comuns", detail: "Atenção aos detalhes" },
+  ];
   return (
-    <section
-      id="sobre"
-      className="relative overflow-hidden px-5 py-16 text-white sm:px-8 sm:py-20 lg:px-10 lg:py-28"
-      style={{ background: "linear-gradient(160deg, var(--bc-navy) 0%, var(--bc-navy-2) 100%)" }}
-    >
+    <section id="sobre" className="relative isolate overflow-hidden bg-[#103e35] px-5 py-12 text-white sm:px-8 lg:px-10 lg:py-20">
       <span id="por-que" className="absolute top-0" aria-hidden />
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60">
-        <div className="absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-[var(--bc-teal)]/25 blur-[120px]" />
-        <div className="absolute -bottom-40 -left-32 h-[420px] w-[420px] rounded-full bg-[var(--bc-sky)]/25 blur-[120px]" />
-      </div>
-
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#326354_0%,transparent_65%)]" />
+      <div className="mx-auto grid max-w-7xl items-center gap-9 lg:grid-cols-[1fr_0.95fr] lg:gap-20">
         <div>
-          <p className="mb-3 text-sm font-semibold text-[var(--bc-teal-soft)]">
-            O padrão Gersepa Solutions
-          </p>
-          <h2 className="font-display text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
-            Por que a Gersepa Solutions?
-          </h2>
-
-          <div className="mt-10 space-y-7 lg:mt-12">
+          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[.18em] text-[#edbc86]"><span className="h-px w-8 bg-[#edbc86]" /> O padrão Gersepa</p>
+          <h2 className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">Por que a Gersepa Solutions?</h2>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-white/80">Cuidado profissional, confiança e atenção em cada detalhe.</p>
+          <div className="mt-7 divide-y divide-white/15 border-y border-white/15">
             {items.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="flex gap-5">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-[var(--bc-teal-soft)] ring-1 ring-white/15">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <h3 className="font-display text-lg font-bold tracking-tight">{title}</h3>
-                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">{desc}</p>
-                </div>
+              <div key={title} className="group flex items-start gap-4 py-4">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#edbc86]/40 text-[#edbc86] transition-colors group-hover:bg-white/10"><Icon className="h-5 w-5" /></span>
+                <div><h3 className="font-semibold text-white">{title}</h3><p className="mt-1 text-sm leading-relaxed text-white/75">{desc}</p></div>
               </div>
             ))}
           </div>
         </div>
-
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div className="rounded-[28px] bg-white p-6 text-[var(--bc-navy)] shadow-[var(--shadow-elevated)] sm:p-8">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-display text-2xl font-bold">Padrão hoteleiro 5★</p>
-                <p className="mt-1.5 max-w-xs text-sm text-[var(--bc-navy-2)]/70">
-                  Metodologia baseada em checklists de hotelaria de luxo, adaptada ao seu lar.
-                </p>
-              </div>
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--bc-mist)] text-[var(--bc-teal)]">
-                <ShieldCheck className="h-5 w-5" />
-              </span>
+        <div className="overflow-hidden rounded-xl border border-[#e6d9c2] bg-[#faf8f2] text-[#173e35] shadow-xl">
+          <div className="border-b border-[#ded8ca] px-5 py-6 sm:px-8">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[10px] font-bold uppercase tracking-[.2em] text-[#496b5d]">Protocolo de qualidade</span>
+              <ShieldCheck className="h-7 w-7 text-[#91612d]" />
             </div>
-
-            <ul className="mt-6 divide-y divide-[var(--bc-navy)]/8 rounded-2xl border border-[var(--bc-navy)]/8">
-              {checklist.map((label, i) => (
-                <li key={label} className="flex items-center gap-3 px-4 py-3.5">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--bc-teal)] text-white">
-                    <svg viewBox="0 0 24 24" className="bc-tick h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M5 12.5l4.5 4.5L19 7.5" style={{ ["--d" as string]: `${0.3 + i * 0.25}s` }} />
-                    </svg>
-                  </span>
-                  <span className="text-sm font-semibold sm:text-base">{label}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-6 flex items-baseline gap-3 rounded-2xl bg-[var(--bc-mist)] px-5 py-4">
-              <span className="font-display text-4xl font-extrabold leading-none text-[var(--bc-teal)]">+15k</span>
-              <span className="text-sm font-semibold text-[var(--bc-navy)]">limpezas concluídas</span>
-            </div>
+            <div aria-label="Cinco estrelas" className="mt-4 tracking-[.22em] text-[#91612d]">★★★★★</div>
+            <h3 className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">Padrão hoteleiro</h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#496356]">Metodologia inspirada na hotelaria de luxo, adaptada ao seu espaço.</p>
           </div>
+          <ul className="divide-y divide-[#ded8ca] px-5 sm:px-8">
+            {checklist.map(({title,detail},i) => (
+              <li key={title} className="group flex items-center gap-3 py-3.5">
+                <span className="w-6 shrink-0 font-serif text-sm text-[#65786c]">0{i+1}</span>
+                <div className="min-w-0 flex-1"><p className="text-sm font-bold">{title}</p><p className="mt-0.5 text-xs text-[#496356]">{detail}</p></div>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e3ece3] text-[#17634e] transition-transform duration-300 motion-safe:group-hover:scale-110">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-3 border-t border-[#ded8ca] bg-[#e9eee5] px-5 py-4 sm:px-8"><BadgeCheck className="h-5 w-5 shrink-0 text-[#17634e]" /><p className="text-xs font-semibold text-[#173e35]">Atenção aos detalhes em cada ambiente.</p></div>
         </div>
       </div>
     </section>
