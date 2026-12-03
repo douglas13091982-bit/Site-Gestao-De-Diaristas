@@ -5,24 +5,27 @@ type InstallEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+declare global {
+  interface Window {
+    __gersepaInstallPrompt?: InstallEvent;
+  }
+}
+
 const INSTALLED_KEY = "gersepa:app-installed";
 
 const AppInstallContext = createContext({
-  canShowCard: false,
   canPrompt: false,
-  isIos: false,
   requestInstall: async () => false,
 });
 
 export const useAppInstall = () => useContext(AppInstallContext);
 
 export function AppInstallProvider({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false);
   const [installed, setInstalled] = useState(false);
-  const [isIos, setIsIos] = useState(false);
   const [deferred, setDeferred] = useState<InstallEvent | null>(null);
 
   function markInstalled() {
+    delete window.__gersepaInstallPrompt;
     setInstalled(true);
     setDeferred(null);
     try { localStorage.setItem(INSTALLED_KEY, "true"); } catch { /* storage may be unavailable */ }
@@ -31,14 +34,13 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)");
     const browser = navigator as Navigator & { standalone?: boolean };
-    setIsIos(/iphone|ipad|ipod/i.test(browser.userAgent) ||
-      (browser.platform === "MacIntel" && browser.maxTouchPoints > 1));
     if (standalone.matches || browser.standalone === true) {
       markInstalled();
     } else {
       try { setInstalled(localStorage.getItem(INSTALLED_KEY) === "true"); } catch { /* storage may be unavailable */ }
     }
-    setReady(true);
+    const pendingPrompt = window.__gersepaInstallPrompt;
+    if (pendingPrompt) onPrompt(pendingPrompt);
 
     function onPrompt(event: Event) {
       event.preventDefault();
@@ -69,11 +71,13 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function requestInstall() {
-    if (!deferred) return false;
+    const prompt = window.__gersepaInstallPrompt;
+    if (!prompt || prompt !== deferred) return false;
+    delete window.__gersepaInstallPrompt;
     setDeferred(null);
     try {
-      await deferred.prompt();
-      if ((await deferred.userChoice).outcome === "accepted") markInstalled();
+      await prompt.prompt();
+      if ((await prompt.userChoice).outcome === "accepted") markInstalled();
       return true;
     } catch {
       return false;
@@ -81,7 +85,7 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AppInstallContext.Provider value={{ canShowCard: ready && !installed, canPrompt: !!deferred, isIos, requestInstall }}>
+    <AppInstallContext.Provider value={{ canPrompt: !installed && !!deferred, requestInstall }}>
       {children}
     </AppInstallContext.Provider>
   );

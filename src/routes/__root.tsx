@@ -52,7 +52,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <head><HeadContent /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `
+          window.addEventListener("beforeinstallprompt", function (event) {
+            event.preventDefault();
+            window.__gersepaInstallPrompt = event;
+          });
+          window.addEventListener("appinstalled", function () {
+            delete window.__gersepaInstallPrompt;
+          });
+        ` }} />
+        <HeadContent />
+      </head>
       <body>
         <div
           id="gersepa-splash"
