@@ -173,11 +173,11 @@ function ClientePerfil() {
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#e1e6df] bg-white p-3 lg:col-span-2 lg:justify-end">
-        <button type="submit" disabled={saving} className="inline-flex flex-1 items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#17604b] text-white font-semibold transition-colors hover:bg-[#104b3c] disabled:opacity-60 sm:flex-none">
-          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{saving ? "Salvando…" : "Salvar alterações"}
+      <div className="grid grid-cols-2 items-center gap-2 rounded-xl border border-[#e1e6df] bg-white p-3 sm:flex sm:justify-end lg:col-span-2">
+        <button type="submit" disabled={saving} className="inline-flex min-w-0 whitespace-nowrap items-center justify-center gap-2 h-11 px-2 sm:px-5 rounded-lg bg-[#17604b] text-white font-semibold transition-colors hover:bg-[#104b3c] disabled:opacity-60 sm:flex-none">
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{saving ? "Salvando…" : "Salvar"}
         </button>
-        <button type="button" onClick={signOut} className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg border border-[#e5d5d5] text-sm font-semibold text-[#9b3535] transition-colors hover:bg-[#fff5f5]">
+        <button type="button" onClick={signOut} className="inline-flex min-w-0 whitespace-nowrap items-center justify-center gap-2 h-11 px-2 sm:px-4 rounded-lg border border-[#e5d5d5] text-sm font-semibold text-[#9b3535] transition-colors hover:bg-[#fff5f5]">
           <LogOut className="size-4" /> Sair da conta
         </button>
       </div>
