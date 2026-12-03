@@ -1,7 +1,7 @@
 import { requiresWhatsAppOnboarding } from "@/features/auth/whatsapp-onboarding";
 import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
-import { ArrowUpRight, Star, ClipboardCheck, CheckCircle2 } from "lucide-react";
-import { PROFESSIONAL_TABS, PRO_MODULES, ProfessionalFloatingMenu } from "@/components/ProfessionalFloatingMenu";
+import { Star, ClipboardCheck, CheckCircle2, Briefcase, Calendar, User, Wallet, Bell } from "lucide-react";
+import { AccountHomeCards, type AccountCard } from "@/components/AccountHomeCards";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
@@ -11,6 +11,14 @@ export const Route = createFileRoute("/_authenticated/pro")({
   head: () => ({ meta: [{ title: "Área da diarista — Gersepa Solutions" }, { name: "description", content: "Painel da diarista." }] }),
   component: ProLayout,
 });
+
+const PRO_MODULES = [
+  { to: "/pro/leads", label: "Serviços", description: "Veja novas oportunidades", icon: Briefcase, primary: true },
+  { to: "/pro/agenda", label: "Agenda", description: "Organize seus compromissos", icon: Calendar },
+  { to: "/pro/carteira", label: "Carteira", description: "Acompanhe seus recebimentos", icon: Wallet },
+  { to: "/pro/profile", label: "Meu perfil", description: "Gerencie seus dados", icon: User },
+  { to: "/notificacoes", label: "Notificações", description: "Veja os avisos da sua conta", icon: Bell },
+] satisfies AccountCard[];
 
 function ProLayout() {
   const { user } = useAuth();
@@ -66,7 +74,7 @@ function ProLayout() {
   return (
     <div className="min-h-screen bg-background">
       <Header dashboardHome={isHome} />
-      <main className={`mx-auto px-4 py-4 sm:py-8 ${isHome ? "max-w-6xl pb-28 md:pb-8" : "max-w-6xl pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-8"}`}>
+      <main className={`mx-auto max-w-6xl px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-8 ${isHome ? "" : "sm:px-6"}`}>
         {!isHome && <div className="flex items-center gap-3 sm:gap-4">
           <Link to="/pro/profile" className="shrink-0">
             <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-muted border-2 border-primary/20">
@@ -111,15 +119,7 @@ function ProLayout() {
             </div>
             <div className="min-w-0 space-y-4">
               <div className="flex items-center justify-between"><h2 className="text-lg font-bold text-[#173b33]">Meu espaço</h2><span className="text-xs text-muted-foreground">Acesso rápido</span></div>
-              <div className="grid grid-cols-2 gap-3">
-                {PRO_MODULES.map(({to,label,icon:Icon},i) => (
-                  <Link key={to} to={to} className={`group min-w-0 rounded-xl border p-4 transition-colors motion-safe:hover:-translate-y-0.5 motion-safe:transition-transform focus-visible:ring-2 focus-visible:ring-primary ${i===0 ? "border-[#c4d9c9] bg-[#e7efe6]" : "border-[#e1e6df] bg-white hover:border-[#59937d]"}`}>
-                    <div className="flex items-center justify-between gap-2"><span className={`grid size-10 place-items-center rounded-lg ${i===0 ? "bg-[#1d604b] text-white" : "bg-[#edf2eb] text-[#24614e]"}`}><Icon className="size-5" /></span><ArrowUpRight className="size-4 text-[#64786c]" /></div>
-                    <h3 className="mt-3 text-sm font-bold text-[#173b33]">{label}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#536b5f]">{["Veja novas oportunidades","Organize seus compromissos","Acompanhe seus recebimentos","Gerencie seus dados"][i]}</p>
-                  </Link>
-                ))}
-              </div>
+              <AccountHomeCards cards={PRO_MODULES} />
               {progress < 100 && <section className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4">
                 <div className="flex items-center justify-between gap-2 text-sm font-bold text-[#173b33]"><h2>Complete seu perfil</h2><span className="text-[#287659]">{progress}%</span></div>
                 <div role="progressbar" aria-label="Conclusão do perfil" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-[#e8eee6]"><div className="h-full rounded-full bg-[#2c775d] transition-all" style={{width: progress+"%"}} /></div>
@@ -130,25 +130,8 @@ function ProLayout() {
             </div>
           </div>
         )}
-        {!isHome && (
-          <>
-            <nav className="mt-4 sm:mt-6 hidden md:flex gap-1 border-b">
-              {PROFESSIONAL_TABS.map((t) => {
-                const active = t.to !== "/pro" && loc.pathname.startsWith(t.to);
-                const Icon = t.icon;
-                return (
-                  <Link key={t.to} to={t.to} className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px inline-flex items-center gap-2 ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
-                    <Icon className="h-4 w-4" />
-                    {t.label}
-                  </Link>
-                );
-              })}
-            </nav>
-            <div className="mt-4 sm:mt-6"><Outlet /></div>
-          </>
-        )}
+        {!isHome && <div className="mt-4 sm:mt-6"><Outlet /></div>}
       </main>
-      <ProfessionalFloatingMenu />
     </div>
   );
 }
