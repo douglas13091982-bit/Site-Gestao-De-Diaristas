@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
 import { ProfessionalCard } from "@/components/ProfessionalCard";
 import {
   ShieldCheck, ArrowRight, Zap, Users, Home, Building2,
@@ -51,6 +50,7 @@ function HomePage() {
       <HeroSection city={city} />
       <FeaturedSection city={city} pros={featured.data ?? []} />
       <WhySection />
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10"><div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-[#073e39] p-7 text-white sm:flex-row sm:items-center sm:p-10"><div><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Para profissionais</p><h2 className="mt-2 text-3xl font-bold">Seu talento abre novas portas.</h2><p className="mt-2 text-white/80">Conecte seu trabalho a novas oportunidades.</p></div><Link to="/cadastro" search={{ tipo: "professional" } as never} className="rounded-xl bg-orange-500 px-5 py-3 font-bold text-white">Quero ser profissional →</Link></div></section>
       <FooterSection />
     </div>
   );
@@ -81,134 +81,46 @@ function HeroSection({ city }: { city: string }) {
   ];
 
   return (
-    <section className="relative overflow-hidden border-b border-[var(--bc-navy)]/5 bg-gradient-to-b from-white via-[var(--bc-paper)] to-[var(--bc-paper)]">
-      <div aria-hidden className="bc-tiles absolute inset-0" />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-32 -left-24 h-80 w-80 rounded-full blur-3xl"
-        style={{ background: "color-mix(in oklab, var(--bc-teal-soft) 30%, transparent)" }}
-      />
-
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:px-10 lg:py-24">
-        <div className="bc-rise max-w-2xl">
-          <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--bc-teal)]/30 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-[var(--bc-navy-2)] shadow-sm backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--bc-teal)]" />
-            Diaristas em {city}
-          </span>
-
-          <h1 className="font-display text-[2.75rem] font-extrabold leading-[1] tracking-[-0.035em] text-[var(--bc-navy)] sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
-            Sua casa,
-            <br />
-            <span className="relative inline-block text-[var(--bc-teal)]">
-              impecável.
-              <svg
-                aria-hidden
-                viewBox="0 0 300 14"
-                preserveAspectRatio="none"
-                className="bc-draw absolute -bottom-1 left-0 h-[0.28em] w-full"
-              >
-                <defs>
-                  <linearGradient id="bc-shine" x1="0" x2="1">
-                    <stop offset="0" stopColor="#F07A1A" />
-                    <stop offset="1" stopColor="#F7B267" />
-                  </linearGradient>
-                </defs>
-                <path d="M3 9 C 70 2, 150 3, 215 7 S 285 6, 297 4" fill="none" stroke="url(#bc-shine)" strokeWidth="5" strokeLinecap="round" />
-              </svg>
-            </span>
-          </h1>
-
-          <p className="mt-7 max-w-lg text-base font-medium leading-relaxed text-[var(--bc-navy-2)] sm:text-lg">
-            A Gersepa Solutions conecta residências exclusivas às profissionais de limpeza mais qualificadas de {city}.
-          </p>
-
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-            {trust.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 text-sm font-semibold text-[var(--bc-navy)]">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-[var(--bc-teal)] shadow-sm ring-1 ring-[var(--bc-navy)]/5">
-                  <Icon className="h-4 w-4" />
-                </span>
-                {label}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="bc-rise relative w-full max-w-md justify-self-center lg:justify-self-end" style={{ animationDelay: "120ms" }}>
-          <div
-            aria-hidden
-            className="absolute -inset-3 -z-10 rounded-[36px] opacity-60 blur-2xl"
-            style={{ background: "linear-gradient(135deg, color-mix(in oklab, var(--bc-teal-soft) 55%, transparent), color-mix(in oklab, var(--bc-sky-soft) 55%, transparent))" }}
-          />
-          <div className="overflow-hidden rounded-[28px] border border-[var(--bc-navy)]/5 bg-white shadow-[var(--shadow-elevated)]">
-            <div className="p-6 sm:p-8">
-              <h2 className="font-display text-2xl font-bold text-[var(--bc-navy)]">Agende sua limpeza</h2>
-              <p className="mt-1 text-sm text-[var(--bc-navy-2)]/70">Escolha o melhor formato para sua limpeza.</p>
-
-              <div className="mt-6">
-                <div className="mb-2 text-xs font-semibold text-[var(--bc-navy-2)]">Como deseja agendar?</div>
-                <div role="tablist" aria-label="Como deseja agendar" className="grid grid-cols-2 gap-1 rounded-2xl bg-[var(--bc-mist)] p-1">
-                  {modes.map((m) => (
-                    <ModeButton
-                      key={m.id}
-                      active={mode === m.id}
-                      onClick={() => setMode(m.id)}
-                      icon={<m.icon className="h-4 w-4" />}
-                      title={m.title}
-                    />
-                  ))}
-                </div>
-                <p className="mt-2 min-h-[1.25rem] text-xs text-[var(--bc-navy-2)]/70" aria-live="polite">
-                  {activeMode.desc}
-                </p>
-              </div>
-
-              <div className="mt-5">
-                <div className="mb-2 text-xs font-semibold text-[var(--bc-navy-2)]">Tipo de imóvel</div>
-                <div className="grid grid-cols-2 gap-2">
-                  {propertyOptions.map((opt) => {
-                    const active = propertyType === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setPropertyType(opt.id)}
-                        className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm font-semibold transition-all duration-200 ${
-                          active
-                            ? "border-[var(--bc-teal)] bg-[var(--bc-mist)] text-[var(--bc-navy)] shadow-[inset_0_0_0_1px_var(--bc-teal)]"
-                            : "border-[var(--bc-navy)]/10 bg-white text-[var(--bc-navy)]/70 hover:border-[var(--bc-teal)]/50 hover:text-[var(--bc-navy)]"
-                        }`}
-                      >
-                        <opt.icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-[var(--bc-teal)]" : ""}`} />
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <Link
-                to={mode === "choose" ? "/professionals" : "/agendamento-rapido"}
-                search={{ type: propertyType } as never}
-                className="mt-6 block"
-              >
-                <Button
-                  size="lg"
-                  className="group h-14 w-full rounded-2xl border-0 text-base font-bold text-[#062f2f] shadow-[var(--shadow-glow-orange)] transition-all duration-300 hover:brightness-105"
-                  style={{ background: "var(--gradient-cta)" }}
-                >
-                  Agendar agora
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Button>
-              </Link>
-
-              <p className="mt-4 flex items-center justify-center gap-2 text-xs font-medium text-[var(--bc-navy-2)]/70">
-                <Lock className="h-3.5 w-3.5 text-[var(--bc-teal)]" />
-                Pagamento seguro • Garantia total
-              </p>
+    <section className="bg-[#f8f6f0] pb-8">
+      <div className="relative isolate overflow-hidden bg-[#073e39] text-white">
+        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1800&q=85" alt="Profissional realizando limpeza" className="absolute inset-y-0 right-0 h-full w-full object-cover object-center lg:w-[65%]" fetchPriority="high" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#073e39] via-[#073e39]/90 to-[#073e39]/25" />
+        <div className="relative mx-auto max-w-7xl px-5 pb-28 pt-12 sm:px-8 lg:px-10 lg:pb-36 lg:pt-20">
+          <div className="bc-rise max-w-xl">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[.18em] text-orange-300">Limpeza profissional em {city}</p>
+            <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">Seu espaço mais limpo, organizado e com mais tempo <span className="text-orange-300">para você.</span></h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-white/90">Encontre profissionais para cuidar da sua casa, empresa ou condomínio com praticidade e qualidade.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href="#agendar" className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 font-bold text-white hover:bg-orange-600">Agendar uma limpeza <ArrowRight className="h-4 w-4" /></a>
+              <a href="#por-que" className="rounded-xl border border-white/70 px-5 py-3 font-semibold text-white">Como funciona</a>
             </div>
+            <ul className="mt-7 flex flex-wrap gap-4">{trust.map(({icon: Icon,label}) => <li key={label} className="flex items-center gap-2 text-xs font-medium"><Icon className="h-5 w-5 text-orange-200" />{label}</li>)}</ul>
           </div>
+        </div>
+      </div>
+      <div id="agendar" className="relative z-10 mx-4 -mt-16 scroll-mt-24 rounded-2xl border border-black/5 bg-white p-5 shadow-xl sm:mx-8 lg:mx-auto lg:max-w-6xl lg:p-7">
+        <div className="grid items-end gap-5 lg:grid-cols-[1fr_1fr_1.5fr_auto]">
+          <div><h2 className="text-xl font-bold tracking-tight">Vamos cuidar do seu espaço?</h2><p className="mt-1 text-sm text-muted-foreground">Agende de forma rápida e prática.</p></div>
+          <div><p className="mb-2 text-xs font-semibold">Forma de atendimento</p><div role="tablist" aria-label="Forma de atendimento" className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--bc-mist)] p-1">{modes.map(m=><ModeButton key={m.id} active={mode===m.id} onClick={()=>setMode(m.id)} icon={<m.icon className="h-4 w-4"/>} title={m.title}/>)}</div></div>
+          <div><p className="mb-2 text-xs font-semibold">Tipo de imóvel</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{propertyOptions.map(opt=><button key={opt.id} type="button" aria-pressed={propertyType===opt.id} onClick={()=>setPropertyType(opt.id)} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border p-2 text-[11px] font-semibold transition-colors ${propertyType===opt.id?"border-[var(--bc-teal)] bg-[var(--bc-mist)]":"border-border hover:border-[var(--bc-teal)]"}`}><opt.icon className="h-5 w-5"/>{opt.label}</button>)}</div></div>
+          <Link to={mode==="choose"?"/professionals":"/agendamento-rapido"} search={{type:propertyType} as never} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 font-bold text-white hover:bg-orange-600">Continuar <ArrowRight className="h-4 w-4"/></Link>
+        </div>
+        <p aria-live="polite" className="mt-3 text-xs text-muted-foreground">{activeMode.desc}</p>
+      </div>
+      <div className="mx-auto max-w-7xl px-5 pt-12 sm:px-8 lg:px-10">
+        <p className="text-xs font-bold uppercase tracking-widest text-orange-700">Soluções para sua rotina</p>
+        <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Serviços para cada necessidade</h2>
+        <p className="mt-2 text-muted-foreground">Profissionais para diferentes tipos de ambientes.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {([
+            {title:"Residencial",desc:"Casas e apartamentos",id:"casa",icon:Home,photo:"photo-1600210492486-724fe5c67fb0"},
+            {title:"Comercial",desc:"Empresas e escritórios",id:"com",icon:Store,photo:"photo-1497366754035-f200968a6e72"},
+            {title:"Condomínios",desc:"Áreas comuns",id:"cond",icon:Building,photo:"photo-1600607687939-ce8a6c25118c"},
+          ] as const).map(item=><button key={item.id} type="button" onClick={()=>{setPropertyType(item.id);document.getElementById("agendar")?.scrollIntoView({behavior:"smooth"});}} className="group relative isolate min-h-52 overflow-hidden rounded-2xl bg-[#073e39] text-left text-white">
+            <img loading="lazy" alt="" src={`https://images.unsplash.com/${item.photo}?auto=format&fit=crop&w=900&q=85`} className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"/>
+            <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#073e39] via-[#073e39]/30 to-transparent"/>
+            <span className="absolute inset-x-0 bottom-0 flex items-center gap-3 p-5"><item.icon className="h-7 w-7 shrink-0"/><span className="flex-1"><span className="block text-xl font-bold">{item.title}</span><span className="block text-sm text-white/90">{item.desc}</span></span><ArrowRight className="h-5 w-5"/></span>
+          </button>)}
         </div>
       </div>
     </section>
