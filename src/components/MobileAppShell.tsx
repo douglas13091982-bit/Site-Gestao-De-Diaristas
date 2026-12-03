@@ -1,8 +1,15 @@
+import { getAccountHome } from "@/features/auth/account-navigation";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Home, Search, Sparkles, Menu as MenuIcon, X, LogIn, UserPlus, Info, Phone, LayoutDashboard, Calendar, User, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { ProfessionalFloatingMenu } from "@/components/ProfessionalFloatingMenu";
+const ACCOUNT_PREFIXES = ["/pro", "/cliente", "/admin", "/auth", "/cadastro", "/onboarding", "/dashboard", "/bookings"];
+
+function hidesPublicTabs(path: string, roles: readonly string[]) {
+  const route = path.replace(/\/$/, "");
+  return !!getAccountHome(route, roles)
+    || ACCOUNT_PREFIXES.some((prefix) => route === prefix || route.startsWith(prefix + "/"));
+}
 
 /**
  * Barra inferior estilo app nativo (4 abas): Início · Buscar · Trabalhe · Menu.
@@ -15,18 +22,10 @@ export function MobileAppShell() {
   const { user, roles, loading, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const path = loc.pathname;
-  const route = path.replace(/\/$/, "");
-  const isNotifications = route === "/notificacoes" || route === "/diagnostico-push";
 
   useEffect(() => { setOpen(false); }, [path]);
 
-  if (isNotifications) {
-    if (loading) return null;
-    if (roles.includes("professional") && !roles.includes("admin")) return <ProfessionalFloatingMenu />;
-  }
-
-  const hiddenPrefixes = ["/pro", "/cliente", "/admin", "/auth", "/cadastro", "/onboarding", "/dashboard", "/bookings"];
-  if (hiddenPrefixes.some((p) => path === p || path.startsWith(p + "/"))) return null;
+  if (hidesPublicTabs(path, roles)) return null;
 
   const showCatalog = !user || (!loading && (!roles.includes("professional") || roles.includes("admin")));
   const tabs = [
@@ -154,9 +153,8 @@ function MenuItem({ icon: Icon, label, primary, to, href }: ItemProps) {
 
 /** Padding inferior para páginas públicas não ficarem escondidas atrás do tab bar. */
 export function MobileBottomSpacer() {
-  const loc = useLocation();
-  const path = loc.pathname;
-  const hiddenPrefixes = ["/pro", "/cliente", "/admin", "/auth", "/cadastro", "/onboarding", "/dashboard", "/bookings"];
-  if (hiddenPrefixes.some((p) => path === p || path.startsWith(p + "/"))) return null;
+  const { pathname } = useLocation();
+  const { roles } = useAuth();
+  if (hidesPublicTabs(pathname, roles)) return null;
   return <div aria-hidden className="md:hidden h-20" />;
 }
