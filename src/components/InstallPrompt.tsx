@@ -7,7 +7,7 @@ const DISMISS_KEY = "gersepa:install-dismissed-at";
 const DISMISS_MS = 1000 * 60 * 60 * 24 * 7;
 
 export function InstallPrompt() {
-  const { canPrompt, requestInstall } = useAppInstall();
+  const { canPrompt, canInstall, manualHelp, requestInstall } = useAppInstall();
   const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
@@ -24,11 +24,12 @@ export function InstallPrompt() {
   }
 
   async function install() {
-    await requestInstall();
-    setHidden(true);
+    const opened = await requestInstall();
+    // Sem instalador nativo, o aviso com instruções fica visível até o usuário fechar.
+    if (opened) setHidden(true);
   }
 
-  if (hidden || !canPrompt) return null;
+  if (hidden || !canInstall) return null;
 
   return (
     <div className="fixed left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 z-[70] w-[min(92vw,420px)] rounded-2xl border border-border bg-background shadow-2xl p-4 flex items-start gap-3 animate-in slide-in-from-bottom">
@@ -36,15 +37,19 @@ export function InstallPrompt() {
       <div className="flex-1 min-w-0">
         <div className="font-bold text-foreground">Instalar Gersepa Solutions</div>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Adicione o app à sua tela inicial para acesso rápido e experiência de app nativo.
+          {canPrompt
+            ? "Adicione o app à sua tela inicial para acesso rápido e experiência de app nativo."
+            : manualHelp}
         </p>
-        <button
-          type="button"
-          onClick={install}
-          className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold hover:opacity-90"
-        >
-          <Download className="h-4 w-4" /> Instalar app
-        </button>
+        {canPrompt && (
+          <button
+            type="button"
+            onClick={install}
+            className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold hover:opacity-90"
+          >
+            <Download className="h-4 w-4" /> Instalar app
+          </button>
+        )}
       </div>
       <button
         type="button"

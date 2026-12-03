@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
@@ -12,9 +13,57 @@ declare global {
 }
 
 const INSTALLED_KEY = "gersepa:app-installed";
+// Tempo para o navegador disparar `beforeinstallprompt` antes de mostrarmos as instruções manuais.
+const NATIVE_PROMPT_WAIT_MS = 3500;
 
-const AppInstallContext = createContext({
+export type ManualInstallKind = "ios" | "in-app" | "browser-menu";
+
+/** Instruções para navegadores que não oferecem o instalador nativo (iOS, WebViews, Firefox etc.). */
+export function getManualInstallHelp(kind: ManualInstallKind): string {
+  if (kind === "in-app") {
+    return "Este navegador interno não instala apps. Abra esta página no Chrome (Android) ou no Safari (iPhone) para instalar.";
+  }
+  if (kind === "ios") {
+    return "Toque no botão Compartilhar (quadrado com seta) e escolha “Adicionar à Tela de Início”.";
+  }
+  return "Abra o menu do navegador (⋮) e toque em “Instalar app” ou “Adicionar à tela inicial”.";
+}
+
+function detectManualKind(): ManualInstallKind {
+  const ua = navigator.userAgent;
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat|Twitter|; wv\)/i.test(ua)) {
+    return "in-app";
+  }
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return isIOS ? "ios" : "browser-menu";
+}
+
+function isRunningAsInstalledApp(): boolean {
+  const browser = navigator as Navigator & { standalone?: boolean };
+  if (browser.standalone === true) return true;
+  if (document.referrer.startsWith("android-app://")) return true; // TWA
+  return ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"].some(
+    (mode) => window.matchMedia(`(display-mode: ${mode})`).matches,
+  );
+}
+
+type AppInstallValue = {
+  /** O navegador entregou o instalador nativo (um toque instala). */
+  canPrompt: boolean;
+  /** Vale mostrar um convite de instalação (nativo ou com instruções). */
+  canInstall: boolean;
+  manualKind: ManualInstallKind;
+  manualHelp: string;
+  /** Abre o instalador nativo; sem ele, mostra as instruções do navegador atual. */
+  requestInstall: () => Promise<boolean>;
+};
+
+const AppInstallContext = createContext<AppInstallValue>({
   canPrompt: false,
+  canInstall: false,
+  manualKind: "browser-menu",
+  manualHelp: getManualInstallHelp("browser-menu"),
   requestInstall: async () => false,
 });
 
@@ -23,6 +72,8 @@ export const useAppInstall = () => useContext(AppInstallContext);
 export function AppInstallProvider({ children }: { children: ReactNode }) {
   const [installed, setInstalled] = useState(false);
   const [deferred, setDeferred] = useState<InstallEvent | null>(null);
+  const [ready, setReady] = useState(false);
+  const [manualKind, setManualKind] = useState<ManualInstallKind>("browser-menu");
 
   function markInstalled() {
     delete window.__gersepaInstallPrompt;
@@ -32,19 +83,26 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    const standalone = window.matchMedia("(display-mode: standalone)");
-    const browser = navigator as Navigator & { standalone?: boolean };
-    if (standalone.matches || browser.standalone === true) {
+    setManualKind(detectManualKind());
+    const readyTimer = window.setTimeout(() => setReady(true), NATIVE_PROMPT_WAIT_MS);
+
+    if (isRunningAsInstalledApp()) {
       markInstalled();
     } else {
       try { setInstalled(localStorage.getItem(INSTALLED_KEY) === "true"); } catch { /* storage may be unavailable */ }
+      // Android: detecta o app (TWA/PWA) já instalado, mesmo aberto pelo navegador.
+      const nav = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<unknown[]> };
+      nav.getInstalledRelatedApps?.()
+        .then((apps) => { if (apps.length > 0) markInstalled(); })
+        .catch(() => { /* API indisponível */ });
     }
+
     const pendingPrompt = window.__gersepaInstallPrompt;
     if (pendingPrompt) onPrompt(pendingPrompt);
 
     function onPrompt(event: Event) {
       event.preventDefault();
-      // A fresh prompt also allows reinstalling after the app was removed.
+      // Um novo prompt também permite reinstalar depois que o app foi removido.
       setInstalled(false);
       try { localStorage.removeItem(INSTALLED_KEY); } catch { /* storage may be unavailable */ }
       setDeferred(event as InstallEvent);
@@ -58,11 +116,13 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
       if (event.key === INSTALLED_KEY && event.newValue === "true") markInstalled();
     }
 
+    const standalone = window.matchMedia("(display-mode: standalone)");
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", markInstalled);
     window.addEventListener("storage", onStorage);
     standalone.addEventListener?.("change", onDisplayModeChange);
     return () => {
+      window.clearTimeout(readyTimer);
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", markInstalled);
       window.removeEventListener("storage", onStorage);
@@ -71,8 +131,15 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function requestInstall() {
-    const prompt = window.__gersepaInstallPrompt;
-    if (!prompt || prompt !== deferred) return false;
+    const prompt = deferred;
+    if (!prompt) {
+      toast.info("Como instalar o app", {
+        description: getManualInstallHelp(manualKind),
+        duration: 12000,
+      });
+      return false;
+    }
+    // O evento só pode ser usado uma vez.
     delete window.__gersepaInstallPrompt;
     setDeferred(null);
     try {
@@ -84,8 +151,17 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const canPrompt = !installed && !!deferred;
   return (
-    <AppInstallContext.Provider value={{ canPrompt: !installed && !!deferred, requestInstall }}>
+    <AppInstallContext.Provider
+      value={{
+        canPrompt,
+        canInstall: !installed && (!!deferred || ready),
+        manualKind,
+        manualHelp: getManualInstallHelp(manualKind),
+        requestInstall,
+      }}
+    >
       {children}
     </AppInstallContext.Provider>
   );
