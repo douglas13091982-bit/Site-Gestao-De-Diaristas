@@ -286,47 +286,44 @@ function WhySection() {
 
 /* ————————————————— FOOTER ————————————————— */
 function FooterSection() {
-  const linkCls = "transition-colors hover:text-[var(--bc-teal-soft)]";
-  const headCls = "mb-4 font-display text-sm font-bold text-white";
+  const linkCls = "inline-flex items-center gap-1 text-sm text-[#c2d4ca] transition-colors hover:text-[#f2bd86] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
+  const headCls = "mb-4 text-xs font-bold uppercase tracking-[.16em] text-[#edbc86]";
   return (
-    <footer id="contato" className="bg-[var(--bc-navy)] text-white/75">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 text-sm sm:px-8 md:grid-cols-4 lg:px-10">
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 font-display text-lg font-bold text-white">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-              <ShieldCheck className="h-5 w-5 text-[var(--bc-teal-soft)]" />
-            </span>
-            Gersepa<span className="text-[var(--bc-teal-soft)]"> Solutions</span>
+    <footer id="contato" className="bg-[#092e28] text-white">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="flex flex-col items-start justify-between gap-5 border-b border-white/15 py-8 sm:flex-row sm:items-center lg:py-10">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#edbc86]">Mais tempo para você</p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">Seu próximo ambiente impecável começa aqui.</h2>
           </div>
-          <p className="max-w-xs leading-relaxed">
-            Marketplace editorial de diaristas verificadas em Joinville.
-          </p>
+          <a href="#agendar" className="group inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-md bg-[#f3a45e] px-5 py-3 text-sm font-bold text-[#092e28] transition-colors hover:bg-[#ffc18b] sm:w-auto">Agendar uma limpeza <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" /></a>
         </div>
-        <div>
-          <div className={headCls}>Cliente</div>
-          <ul className="space-y-2.5">
-            <li><Link to="/professionals" className={linkCls}>Encontrar diarista</Link></li>
-            <li><a href="#por-que" className={linkCls}>Como funciona</a></li>
-            <li><Link to="/auth" className={linkCls}>Entrar</Link></li>
-          </ul>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 py-9 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-10 lg:py-12">
+          <div className="col-span-2 lg:col-span-1">
+            <Link to="/" className="inline-flex items-center gap-3" aria-label="Gersepa Solutions — início">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-[#edbc86]/40 text-[#edbc86]"><ShieldCheck className="h-6 w-6" /></span>
+              <span className="font-display text-xl font-bold tracking-tight">Gersepa <span className="text-[#edbc86]">Solutions</span></span>
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#c2d4ca]">Conectamos você a profissionais de limpeza em Joinville, com praticidade e cuidado em cada ambiente.</p>
+            <p className="mt-4 flex items-center gap-2 text-xs text-[#c2d4ca]"><Home className="h-4 w-4 text-[#edbc86]" /> Joinville, Santa Catarina</p>
+          </div>
+          <nav aria-label="Links para clientes">
+            <h3 className={headCls}>Para clientes</h3>
+            <ul className="space-y-3"><li><Link to="/professionals" className={linkCls}>Encontrar diarista</Link></li><li><a href="#por-que" className={linkCls}>Como funciona</a></li><li><Link to="/auth" className={linkCls}>Entrar na conta</Link></li></ul>
+          </nav>
+          <nav aria-label="Links para profissionais">
+            <h3 className={headCls}>Profissionais</h3>
+            <ul className="space-y-3"><li><Link to="/cadastro" search={{ tipo: "professional" } as never} className={linkCls}>Quero me cadastrar</Link></li><li><Link to="/auth" className={linkCls}>Meu painel</Link></li></ul>
+          </nav>
+          <div className="col-span-2 lg:col-span-1">
+            <h3 className={headCls}>Fale conosco</h3>
+            <a href="mailto:contato@gersepa.com.br" className={linkCls+" break-all"}>contato@gersepa.com.br</a>
+          </div>
         </div>
-        <div>
-          <div className={headCls}>Diarista</div>
-          <ul className="space-y-2.5">
-            <li><Link to="/cadastro" search={{ tipo: "professional" } as never} className={linkCls}>Cadastrar-se</Link></li>
-            <li><Link to="/auth" className={linkCls}>Painel</Link></li>
-          </ul>
+        <div className="flex flex-col gap-3 border-t border-white/15 py-5 text-xs text-[#a9c2b5] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Gersepa Solutions. Todos os direitos reservados.</p>
+          <a href="#" className="inline-flex items-center gap-2 self-start transition-colors hover:text-white sm:self-auto">Voltar ao topo <ArrowRight className="h-3.5 w-3.5 -rotate-90" /></a>
         </div>
-        <div>
-          <div className={headCls}>Contato</div>
-          <ul className="space-y-2.5">
-            <li><a href="mailto:contato@gersepa.com.br" className={linkCls}>contato@gersepa.com.br</a></li>
-            <li><a href="https://wa.me/5547999999999" className={linkCls}>WhatsApp</a></li>
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-white/10 px-5 py-6 text-center text-xs text-white/50">
-        © {new Date().getFullYear()} Gersepa Solutions — Todos os direitos reservados.
       </div>
     </footer>
   );
