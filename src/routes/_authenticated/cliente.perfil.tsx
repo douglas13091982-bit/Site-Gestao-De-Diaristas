@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Camera, Upload, Loader2 } from "lucide-react";
+import { Camera, Upload, Loader2, UserRound, MapPin, ShieldCheck, Save, LogOut } from "lucide-react";
 import { compressImage } from "@/lib/image-utils";
 
 export const Route = createFileRoute("/_authenticated/cliente/perfil")({
@@ -103,54 +103,58 @@ function ClientePerfil() {
   if (profile.isLoading) return <div className="text-muted-foreground">Carregando…</div>;
 
   return (
-    <form onSubmit={save} className="space-y-6 max-w-2xl">
-      <section className="bg-card border border-border rounded-2xl p-5">
-        <h2 className="font-bold text-lg mb-4">Foto de perfil</h2>
-        <div className="flex items-center gap-4">
-          <div className="relative h-20 w-20 rounded-full overflow-hidden bg-muted border shrink-0">
+    <form onSubmit={save} className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-5">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white lg:row-span-2 lg:self-start sm:p-6">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full border border-white/15 ring-[24px] ring-white/5" />
+        <p className="relative text-[10px] font-bold uppercase tracking-widest text-[#edc39a]">Minha conta</p>
+        <h2 className="relative mt-1 text-2xl font-bold">Meu perfil</h2>
+        <p className="relative mt-1 text-sm text-[#d4e6dc]">Gerencie seus dados e personalize sua conta.</p>
+        <div className="relative mt-6 flex flex-col items-start gap-4">
+          <div className="relative size-20 rounded-full overflow-hidden bg-[#e8dfcc] border-2 border-white/60 shrink-0">
             {photo ? (
               <img src={photo} alt="Foto" className="h-full w-full object-cover" />
             ) : (
-              <div className="h-full w-full flex items-center justify-center text-2xl font-semibold text-muted-foreground">
+              <div className="h-full w-full flex items-center justify-center text-2xl font-semibold text-[#225645]">
                 {(form.full_name || user?.email || "?").charAt(0).toUpperCase()}
               </div>
             )}
             {uploading && <div className="absolute inset-0 bg-black/40 flex items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white" /></div>}
           </div>
-          <div className="flex-1 min-w-0">
+          <div className="w-full min-w-0">
+            <h3 className="mb-3 break-words text-lg font-semibold">{form.full_name || "Seu nome"}</h3>
             <div className="flex flex-wrap gap-2">
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
               <input ref={camRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
-              <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-border text-xs font-semibold">
+              <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg border border-white/30 bg-white/10 text-xs font-semibold transition-colors hover:bg-white/20 disabled:opacity-50">
                 <Upload className="h-4 w-4" /> Enviar foto
               </button>
-              <button type="button" disabled={uploading} onClick={() => camRef.current?.click()} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-border text-xs font-semibold">
+              <button type="button" disabled={uploading} onClick={() => camRef.current?.click()} className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg border border-white/30 bg-white/10 text-xs font-semibold transition-colors hover:bg-white/20 disabled:opacity-50">
                 <Camera className="h-4 w-4" /> Tirar foto
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2">JPG ou PNG, até 5 MB.</p>
+            <p className="text-xs text-[#d4e6dc] mt-3">Imagens de até 10 MB.</p>
           </div>
         </div>
       </section>
 
-      <section className="bg-card border border-border rounded-2xl p-5 space-y-4">
-        <h2 className="font-bold text-lg">Dados pessoais</h2>
+      <section className="min-w-0 rounded-2xl border border-[#e1e6df] bg-white p-4 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3 border-b border-[#e8eee6] pb-4"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#edf2eb] text-[#24614e]"><UserRound className="size-5" /></span><div><h2 className="font-bold text-lg text-[#173b33]">Dados pessoais</h2><p className="text-xs text-[#536b5f]">Informações de identificação e contato.</p></div></div>
         <Field label="Nome completo" value={form.full_name} onChange={set("full_name")} required />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="WhatsApp de contato" value={form.phone} onChange={set("phone")} placeholder="(47) 99999-9999" />
           <Field label="CPF" value={form.cpf} onChange={set("cpf")} placeholder="Somente números" />
         </div>
-        {user?.phone && <div className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</div>}
-        {profile.data?.email && <div className="text-xs text-muted-foreground">E-mail: {profile.data.email}</div>}
+        <div className="space-y-2 rounded-xl bg-[#f4f7f2] p-3 break-words"><div className="flex items-center gap-2 text-xs font-semibold text-[#24614e]"><ShieldCheck className="size-4" /> Dados de acesso</div>{user?.phone && <div className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</div>}
+        {profile.data?.email && <div className="text-xs text-muted-foreground">E-mail: {profile.data.email}</div>}</div>
       </section>
 
-      <section className="bg-card border border-border rounded-2xl p-5 space-y-4">
-        <h2 className="font-bold text-lg">Endereço padrão</h2>
+      <section className="min-w-0 rounded-2xl border border-[#e1e6df] bg-white p-4 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3 border-b border-[#e8eee6] pb-4"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#edf2eb] text-[#24614e]"><MapPin className="size-5" /></span><div><h2 className="font-bold text-lg text-[#173b33]">Endereço padrão</h2><p className="text-xs text-[#536b5f]">Local utilizado nos seus agendamentos.</p></div></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Cidade" value={form.city} onChange={set("city")} />
           <div>
-            <label className="text-sm font-medium">Tipo de imóvel</label>
-            <select value={form.property_type} onChange={(e) => set("property_type")(e.target.value)} className="mt-1 w-full h-11 rounded-md border border-input bg-background px-3 text-sm">
+            <label className="text-sm font-medium text-[#173b33]">Tipo de imóvel</label>
+            <select value={form.property_type} onChange={(e) => set("property_type")(e.target.value)} className="mt-1.5 w-full min-w-0 h-11 rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-3 text-sm text-[#173b33] outline-none transition-colors focus:border-[#397b61] focus:ring-2 focus:ring-[#397b61]/20">
               <option value="">Selecione</option>
               <option value="apartamento">Apartamento</option>
               <option value="casa">Casa</option>
@@ -169,12 +173,12 @@ function ClientePerfil() {
         </div>
       </section>
 
-      <div className="flex items-center gap-3">
-        <button type="submit" disabled={saving} className="h-11 px-6 rounded-md bg-primary text-primary-foreground font-semibold disabled:opacity-60">
-          {saving ? "Salvando…" : "Salvar alterações"}
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#e1e6df] bg-white p-3 lg:col-span-2 lg:justify-end">
+        <button type="submit" disabled={saving} className="inline-flex flex-1 items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#17604b] text-white font-semibold transition-colors hover:bg-[#104b3c] disabled:opacity-60 sm:flex-none">
+          {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{saving ? "Salvando…" : "Salvar alterações"}
         </button>
-        <button type="button" onClick={signOut} className="h-11 px-4 rounded-md border border-border text-sm font-semibold">
-          Sair da conta
+        <button type="button" onClick={signOut} className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg border border-[#e5d5d5] text-sm font-semibold text-[#9b3535] transition-colors hover:bg-[#fff5f5]">
+          <LogOut className="size-4" /> Sair da conta
         </button>
       </div>
     </form>
@@ -185,8 +189,8 @@ type FieldProps = { label: string; value: string; onChange: (v: string) => void 
 function Field({ label, value, onChange, ...rest }: FieldProps) {
   return (
     <div>
-      <label className="text-sm font-medium">{label}</label>
-      <input {...rest} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 w-full h-11 rounded-md border border-input bg-background px-3 text-sm" />
+      <label className="text-sm font-medium text-[#173b33]">{label}</label>
+      <input {...rest} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1.5 w-full min-w-0 h-11 rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-3 text-sm text-[#173b33] outline-none transition-colors focus:border-[#397b61] focus:ring-2 focus:ring-[#397b61]/20" />
     </div>
   );
 }
