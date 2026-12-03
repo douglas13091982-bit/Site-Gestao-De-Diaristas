@@ -1,3 +1,4 @@
+import { getPaidBookingWhatsApp } from "@/features/booking/utils/booking-contact";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,10 +36,18 @@ function ClienteAgendamentos() {
         .order("booking_date", { ascending: false }).limit(100);
       const rows = data ?? [];
       const ids = Array.from(new Set(rows.map((r) => r.professional_id).filter(Boolean))) as string[];
-      let pros: Record<string, { full_name: string | null; phone: string | null; profile_photo: string | null }> = {};
+      const pros: Record<string, { full_name: string | null; profile_photo: string | null }> = {};
+      let paidPhones: Record<string, string | null> = {};
       if (ids.length) {
-        const { data: p } = await supabase.from("profiles").select("id,full_name,phone,profile_photo").in("id", ids);
-        pros = Object.fromEntries((p ?? []).map((x) => [x.id, x]));
+        const { data: p } = await supabase.from("profiles").select("id,full_name,profile_photo").in("id", ids);
+        for (const profile of p ?? []) pros[profile.id] = profile;
+      }
+      const paidIds = Array.from(new Set(rows.flatMap((r) =>
+        r.payment_status === "paid" && r.professional_id ? [r.professional_id] : [],
+      )));
+      if (paidIds.length) {
+        const { data: profiles } = await supabase.from("profiles").select("id,phone").in("id", paidIds);
+        paidPhones = Object.fromEntries((profiles ?? []).map((profile) => [profile.id, profile.phone]));
       }
       const bookingIds = rows.map((r) => r.id);
       let reviews: Record<string, { rating: number; comment: string | null }> = {};
@@ -49,6 +58,7 @@ function ClienteAgendamentos() {
       return rows.map((r) => ({
         ...r,
         professional: r.professional_id ? pros[r.professional_id] : null,
+        professionalPhone: r.professional_id && r.payment_status === "paid" ? paidPhones[r.professional_id] : null,
         review: reviews[r.id] ?? null,
       }));
     },
@@ -76,6 +86,7 @@ function ClienteAgendamentos() {
         {q.data?.map((b) => {
           const s = STATUS[b.status] ?? { label: b.status, color: "bg-slate-100 text-slate-700" };
           const contactUnlocked = b.professional && (b.status === "confirmed" || b.status === "in_progress" || b.status === "completed");
+          const contactUrl = getPaidBookingWhatsApp(b.payment_status, b.professionalPhone);
           const needsConfirm = b.status === "awaiting_client_confirmation" && b.payment_status === "paid";
           return (
             <li key={b.id} className="bg-card border border-border rounded-2xl p-4 sm:p-5">
@@ -111,8 +122,8 @@ function ClienteAgendamentos() {
                     <div className="text-xs text-muted-foreground">Sua diarista</div>
                     <div className="font-semibold truncate text-sm">{b.professional?.full_name ?? "—"}</div>
                   </div>
-                  {b.professional?.phone && (
-                    <a href={`https://wa.me/55${String(b.professional.phone).replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 h-9 px-3 rounded-md bg-emerald-600 text-white text-xs font-semibold shrink-0">
+                  {contactUrl && (
+                    <a href={contactUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 h-9 px-3 rounded-md bg-emerald-600 text-white text-xs font-semibold shrink-0">
                       <Phone className="h-3.5 w-3.5" /> WhatsApp
                     </a>
                   )}

@@ -17,6 +17,7 @@ export type GuestBookingPayload = {
     total_price: number | null;
     payment_amount: number | null;
     payment_status: string | null;
+    payment_method: string | null;
     payment_pix_code: string | null;
     payment_qr_base64: string | null;
     client_name: string | null;
@@ -27,15 +28,13 @@ export type GuestBookingPayload = {
     full_name: string | null;
     profile_photo: string | null;
     phone: string | null;
-    pix_key: string | null;
   } | null;
 };
 
 /**
  * Guest checkout lookup. Anon RLS no longer exposes guest bookings; this
  * server function validates the guest_token server-side before returning
- * the booking and the minimal set of professional contact fields the
- * customer needs to complete the PIX payment.
+ * the booking. The professional phone is released only after payment.
  */
 export const getGuestBooking = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => inputSchema.parse(data))
@@ -45,7 +44,7 @@ export const getGuestBooking = createServerFn({ method: "POST" })
     const { data: booking, error } = await supabaseAdmin
       .from("bookings")
       .select(
-        "id, booking_date, start_time, duration_hours, address, city, total_price, payment_amount, payment_status, payment_pix_code, payment_qr_base64, client_name, client_email, professional_id, guest_token, client_id",
+        "id, booking_date, start_time, duration_hours, address, city, total_price, payment_amount, payment_status, payment_method, payment_pix_code, payment_qr_base64, client_name, client_email, professional_id, guest_token, client_id",
       )
       .eq("id", data.id)
       .maybeSingle();
@@ -58,12 +57,20 @@ export const getGuestBooking = createServerFn({ method: "POST" })
 
     let professional: GuestBookingPayload["professional"] = null;
     if (booking.professional_id) {
-      const { data: pro } = await supabaseAdmin
-        .from("profiles")
-        .select("full_name, profile_photo, phone, pix_key")
-        .eq("id", booking.professional_id)
+      const isPaid = booking.payment_status === "paid";
+      const profiles = supabaseAdmin.from("profiles");
+      const lookup = isPaid
+        ? profiles.select("full_name, profile_photo, phone")
+        : profiles.select("full_name, profile_photo");
+      const { data: pro } = await lookup.eq("id", booking.professional_id)
         .maybeSingle();
-      professional = pro ?? null;
+      if (pro) {
+        professional = {
+          full_name: pro.full_name,
+          profile_photo: pro.profile_photo,
+          phone: isPaid && "phone" in pro && typeof pro.phone === "string" ? pro.phone : null,
+        };
+      }
     }
 
     const {
