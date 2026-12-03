@@ -133,7 +133,7 @@ function ProfessionalsPage() {
         <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#092e26] to-[#24614e] p-5 text-white sm:p-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 size-80 rounded-full border border-white/10 ring-[24px] ring-white/5"/>
           <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-[#e6ca97]"><MapPin className="size-4"/>{cityName || "ENCONTRE NA SUA REGIÃO"}</p>
-          <h1 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Encontre a profissional ideal para sua casa.</h1>
+          <h1 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Encontre o profissional ideal.</h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#d2e3d8]">Mais praticidade para sua rotina. Escolha sua diarista e agende seu serviço.</p>
         <div className="mt-6 flex max-w-2xl gap-2">
           <div className="relative flex-1">
