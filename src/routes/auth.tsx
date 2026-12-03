@@ -1,3 +1,4 @@
+import { PaymentEmailField } from "@/features/booking/components/PaymentEmailField";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -56,6 +57,7 @@ function AuthPage() {
     if (isSignup && !search.role) navigate({ to: "/cadastro", search: { tipo: "" }, replace: true });
   }, [isSignup, search.role, navigate]);
   const [email, setEmail] = useState("");
+  const [paymentEmail, setPaymentEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -82,7 +84,7 @@ function AuthPage() {
     setSignupError("");
     try {
       if (mode === "signup") {
-        await signUpAccount({ password, fullName, role, phone });
+        await signUpAccount({ password, fullName, role, phone, paymentEmail });
         toast.success("Conta criada! Agora, complete seu perfil.");
       } else {
         await signInWithPassword(legacy ? email : phone, password);
@@ -164,6 +166,7 @@ function AuthPage() {
                 {mode === "signup" && role === "professional" && <p className="text-xs text-muted-foreground">Você poderá completar o perfil assim que entrar.</p>}
               </div>
             )}
+            {isSignup && !isPro && <PaymentEmailField value={paymentEmail} onChange={setPaymentEmail} />}
             {mode === "signin" && legacy && <div className="space-y-1">
               <Label htmlFor="email">E-mail</Label>
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />

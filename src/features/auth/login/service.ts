@@ -1,3 +1,4 @@
+import { paymentEmailSchema } from "@/features/booking/utils/payment-email";
 import { supabase } from "@/integrations/supabase/client";
 import { sendPasswordSetupEmail } from "@/lib/account.functions";
 import { validatePassword } from "@/features/auth/signup/validation";
@@ -55,6 +56,7 @@ export async function signUpAccount(args: {
   fullName: string;
   role: LoginRole;
   phone: string;
+  paymentEmail?: string;
 }) {
   const phone = normalizeLoginPhone(args.phone);
   const fullName = sanitizeText(args.fullName, { maxLength: 120, collapseWhitespace: true });
@@ -62,10 +64,21 @@ export async function signUpAccount(args: {
   const passwordError = validatePassword(args.password);
   if (passwordError) throw new Error(passwordError);
 
+  const paymentEmail = paymentEmailSchema.safeParse(args.paymentEmail);
+  if (args.role === "client" && !paymentEmail.success) {
+    throw new Error("Informe um e-mail válido para seus agendamentos.");
+  }
+
   const { data, error } = await supabase.auth.signUp({
     phone,
     password: args.password,
-    options: { data: { full_name: fullName, role: args.role } },
+    options: {
+      data: {
+        full_name: fullName,
+        role: args.role,
+        ...(args.role === "client" && paymentEmail.success ? { payment_email: paymentEmail.data } : {}),
+      },
+    },
   }).catch(() => { throw new Error(signupFallback); });
   if (error) throw new Error(signupErrorMessage(error));
   if (!data.user) throw new Error("Não foi possível criar a conta.");

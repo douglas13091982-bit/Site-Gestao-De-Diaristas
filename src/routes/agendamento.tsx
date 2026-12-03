@@ -1,3 +1,5 @@
+import { paymentEmailSchema } from "@/features/booking/utils/payment-email";
+import { PaymentEmailField } from "@/features/booking/components/PaymentEmailField";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -64,7 +66,7 @@ function AgendamentoPage() {
   const [address, setAddress] = useState("");
   const [complement, setComplement] = useState("");
   const [notes, setNotes] = useState("");
-  const [email, setEmail] = useState("");
+  const [emailDraft, setEmail] = useState<string | null>(null);
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -125,9 +127,8 @@ function AgendamentoPage() {
     if (!complement && p.address_complement) setComplement(p.address_complement);
     if (!guestName && p.full_name) setGuestName(p.full_name);
     if (!guestPhone && p.phone) setGuestPhone(p.phone);
-    if (!email && user?.email) setEmail(user.email);
     if (!cardCpf && (p as any).cpf) setCardCpf(String((p as any).cpf));
-  }, [meProfile.data, user?.email]);
+  }, [meProfile.data]);
 
   const pro = useQuery({
     enabled: !!s.pro,
@@ -252,19 +253,24 @@ function AgendamentoPage() {
     if (time && !times.includes(time)) setTime("");
   }, [time, times]);
 
+  const savedPaymentEmail = paymentEmailSchema.safeParse(user?.user_metadata?.payment_email);
+  const email = emailDraft ?? (savedPaymentEmail.success ? savedPaymentEmail.data : "");
+  const payerEmail = paymentEmailSchema.safeParse(user?.email?.trim() || email);
   const canNextFromStep2 = !!(selectedPkg && date && time && !selectedDay?.blocked && times.includes(time));
   const canNextFromStep3 = !!(
     address.trim().length >= 3 &&
-    (user || (email.trim() && guestName.trim().length >= 2 && guestPhone.trim().length >= 8))
+    (user || (payerEmail.success && guestName.trim().length >= 2 && guestPhone.trim().length >= 8))
   );
 
   async function submitBooking() {
-    if (!selectedPkg || !canNextFromStep2 || !s.pro) return;
+    if (!selectedPkg || !canNextFromStep2 || !s.pro || submitting) return;
+    if (!payerEmail.success) {
+      toast.error("Informe um e-mail válido para confirmar o pagamento.");
+      return;
+    }
     setSubmitting(true);
     try {
       const cityName = pro.data?.city ?? s.city;
-      const clientEmail = user?.email ?? email;
-      if (!clientEmail) throw new Error("Informe seu e-mail para receber o pagamento.");
 
       // Se cartão: tokeniza no navegador via SDK do Mercado Pago (o número do cartão nunca vai ao nosso servidor)
       let cardToken: string | null = null;
@@ -304,7 +310,7 @@ function AgendamentoPage() {
           city_slug: pro.data?.city_slug ?? s.city ?? null,
           notes: notes || null,
           client_name: user?.user_metadata?.full_name ?? guestName ?? null,
-          client_email: clientEmail,
+          client_email: payerEmail.data,
           client_phone: user ? (user.user_metadata?.phone ?? null) : (guestPhone || null),
           payment_method: paymentMethod,
           card_token: cardToken,
@@ -547,9 +553,7 @@ function AgendamentoPage() {
                         <Input className="mt-1.5 h-12 rounded-xl bg-white" value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} maxLength={20} placeholder="(47) 99999-9999" required />
                       </div>
                       <div className="sm:col-span-2">
-                        <Label>Seu e-mail</Label>
-                        <Input className="mt-1.5 h-12 rounded-xl bg-white" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} placeholder="voce@email.com" required />
-                        <p className="mt-1.5 text-xs text-muted-foreground">Enviaremos a confirmação e o código PIX por e-mail.</p>
+                        <PaymentEmailField value={email} onChange={setEmail} />
                       </div>
                     </div>
                   )}
@@ -668,11 +672,16 @@ function AgendamentoPage() {
                   )}
                 </div>
 
+                {user && !user.email?.trim() && (
+                  <div className={`${CARD} p-5 sm:p-6`}>
+                    <PaymentEmailField value={email} onChange={setEmail} />
+                  </div>
+                )}
                 <div className="flex justify-between gap-3">
                   <Button variant="outline" className="h-12 rounded-xl px-6" onClick={() => setStep(3)}>Voltar</Button>
                   <Button
                     size="lg"
-                    disabled={submitting}
+                    disabled={submitting || !payerEmail.success}
                     onClick={submitBooking}
                     className="h-12 flex-1 rounded-xl border-0 px-6 font-bold text-[#062f2f] shadow-[var(--shadow-glow-orange)] hover:brightness-105 sm:flex-none"
                     style={{ background: "var(--gradient-cta)" }}
