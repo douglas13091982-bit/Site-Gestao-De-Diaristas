@@ -8,8 +8,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useServerFn } from "@tanstack/react-start";
-import { sendPushToUsers } from "@/lib/push.functions";
 import { toast } from "sonner";
 import { useCommissionPct, computePayout } from "@/hooks/use-commission";
 
@@ -40,15 +38,14 @@ function whatsappUrl(phone: string | null) {
 
 function ProsPage() {
   const qc = useQueryClient();
-  const sendPush = useServerFn(sendPushToUsers);
   const [q, setQ] = useState("");
   const [modal, setModal] = useState<{kind:"config"|"verify"|"pix"|"delete"|"bulk"; pro?:Pro; ids?:string[]} | null>(null);
   const [value, setValue] = useState("");
-  const [code, setCode] = useState("");
+  const [deliveryUrl, setDeliveryUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState("");
   const openModal = (next: NonNullable<typeof modal>, initial = "") => {
-    setValue(initial); setCode(""); setModalError(""); setModal(next);
+    setValue(initial); setDeliveryUrl(""); setModalError(""); setModal(next);
   };
   const pct = useCommissionPct();
   type WhatsStatus = "active" | "inactive" | "unchecked";
@@ -92,9 +89,9 @@ function ProsPage() {
   const config = useQuery({queryKey: ["whatsapp-company"], queryFn: async () => {
     const r = await rpc("whatsapp_manual_config"); if (r.error) throw new Error(r.error.message); return r.data as string | null;
   }});
-  const verified = useQuery({queryKey: ["whatsapp-confirmed", (list.data ?? []).map(p => [p.id,p.phone])], enabled: !!list.data, queryFn: async () => {
+  const verified = useQuery({refetchInterval: 15000, queryKey: ["whatsapp-confirmed", (list.data ?? []).map(p => [p.id,p.phone])], enabled: !!list.data, queryFn: async () => {
     const entries = await Promise.all((list.data ?? []).map(async p => {
-      const r = await rpc("whatsapp_manual_status", {p_id:p.id}); if (r.error) throw new Error(r.error.message); return [p.id,r.data === true] as const;
+      const r = await rpc("whatsapp_validation_state", {p_id:p.id}); if (r.error) throw new Error(r.error.message); return [p.id, r.data as string] as const;
     })); return Object.fromEntries(entries);
   }});
   const balances = useQuery({
@@ -178,18 +175,13 @@ function ProsPage() {
     setSaving(true); setModalError("");
     try {
       if (modal.kind === "verify") {
-        if (!/^\d{6}$/.test(code)) throw new Error("Informe seis dígitos.");
-        const r = await rpc("whatsapp_manual_confirm", {p_id:modal.pro!.id,p_sender:value,p_code:code});
-        if (r.error) throw new Error(r.error.message);
-        if (r.data !== true) throw new Error("Não foi possível confirmar o WhatsApp.");
-        await verified.refetch(); toast.success("WhatsApp confirmado");
-        try {
-          const push = await sendPush({data:{userIds:[modal.pro!.id],title:"Seu WhatsApp foi aprovado!",body:"Seu acesso está liberado. Entre no aplicativo e complete seu perfil.",link:"/pro",systemNotification:true}});
-          if (push.sent > 0) toast.success("Notificação push enviada");
-          else toast.info("WhatsApp confirmado, mas não foi possível entregar a notificação push.");
-        } catch {
-          toast.warning("WhatsApp confirmado, mas houve falha no envio da notificação.");
-        }
+        const result = await rpc("whatsapp_validation_issue", { p_id: modal.pro!.id });
+        if (result.error) throw new Error(result.error.message);
+        const delivery = result.data as { phone: string; code: string };
+        const message = "Seu código de confirmação Gersepa é " + delivery.code + ". Digite o código no perfil em até 30 minutos.";
+        setDeliveryUrl(`https://wa.me/${delivery.phone}?text=${encodeURIComponent(message)}`);
+        void verified.refetch();
+        return;
       } else if (modal.kind === "config") {
         const r = await rpc("whatsapp_manual_config", {p_phone:value});
         if (r.error) throw new Error(r.error.message);
@@ -210,15 +202,16 @@ function ProsPage() {
       <Dialog open={!!modal} onOpenChange={open=>{if(!open && !saving) setModal(null);}}>
         <DialogContent className="max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl">
           <DialogHeader>
-            <DialogTitle>{modal?.kind==="verify"?"Confirmar WhatsApp":modal?.kind==="config"?"Configurar WhatsApp":modal?.kind==="pix"?"Editar chave PIX":"Confirmar exclusão"}</DialogTitle>
-            <DialogDescription>{modal?.kind==="verify"?"Informe o remetente real e o código recebido na mensagem.":modal?.kind==="bulk"?"Excluir "+modal.ids?.length+" profissionais selecionadas, inclusive fora do filtro. Esta ação não pode ser desfeita.":modal?.kind==="delete"?"Esta ação não pode ser desfeita.":"Atualize os dados abaixo."}</DialogDescription>
+            <DialogTitle>{modal?.kind==="verify"?"Enviar código pelo WhatsApp":modal?.kind==="config"?"Configurar WhatsApp":modal?.kind==="pix"?"Editar chave PIX":"Confirmar exclusão"}</DialogTitle>
+            <DialogDescription>{modal?.kind==="verify"?"Envie o código ao número cadastrado. A profissional deve informá-lo no perfil.":modal?.kind==="bulk"?"Excluir "+modal.ids?.length+" profissionais selecionadas, inclusive fora do filtro. Esta ação não pode ser desfeita.":modal?.kind==="delete"?"Esta ação não pode ser desfeita.":"Atualize os dados abaixo."}</DialogDescription>
           </DialogHeader>
           <form onSubmit={submitModal} className="space-y-4">
             {modal?.pro && <div className="rounded-lg bg-muted p-3 text-sm font-medium">{modal.pro.full_name ?? "Profissional"}</div>}
-            {(modal?.kind==="verify"||modal?.kind==="config"||modal?.kind==="pix") && <div className="space-y-2"><Label htmlFor="modal-value">{modal.kind==="verify"?"Número remetente":modal.kind==="config"?"WhatsApp da empresa":"Nova chave PIX"}</Label><Input id="modal-value" value={value} onChange={e=>setValue(e.target.value)} type={modal.kind==="pix"?"text":"tel"} placeholder={modal.kind==="pix"?"Chave PIX":"(47) 99999-9999"} required={modal.kind!=="pix"} disabled={saving}/></div>}
-            {modal?.kind==="verify" && <div className="space-y-2"><Label htmlFor="modal-code">Código de confirmação</Label><Input id="modal-code" inputMode="numeric" maxLength={6} pattern="[0-9]{6}" required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))} className="text-center text-xl tracking-widest" placeholder="000000" disabled={saving}/></div>}
+            {(modal?.kind==="config"||modal?.kind==="pix") && <div className="space-y-2"><Label htmlFor="modal-value">{modal.kind==="config"?"WhatsApp da empresa":"Nova chave PIX"}</Label><Input id="modal-value" value={value} onChange={e=>setValue(e.target.value)} type={modal.kind==="pix"?"text":"tel"} placeholder={modal.kind==="pix"?"Chave PIX":"(47) 99999-9999"} required={modal.kind!=="pix"} disabled={saving}/></div>}
+            {modal?.kind === "verify" && <p className="text-sm">Destino: {modal.pro?.phone}</p>}
+            {deliveryUrl && <a className="block rounded-md bg-emerald-700 px-4 py-2 text-center text-white" href={deliveryUrl} target="_blank" rel="noopener noreferrer">Abrir WhatsApp para enviar</a>}
             {modalError && <p role="alert" className="text-sm text-destructive">{modalError}</p>}
-            <DialogFooter><Button type="button" variant="outline" disabled={saving} onClick={()=>setModal(null)}>Cancelar</Button><Button type="submit" disabled={saving} variant={modal?.kind==="delete"||modal?.kind==="bulk"?"destructive":"default"}>{saving?"Processando…":modal?.kind==="verify"?"Confirmar WhatsApp":modal?.kind==="delete"||modal?.kind==="bulk"?"Excluir":"Salvar"}</Button></DialogFooter>
+            <DialogFooter><Button type="button" variant="outline" disabled={saving} onClick={()=>setModal(null)}>Cancelar</Button><Button type="submit" disabled={saving || !!deliveryUrl} variant={modal?.kind==="delete"||modal?.kind==="bulk"?"destructive":"default"}>{saving?"Processando…":modal?.kind==="verify"?"Preparar código":modal?.kind==="delete"||modal?.kind==="bulk"?"Excluir":"Salvar"}</Button></DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
@@ -263,7 +256,7 @@ function ProsPage() {
             <div className="mt-3 space-y-2 text-sm text-slate-600">
               <div className="flex flex-wrap items-center justify-between gap-2"><span>{p.phone ?? "Sem telefone"}</span>{whatsappUrl(p.phone) && <a href={whatsappUrl(p.phone)!} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-emerald-50 px-3 py-2 font-medium text-emerald-700">WhatsApp</a>}</div>
               <p className="break-words">{p.city ?? "Cidade não informada"}</p>
-              {verified.data?.[p.id] ? <p className="text-xs text-emerald-700">✓ WhatsApp confirmado</p> : <button type="button" onClick={()=>openModal({kind:"verify",pro:p})} className="text-sm text-emerald-700 underline">Confirmar código</button>}
+              {verified.data?.[p.id] === "verified" ? <p className="text-xs text-emerald-700">✓ WhatsApp confirmado</p> : <button type="button" disabled={!["requested", "issued", "expired"].includes(verified.data?.[p.id] ?? "")} onClick={()=>openModal({kind:"verify",pro:p})} className="text-sm text-emerald-700 underline">{["requested", "issued", "expired"].includes(verified.data?.[p.id] ?? "") ? "Enviar código" : "Aguardando solicitação"}</button>}
               <label className="block text-xs">Status WhatsApp<select value={statuses[statusKey(p)] ?? "unchecked"} onChange={e=>setStatus(p,e.target.value as WhatsStatus)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-sm"><option value="unchecked">Não verificada</option><option value="active">Ativa</option><option value="inactive">Inativa</option></select></label>
             </div>
             <div className="my-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center text-xs text-slate-600">
@@ -313,7 +306,7 @@ function ProsPage() {
                   </td>
                   <td role="cell" className="p-2 font-medium text-slate-900"><span className="admin-cell-label" aria-hidden="true">Profissional</span>
                     <div className="truncate" title={p.full_name ?? ""}>{p.full_name ?? "—"}</div>
-                    {verified.data?.[p.id] ? <span className="text-xs text-emerald-700">✓ WhatsApp confirmado</span> : <button type="button" onClick={() => openModal({kind:"verify",pro:p})} className="mt-1 text-xs text-emerald-700 underline">Confirmar código</button>}
+                    {verified.data?.[p.id] === "verified" ? <span className="text-xs text-emerald-700">✓ WhatsApp confirmado</span> : <button type="button" disabled={!["requested", "issued", "expired"].includes(verified.data?.[p.id] ?? "")} onClick={() => openModal({kind:"verify",pro:p})} className="mt-1 text-xs text-emerald-700 underline">{["requested", "issued", "expired"].includes(verified.data?.[p.id] ?? "") ? "Enviar código" : "Aguardando solicitação"}</button>}
                   </td>
                   <td role="cell" data-wide="true" className="p-2 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Telefone / WhatsApp</span>
                     <div className="flex flex-wrap items-center gap-1.5">

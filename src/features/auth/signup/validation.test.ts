@@ -25,6 +25,24 @@ describe("validatePassword", () => {
   });
 });
 
+const completeClient = {
+  ...emptyClientFields(),
+  propertyType: "casa",
+  cpf: "52998224725",
+  cep: "89010000",
+  address: "Rua das Flores",
+  addressNumber: "10",
+  neighborhood: "Centro",
+};
+
+const completeProfessional = {
+  ...emptyProfessionalFields(),
+  category: "diarista",
+  regions: ["Centro"],
+  cpf: "52998224725",
+  pixKey: "teste@example.com",
+};
+
 describe("validateClient", () => {
   it("exige propertyType", () => {
     const f = emptyClientFields();
@@ -35,47 +53,41 @@ describe("validateClient", () => {
     expect(validateClient(f)).toMatch(/CPF/);
   });
   it("aceita cliente completo", () => {
-    const f = { ...emptyClientFields(), propertyType: "casa", cpf: "52998224725" };
-    expect(validateClient(f)).toBeNull();
+    expect(validateClient(completeClient)).toBeNull();
   });
 });
 
 describe("validateProfessional", () => {
-  const baseFields = () => ({
-    ...emptyProfessionalFields(),
-    category: "diarista",
-    regions: ["Centro"],
-  });
-
   it("exige categoria e regiões", () => {
     expect(validateProfessional(emptyProfessionalFields(), fullAvailability(), fakeFile()))
       .toMatch(/categoria/);
   });
 
   it("exige foto", () => {
-    expect(validateProfessional(baseFields(), fullAvailability(), null))
+    expect(validateProfessional(completeProfessional, fullAvailability(), null))
       .toMatch(/foto/);
   });
 
   it("exige ao menos um dia disponível", () => {
     const noneOn = av([[1, { on: false, start: "08:00", end: "17:00" }]]);
-    expect(validateProfessional(baseFields(), noneOn, fakeFile()))
+    expect(validateProfessional(completeProfessional, noneOn, fakeFile()))
       .toMatch(/dia de disponibilidade/);
   });
 
   it("recusa horário início >= fim", () => {
     const bad = av([[2, { on: true, start: "18:00", end: "17:00" }]]);
-    expect(validateProfessional(baseFields(), bad, fakeFile()))
+    expect(validateProfessional(completeProfessional, bad, fakeFile()))
       .toMatch(/Horário inválido em Terça-feira/);
   });
 
   it("aceita profissional completo", () => {
-    expect(validateProfessional(baseFields(), fullAvailability(), fakeFile())).toBeNull();
+    expect(validateProfessional(completeProfessional, fullAvailability(), fakeFile())).toBeNull();
   });
 });
 
 describe("validateSignup", () => {
   const strong = "Abcdef1!";
+  const contact = { email: "teste@example.com", phone: "47988887777", city: "Blumenau" };
 
   it("client: erra tipo imóvel primeiro, depois senha", () => {
     expect(
@@ -95,7 +107,8 @@ describe("validateSignup", () => {
       validateSignup({
         tipo: "client",
         password: "fraca",
-        clientFields: { ...emptyClientFields(), propertyType: "casa", cpf: "52998224725" },
+        ...contact,
+        clientFields: completeClient,
         professionalFields: emptyProfessionalFields(),
         availability: new Map(),
         photoFile: null,
@@ -109,7 +122,8 @@ describe("validateSignup", () => {
         tipo: "professional",
         password: strong,
         clientFields: emptyClientFields(),
-        professionalFields: { ...emptyProfessionalFields(), category: "diarista", regions: ["Centro"] },
+        professionalFields: completeProfessional,
+        ...contact,
         availability: fullAvailability(),
         photoFile: fakeFile(),
       }),

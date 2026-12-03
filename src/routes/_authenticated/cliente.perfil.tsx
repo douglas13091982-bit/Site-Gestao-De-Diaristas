@@ -137,10 +137,11 @@ function ClientePerfil() {
         <h2 className="font-bold text-lg">Dados pessoais</h2>
         <Field label="Nome completo" value={form.full_name} onChange={set("full_name")} required />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field label="Telefone / WhatsApp" value={form.phone} onChange={set("phone")} placeholder="(47) 99999-9999" />
+          <Field label="WhatsApp de contato" value={form.phone} onChange={set("phone")} placeholder="(47) 99999-9999" />
           <Field label="CPF" value={form.cpf} onChange={set("cpf")} placeholder="Somente números" />
         </div>
-        <div className="text-xs text-muted-foreground">E-mail: {profile.data?.email}</div>
+        {user?.phone && <div className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</div>}
+        {profile.data?.email && <div className="text-xs text-muted-foreground">E-mail: {profile.data.email}</div>}
       </section>
 
       <section className="bg-card border border-border rounded-2xl p-5 space-y-4">

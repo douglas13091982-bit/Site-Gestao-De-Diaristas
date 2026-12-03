@@ -45,11 +45,12 @@ function ProfilePage() {
   const rpc = supabase.rpc.bind(supabase) as unknown as (name: string, args?: Record<string, unknown>) => Promise<{data: unknown; error: {message: string} | null}>;
   const whatsapp = useQuery({
     queryKey: ["whatsapp-manual", user?.id, profile.data?.phone],
-    enabled: !!user && !!profile.data,
+    enabled: !!user && !!profile.data?.is_professional,
+    refetchInterval: 15000,
     queryFn: async () => {
-      const [status, config] = await Promise.all([rpc("whatsapp_manual_status", {p_id: user!.id}), rpc("whatsapp_manual_config")]);
-      if (status.error || config.error) throw new Error(status.error?.message ?? config.error?.message);
-      return {verified: status.data === true, phone: config.data as string | null};
+      const result = await rpc("whatsapp_validation_state", { p_id: user!.id });
+      if (result.error) throw new Error(result.error.message);
+      return result.data;
     },
   });
   const [code, setCode] = useState("");
@@ -58,10 +59,23 @@ function ProfilePage() {
     mutationFn: async () => {
       const result = await rpc("whatsapp_manual_request");
       if (result.error) throw new Error(result.error.message);
-      return String(result.data);
     },
-    onSuccess: setCode,
-    onError: (e: Error) => toast.error(e.message),
+    onSuccess: () => { void whatsapp.refetch(); toast.success("Validação solicitada à equipe."); },
+    onError: (error) => toast.error(error.message),
+  });
+  const verifyCode = useMutation({
+    mutationFn: async () => {
+      const result = await rpc("whatsapp_validation_verify", { p_code: code });
+      if (result.error) throw new Error(result.error.message);
+      if (result.data !== true) throw new Error("Código inválido ou expirado.");
+    },
+    onSuccess: () => {
+      setCode("");
+      void whatsapp.refetch();
+      void qc.invalidateQueries({ queryKey: ["onboarding-whatsapp", user?.id] });
+      toast.success("WhatsApp confirmado.");
+    },
+    onError: (error) => { void whatsapp.refetch(); toast.error(error.message); },
   });
   const states = useQuery({
     queryKey: ["ibge-states"],
@@ -144,12 +158,11 @@ function ProfilePage() {
         experience: profile.data.experience ?? "",
         profession_category: profile.data.profession_category ?? "",
         specialties: (profile.data.specialties ?? []).join(", "),
-        profile_photo: profile.data.profile_photo ?? "",
         pix_key: profile.data.pix_key ?? "",
         pix_key_type: profile.data.pix_key_type ?? "cpf",
       });
     }
-  }, [profile.data?.id, profile.data?.full_name, profile.data?.phone, profile.data?.bio, profile.data?.experience, profile.data?.profession_category, profile.data?.specialties, profile.data?.profile_photo, profile.data?.pix_key, profile.data?.pix_key_type]);
+  }, [profile.data?.id, profile.data?.full_name, profile.data?.phone, profile.data?.bio, profile.data?.experience, profile.data?.profession_category, profile.data?.specialties, profile.data?.pix_key, profile.data?.pix_key_type]);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -178,7 +191,6 @@ function ProfilePage() {
           selectedSpecialties,
           { maxLength: 60, maxItems: 30 },
         ),
-        profile_photo: f.profile_photo || null,
         ...cityFields,
         pix_key: sanitizeTextOrNull(f.pix_key, { maxLength: 120, collapseWhitespace: true }),
         pix_key_type: sanitizeText(f.pix_key_type, { maxLength: 20 }),
@@ -213,7 +225,7 @@ function ProfilePage() {
       const url = signed.signedUrl;
       const { error: updErr } = await supabase.from("profiles").update({ profile_photo: url }).eq("id", user.id);
       if (updErr) throw updErr;
-      setF((p) => ({ ...p, profile_photo: url }));
+      qc.setQueryData(["me-full", user.id], (old: typeof profile.data) => old && { ...old, profile_photo: url });
       qc.invalidateQueries();
       toast.success("Foto atualizada!");
     } catch (e) {
@@ -234,11 +246,37 @@ function ProfilePage() {
           <span className={`h-2.5 w-2.5 rounded-full ${isAvailable?"bg-emerald-500":"bg-red-500"}`}/>{isAvailable?"Online":"Offline"}
         </button>
       </div>
-      {!whatsapp.data?.verified && !whatsapp.isLoading && <div className="flex flex-wrap items-center gap-2 text-sm">
-        {whatsapp.data?.phone && <Button size="sm" variant="outline" disabled={requestCode.isPending} onClick={()=>requestCode.mutate()}>Gerar código</Button>}
-        {code && whatsapp.data?.phone && <a className="text-primary underline" href={`https://wa.me/${whatsapp.data.phone}?text=${encodeURIComponent("Meu código de confirmação Gersepa: "+code)}`} target="_blank" rel="noopener noreferrer">Enviar código {code}</a>}
-        <Button size="sm" variant="ghost" onClick={()=>whatsapp.refetch()}>Atualizar</Button>
-      </div>}
+      {p.is_professional && (
+        <section className="space-y-3 rounded-lg border bg-card p-4">
+          <h2 className="font-semibold">Validação do WhatsApp</h2>
+          {whatsapp.isLoading && <p className="text-sm text-muted-foreground">Consultando validação…</p>}
+          {whatsapp.isError && <p role="alert" className="text-sm text-destructive">Falha ao consultar a validação.</p>}
+          {whatsapp.data === "verified" && <p className="text-sm text-emerald-700">WhatsApp confirmado.</p>}
+          {whatsapp.isSuccess && whatsapp.data !== "verified" && (
+            <p className="text-sm text-muted-foreground">
+              A confirmação é obrigatória para a aprovação do perfil. Se você entra pelo WhatsApp, use esse mesmo número no perfil.
+            </p>
+          )}
+          {(whatsapp.data === "unrequested" || whatsapp.data === "expired") && (
+            <Button type="button" size="sm" variant="outline" disabled={requestCode.isPending || !p.phone} onClick={() => requestCode.mutate()}>
+              {whatsapp.data === "expired" ? "Pedir novo código" : "Pedir validação"}
+            </Button>
+          )}
+          {whatsapp.data === "unrequested" && !p.phone && <p className="text-sm">Salve seu WhatsApp de contato para pedir a validação.</p>}
+          {whatsapp.data === "requested" && <p className="text-sm">Aguardando a equipe enviar o código para {p.phone}.</p>}
+          {whatsapp.data === "issued" && (
+            <form className="space-y-2" onSubmit={(event) => {
+              event.preventDefault();
+              if (!verifyCode.isPending) verifyCode.mutate();
+            }}>
+              <Label htmlFor="whatsapp-code">Código enviado para {p.phone}</Label>
+              <Input id="whatsapp-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} />
+              <Button type="submit" size="sm" disabled={code.length !== 6 || verifyCode.isPending}>Confirmar código</Button>
+            </form>
+          )}
+          {whatsapp.data !== "verified" && <Button type="button" size="sm" variant="ghost" onClick={() => void whatsapp.refetch()}>Atualizar status</Button>}
+        </section>
+      )}
 
       {!editing ? (
         <section className="space-y-6 py-2">
@@ -250,7 +288,8 @@ function ProfilePage() {
             <h3 className="text-base font-semibold">Dados pessoais</h3>
             <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <ProfileDetail icon={UserRound} label="Nome" value={p.full_name} />
-              <ProfileDetail icon={Phone} label="Telefone" value={p.phone} />
+              <ProfileDetail icon={Phone} label="WhatsApp de contato" value={p.phone} />
+              {user?.phone && <ProfileDetail icon={Phone} label="WhatsApp de login" value={"+" + user.phone.replace(/^\+/, "")} />}
               <ProfileDetail icon={MapPin} label="Cidade" value={p.city} />
               <ProfileDetail icon={MapPin} label="Estado" value={savedState} />
             </dl>
@@ -282,8 +321,8 @@ function ProfilePage() {
       <div className="rounded-xl border bg-card p-5 grid gap-4">
         <div className="flex items-center gap-4">
           <div className="relative h-20 w-20 rounded-full overflow-hidden bg-muted border shrink-0">
-            {f.profile_photo ? (
-              <img src={f.profile_photo} alt="Foto" className="h-full w-full object-cover" />
+            {p.profile_photo ? (
+              <img src={p.profile_photo} alt="Foto" className="h-full w-full object-cover" />
             ) : (
               <div className="h-full w-full flex items-center justify-center text-2xl font-semibold text-muted-foreground">
                 {(f.full_name || "?").charAt(0).toUpperCase()}
@@ -311,7 +350,10 @@ function ProfilePage() {
           </div>
         </div>
         <Row label="Nome"><Input value={f.full_name ?? ""} onChange={upd("full_name")} /></Row>
-        <Row label="Telefone"><Input value={f.phone ?? ""} onChange={upd("phone")} /></Row>
+        <Row label="WhatsApp de contato">
+          <Input type="tel" value={f.phone ?? ""} onChange={upd("phone")} />
+          {user?.phone && <p className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</p>}
+        </Row>
         <Row label="Bio"><Textarea rows={3} value={f.bio ?? ""} onChange={upd("bio")} /></Row>
         <Row label="Experiência"><Input placeholder="Ex.: 3 anos" value={f.experience ?? ""} onChange={upd("experience")} /></Row>
         <Row label="Categoria profissional">
