@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/hooks/use-auth";
-import { ProfessionalCard } from "@/components/ProfessionalCard";
 import heroPhoto from "@/assets/hero-profissional-limpeza.webp";
 import {
   ShieldCheck, ArrowRight, Zap, Users, Home, Building2,
@@ -38,9 +37,9 @@ function HomePage() {
     }
   }, [loading, roles, navigate]);
   const featured = useQuery({
-    queryKey: ["featured-pros"],
+    queryKey: ["featured-pros", 8],
     queryFn: async () => {
-      const { data } = await supabase.rpc("list_public_professionals", { _limit: 4 });
+      const { data } = await supabase.rpc("list_public_professionals", { _limit: 8 });
       return data ?? [];
     },
   });
@@ -160,6 +159,7 @@ type Pro = {
   rating: number | null;
   total_reviews: number | null;
   bio: string | null;
+  specialties?: string[] | null;
 };
 
 function FeaturedSection({ city, pros }: { city: string; pros: Pro[] }) {
@@ -190,8 +190,27 @@ function FeaturedSection({ city, pros }: { city: string; pros: Pro[] }) {
         </div>
 
         {pros.length ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {pros.slice(0, 4).map((p) => <ProfessionalCard key={p.id} p={p} />)}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {pros.slice(0, 8).map((p) => (
+              <Link key={p.id} to="/professionals/$id" params={{ id: p.id }}
+                aria-label={`Ver perfil de ${p.full_name ?? "diarista"}`}
+                className="group flex min-w-0 flex-col rounded-lg border border-[var(--bc-navy)]/10 bg-white p-3 transition-colors hover:border-[var(--bc-teal)]/60 hover:bg-[var(--bc-paper)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bc-teal)] sm:p-4">
+                <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                  <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--bc-mist)] text-lg font-bold text-[var(--bc-teal)] sm:h-14 sm:w-14">
+                    {(p.full_name?.trim()[0] ?? "?").toUpperCase()}
+                    {p.profile_photo && <img src={p.profile_photo} alt="" loading="lazy" width={56} height={56} className="absolute inset-0 h-full w-full rounded-full object-cover" onError={e => { e.currentTarget.style.display = "none"; }} />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 title={p.full_name ?? "Diarista"} className="truncate text-sm font-bold text-[var(--bc-navy)] sm:text-base">{p.full_name ?? "Diarista"}</h3>
+                    <p className="truncate text-xs text-[var(--bc-navy-2)]">{p.city ?? city}</p>
+                  </div>
+                </div>
+                <p className="mt-3 truncate text-xs font-medium text-[var(--bc-navy-2)]">{p.specialties?.find(Boolean) ?? "Serviços de limpeza"}</p>
+                <div className="mt-3 flex items-center justify-between gap-1 border-t border-[var(--bc-navy)]/10 pt-3 text-xs font-semibold text-[var(--bc-teal)]">
+                  <span>Ver perfil</span><ArrowRight className="h-4 w-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1" />
+                </div>
+              </Link>
+            ))}
           </div>
         ) : (
           <div className="rounded-3xl border border-dashed border-[var(--bc-navy)]/15 bg-[var(--bc-paper)] py-16 text-center text-[var(--bc-navy-2)]">
