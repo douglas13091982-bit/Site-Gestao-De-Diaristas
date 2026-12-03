@@ -21,6 +21,7 @@ function ClienteLayout() {
   });
 
   const isHome = loc.pathname === "/cliente" || loc.pathname === "/cliente/";
+  const isProfile = loc.pathname.replace(/\/$/, "") === "/cliente/perfil";
   const tabs = [
     { to: "/cliente", label: "Início", icon: Home, exact: true },
     { to: "/cliente/agendamentos", label: "Agendamentos", icon: Calendar },
@@ -34,6 +35,7 @@ function ClienteLayout() {
     <div className="min-h-screen bg-background">
       <Header dashboardHome={isHome} />
       <main className={`mx-auto px-4 py-4 sm:py-8 ${isHome ? "max-w-5xl pb-28 md:pb-8" : "max-w-5xl pb-24 sm:px-6 md:pb-8"}`}>
+        {!isProfile && (
         <div className={isHome ? "relative overflow-hidden flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white" : "flex items-center gap-3 sm:gap-4"}>
           <Link to="/cliente/perfil" className="shrink-0">
             <div className={`h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden border-2 ${isHome ? "bg-[#e8dfcc] border-white/60" : "bg-muted border-primary/20"}`}>
@@ -52,6 +54,7 @@ function ClienteLayout() {
             <p className={`text-xs sm:text-sm mt-1 ${isHome?"text-[#d4e6dc]":"text-muted-foreground"}`}>{isHome?"Sua casa merece esse cuidado.":"Minha conta Gersepa"}</p>
           </div>
         </div>
+        )}
         {!isHome && (
           <nav className="mt-4 sm:mt-6 hidden md:flex gap-1 border-b">
             {tabs.map((t) => {
