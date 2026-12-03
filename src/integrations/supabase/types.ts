@@ -1043,6 +1043,10 @@ export type Database = {
       }
     }
     Functions: {
+      respond_to_booking_offer: {
+        Args: { p_offer_id: number; p_status: string }
+        Returns: undefined
+      }
       cancel_professional_booking: {
         Args: { booking_id: number }
         Returns: string
