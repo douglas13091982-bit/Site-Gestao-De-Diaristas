@@ -76,62 +76,23 @@ function RootShell({ children }: { children: React.ReactNode }) {
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            gap: "1.5rem",
-            background: "linear-gradient(135deg, #0A4545 0%, #0F6B6B 100%)",
+            gap: "0",
+            background: "radial-gradient(ellipse at 50% 40%, #205746 0%, #103e33 45%, #082b24 100%)",
             transition: "opacity 400ms ease",
             pointerEvents: "none",
           }}
         >
-          <img
-            src="/icons/icon-512.png"
-            alt="Gersepa Solutions"
-            width={140}
-            height={140}
-            style={{
-              width: 140,
-              height: 140,
-              borderRadius: 32,
-              boxShadow: "0 20px 60px rgba(0,0,0,0.25)",
-              animation: "gersepaSplashPulse 1.4s ease-in-out infinite",
-            }}
-          />
-          <div style={{ fontFamily: "Sora, system-ui, sans-serif", fontWeight: 700, fontSize: 22, color: "#fff", letterSpacing: "0.02em" }}>
-            Gersepa Solutions
+          <div className="gersepa-splash-brand" style={{ textAlign: "center", width: "100%", padding: "0 16px", boxSizing: "border-box", fontFamily: "Arial, sans-serif", animation: "gersepaSplashEntry .9s ease both" }}>
+            <div style={{ fontSize: "clamp(30px, 12vw, 39px)", fontWeight: 800, letterSpacing: 1, color: "#fff", lineHeight: 1.15 }}>
+              GERSEPA<span style={{ color: "#e3bd7d" }}>.</span>
+            </div>
+            <div style={{ fontSize: 11, letterSpacing: 7, color: "#dfbd80", marginTop: 8, paddingLeft: 7 }}>SOLUTIONS</div>
+            <div style={{ width: 112, height: 3, background: "rgba(255,255,255,.125)", borderRadius: 8, overflow: "hidden", margin: "36px auto 14px" }}>
+              <div className="gersepa-splash-bar" style={{ width: "35%", height: "100%", background: "linear-gradient(90deg,#bd9655,#f5d69b)", borderRadius: 8, animation: "gersepaSplashBar 1.8s ease-in-out infinite" }} />
+            </div>
+            <div id="gersepa-splash-status" style={{ fontSize: 11, color: "#b7cfc3", letterSpacing: ".8px", maxWidth: 300, margin: "0 auto", lineHeight: 1.5 }}>Carregando...</div>
           </div>
-          <div
-            style={{
-              width: 48,
-              height: 3,
-              borderRadius: 999,
-              background: "rgba(255,255,255,0.4)",
-              overflow: "hidden",
-              position: "relative",
-            }}
-          >
-            <span
-              style={{
-                position: "absolute",
-                inset: 0,
-                background: "#fff",
-                animation: "gersepaSplashBar 1.2s ease-in-out infinite",
-              }}
-            />
-          </div>
-          <div
-            id="gersepa-splash-status"
-            style={{
-              marginTop: 8,
-              fontFamily: "Manrope, system-ui, sans-serif",
-              fontSize: 13,
-              color: "rgba(255,255,255,0.85)",
-              textAlign: "center",
-              maxWidth: 280,
-              padding: "0 24px",
-              minHeight: 20,
-            }}
-          >
-            Preparando sua experiência…
-          </div>
+          <div style={{ position: "absolute", bottom: "calc(30px + env(safe-area-inset-bottom, 0px))", fontFamily: "Arial, sans-serif", fontSize: 9, letterSpacing: 2, color: "#a2bcb0", textAlign: "center" }}>CUIDADO EM CADA DETALHE</div>
           <div
             id="gersepa-splash-fallback"
             style={{
@@ -165,8 +126,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
           <style
             dangerouslySetInnerHTML={{
               __html: `
-                @keyframes gersepaSplashPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
-                @keyframes gersepaSplashBar { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+                @keyframes gersepaSplashEntry { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+                @keyframes gersepaSplashBar { 0%{transform:translateX(-110%)} 100%{transform:translateX(340%)} }
+                @media (prefers-reduced-motion: reduce) { #gersepa-splash, #gersepa-splash * { animation: none !important; transition: none !important; } }
                 #gersepa-splash.gersepa-splash-hide { opacity: 0; }
               `,
             }}
