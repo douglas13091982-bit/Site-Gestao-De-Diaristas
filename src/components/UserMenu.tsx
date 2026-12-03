@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import {
   ChevronDown,
+  Menu,
   LayoutGrid,
   CalendarCheck,
   History,
@@ -20,7 +21,7 @@ import {
 
 type Profile = { full_name: string | null; profile_photo: string | null };
 
-export function UserMenu() {
+export function UserMenu({ compact = false }: { compact?: boolean }) {
   const { user, roles, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -74,10 +75,13 @@ export function UserMenu() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full border border-border bg-background px-1.5 py-1 pr-3 hover:bg-muted transition"
+        type="button"
+        aria-label="Abrir menu da conta"
+        className={compact ? "grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-background text-primary hover:bg-muted transition" : "flex items-center gap-2 rounded-full border border-border bg-background px-1.5 py-1 pr-3 hover:bg-muted transition"}
         aria-haspopup="menu"
         aria-expanded={open}
       >
+        {compact ? <Menu className="size-5" aria-hidden="true" /> : <>
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary overflow-hidden">
           {profile?.profile_photo ? (
             <img src={profile.profile_photo} alt={name} className="h-full w-full object-cover" />
@@ -87,12 +91,13 @@ export function UserMenu() {
         </span>
         <span className="text-sm font-medium text-foreground max-w-[110px] truncate">{name.split(" ")[0]}</span>
         <ChevronDown className="h-4 w-4 text-muted-foreground" />
+        </>}
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-72 rounded-2xl border border-border bg-popover shadow-xl overflow-hidden z-50"
+          className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-popover shadow-xl z-50"
         >
           <div className="p-4 border-b border-border">
             <div className="text-sm font-semibold text-foreground truncate">{name}</div>
