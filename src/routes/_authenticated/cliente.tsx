@@ -38,7 +38,7 @@ function ClienteLayout() {
     <div className="min-h-screen bg-background">
       <Header dashboardHome={isHome} />
       <main className={`mx-auto max-w-5xl px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-8 ${isHome ? "" : "sm:px-6"}`}>
-        {steps && <ProfileProgress steps={steps} profileLink={isProfile ? undefined : "/cliente/perfil"} />}
+        {steps && <ProfileProgress compact steps={steps} profileLink={isProfile ? undefined : "/cliente/perfil"} />}
         {!isProfile && (
         <div className={isHome ? "relative overflow-hidden flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white" : "flex items-center gap-3 sm:gap-4"}>
           <Link to="/cliente/perfil" className="shrink-0">
