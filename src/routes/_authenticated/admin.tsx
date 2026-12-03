@@ -9,7 +9,7 @@ import {
  LayoutDashboard, Users, Briefcase, Calendar, DollarSign,
   BarChart3, Palette, Settings as SettingsIcon, ShieldCheck, LogOut,
   ChevronDown, ChevronRight, MapPin, Tag, Package, Bell, Ban, Webhook, Wallet, KeyRound,
-  Menu, X, Smartphone, Search,
+  Menu, X, Smartphone, Search, ArrowLeft,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -140,6 +140,8 @@ function AdminLayout() {
   const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moduleSearch, setModuleSearch] = useState("");
+  const [showOverview, setShowOverview] = useState(false);
+  useEffect(() => { setShowOverview(false); }, [pathname]);
   const visibleModules = MOBILE_MODULES.filter(m => normalizeModule(m.label).includes(normalizeModule(moduleSearch.trim())));
   const badges = useAdminBadges();
   useEffect(() => {
@@ -215,6 +217,7 @@ function AdminLayout() {
         <Link
           to="/admin"
           aria-label="Início do Super Admin"
+          onClick={() => { setShowOverview(false); setModuleSearch(""); }}
           className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary-foreground/10 hover:bg-primary-foreground/20"
         >
           <LayoutDashboard className="size-5" aria-hidden="true" />
@@ -251,7 +254,7 @@ function AdminLayout() {
           </button>
         </div>
         <nav className="flex-1 overflow-y-auto px-2 py-2 space-y-2 text-[13px]">
-          {GROUPS.map((g) => <NavGroupBlock key={g.label} group={g} pathname={pathname} badges={badges} />)}
+          {GROUPS.map((g) => <NavGroupBlock key={g.label} group={g} pathname={pathname} badges={badges} onOverview={() => { setShowOverview(true); setMobileOpen(false); }} />)}
         </nav>
         <div className="border-t border-slate-800 px-4 py-3 text-xs">
           <div className="text-slate-400 mb-1.5 truncate">{user?.email}</div>
@@ -262,7 +265,7 @@ function AdminLayout() {
       </aside>
       <main className={`flex-1 min-w-0 max-w-full ${isHome ? "pb-4 lg:pb-0" : ""}`}>
         <AdminBookingAlarmProvider>
-          {isHome && (
+          {isHome && !showOverview && (
             <div className="mx-auto max-w-[540px] space-y-4 px-3 pt-3 lg:hidden">
               <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#092e26] to-[#286b53] p-4 text-white shadow-sm sm:p-5">
                 <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 -z-10 size-64 rounded-full border border-white/10 ring-[16px] ring-white/5"/>
@@ -287,19 +290,20 @@ function AdminLayout() {
                   const count=badges[to]??0;
                   const style="relative flex min-h-[104px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-[#e0e5df] bg-white px-1.5 py-3 text-center shadow-sm transition hover:border-[#559773] focus-visible:outline-2 focus-visible:outline-[#17604b] motion-safe:active:scale-[.97]";
                   const content=<><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#eaf2e9] text-[#24614e]"><Icon className="size-6" aria-hidden="true"/></span><span className="flex min-h-8 w-full items-center justify-center break-words text-xs font-semibold leading-tight text-[#263c33]">{label}</span>{count>0&&<span className="absolute right-1 top-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">{count>99?"99+":count}<span className="sr-only"> pendências</span></span>}</>;
-                  return <li key={to} className="min-w-0">{to==="/admin"?<button type="button" className={style} onClick={()=>document.getElementById("admin-overview")?.scrollIntoView({block:"start"})}>{content}</button>:<Link to={to} className={style}>{content}</Link>}</li>;
+                  return <li key={to} className="min-w-0">{to==="/admin"?<button type="button" className={style} onClick={()=>{setShowOverview(true); window.scrollTo(0,0);}}>{content}</button>:<Link to={to} className={style}>{content}</Link>}</li>;
                 })}
               </ul>{!visibleModules.length&&<p className="py-4 text-center text-sm text-[#536b5f]">Nenhum módulo encontrado.</p>}</nav>
             </div>
           )}
-          <div id="admin-overview" className="scroll-mt-20"><Outlet /></div>
+          {isHome && showOverview && <div className="px-4 pt-3 lg:hidden"><button type="button" onClick={()=>{setShowOverview(false); window.scrollTo(0,0);}} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-3 text-sm font-semibold text-[#24614e]"><ArrowLeft className="size-4"/>Voltar ao menu</button></div>}
+          <div id="admin-overview" className={isHome && !showOverview ? "hidden lg:block" : ""}><Outlet /></div>
         </AdminBookingAlarmProvider>
       </main>
     </div>
   );
 }
 
-function NavGroupBlock({ group, pathname, badges }: { group: NavGroup; pathname: string; badges: BadgeCounts }) {
+function NavGroupBlock({ group, pathname, badges, onOverview }: { group: NavGroup; pathname: string; badges: BadgeCounts; onOverview: () => void }) {
   const [open, setOpen] = useState(true);
   const groupTotal = group.items.reduce((s, it) => s + (badges[it.to] ?? 0), 0);
   return (
@@ -323,7 +327,7 @@ function NavGroupBlock({ group, pathname, badges }: { group: NavGroup; pathname:
             const count = badges[it.to] ?? 0;
             return (
               <li key={it.to}>
-                <Link to={it.to} className={`flex min-h-11 items-center gap-2 rounded-md px-3 py-1.5 lg:min-h-0 ${active ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-slate-800"}`}>
+                <Link to={it.to} onClick={it.to === "/admin" && (pathname === "/admin" || pathname === "/admin/") ? onOverview : undefined} className={`flex min-h-11 items-center gap-2 rounded-md px-3 py-1.5 lg:min-h-0 ${active ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-slate-800"}`}>
                   <it.icon className="h-3.5 w-3.5" />
                   <span className="flex-1">{it.label}</span>
                   {count > 0 && (
