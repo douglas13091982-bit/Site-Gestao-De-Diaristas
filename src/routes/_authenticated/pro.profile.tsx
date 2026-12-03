@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Upload, Loader2, Pencil, UserRound, Phone, MapPin, BriefcaseBusiness, Clock, Wallet, Check } from "lucide-react";
+import { Camera, Upload, Loader2, Pencil, UserRound, Phone, MapPin, BriefcaseBusiness, Clock, Wallet, Check, ShieldCheck, Radio, Mail, KeyRound, IdCard, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useCategoriesQuery, useCategorySpecialtiesQuery } from "@/features/auth/signup/queries";
 import { ChipToggle, toggleInArray } from "@/features/auth/signup/components/ChipToggle";
@@ -229,7 +229,7 @@ function ProfilePage() {
   const uploadPhoto = async (input: File) => {
     if (!user) return;
     if (input.size > 10 * 1024 * 1024) {
-      toast.error("Foto muito grande. Máximo 5 MB.");
+      toast.error("Foto muito grande. Máximo 10 MB.");
       return;
     }
     setUploading(true);
@@ -319,22 +319,21 @@ function ProfilePage() {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
-      <div className="flex items-center justify-between gap-3 py-2">
-        <span className="text-sm font-semibold">Status de atendimento</span>
-        <button type="button" role="switch" aria-checked={isAvailable} aria-label="Receber serviços" disabled={availability.isPending || !profile.data} onClick={()=>availability.mutate(!isAvailable)} className={`inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold disabled:opacity-50 ${isAvailable?"border-emerald-500/40 text-emerald-600":"border-red-500/40 text-red-600"}`}>
-          <span className={`h-2.5 w-2.5 rounded-full ${isAvailable?"bg-emerald-500":"bg-red-500"}`}/>{isAvailable?"Online":"Offline"}
-        </button>
-      </div>
-      {whatsapp.data === "verified" && <p className="text-sm text-emerald-700">WhatsApp confirmado.</p>}
-
+    <div className="mx-auto max-w-5xl space-y-4">
+      <section className="rounded-2xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-4 text-white sm:p-6">
+        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold tracking-widest text-[#edc39a]">PERFIL PROFISSIONAL</span><button type="button" disabled={save.isPending||uploading} onClick={()=>{save.reset();setEditMode(!editing);}} className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-xs"><Pencil className="size-4"/>{editing?"Fechar":"Editar"}</button></div>
+        <div className="mt-4 flex items-center gap-3"><div className="grid size-[68px] shrink-0 place-items-center overflow-hidden rounded-full bg-[#e6dfce] text-xl font-bold text-[#24614e]">{p.profile_photo?<img src={p.profile_photo} alt="Foto de perfil" className="size-full object-cover"/>:(p.full_name||"?").charAt(0).toUpperCase()}</div><div className="min-w-0"><h1 className="break-words text-xl font-bold">{p.full_name||"Meu perfil"}</h1><p className="text-sm text-[#edc39a]">{p.profession_category||"Profissional"}</p><p className="flex items-center gap-1 text-xs text-[#d4e6dc]"><MapPin className="size-3 shrink-0"/>{[p.city,savedState].filter(Boolean).join(" - ")||"Local não informado"}</p></div></div>
+        {editing && <div className="mt-4 grid grid-cols-2 gap-2"><input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={e=>e.target.files?.[0]&&uploadPhoto(e.target.files[0])}/><input ref={cameraInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={e=>e.target.files?.[0]&&uploadPhoto(e.target.files[0])}/><button type="button" disabled={uploading} onClick={()=>fileInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-lg border border-white/30 p-2 text-xs"><Upload className="size-4"/>{uploading?"Enviando…":"Enviar foto"}</button><button type="button" disabled={uploading} onClick={()=>cameraInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-lg border border-white/30 p-2 text-xs"><Camera className="size-4"/>Tirar foto</button><p className="col-span-2 text-xs text-[#d4e6dc]">JPG ou PNG, até 10 MB.</p></div>}
+        {whatsapp.data==="verified"&&<p className="mt-4 flex items-center gap-2 border-t border-white/20 pt-3 text-xs text-[#d4e6dc]"><ShieldCheck className="size-4 text-[#9de2b6]"/>WhatsApp confirmado</p>}
+      </section>
+      <section className="flex items-center gap-3 rounded-xl border border-[#e1e6df] bg-white p-3"><span className={`grid size-9 shrink-0 place-items-center rounded-lg ${isAvailable?"bg-[#e5efe4] text-[#32825c]":"bg-[#f5e9e7] text-[#b85a50]"}`}><Radio className="size-5"/></span><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[#173b33]">Status de atendimento</p><p className={`text-xs ${isAvailable?"text-[#32825c]":"text-[#b85a50]"}`}>{isAvailable?"Online · Recebendo serviços":"Offline · Serviços pausados"}</p></div><button type="button" role="switch" aria-checked={isAvailable} aria-label="Receber serviços" disabled={availability.isPending} onClick={()=>availability.mutate(!isAvailable)} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${isAvailable?"bg-[#32825c]":"bg-[#a8b2a9]"}`}><span className={`absolute left-1 top-1 size-5 rounded-full bg-white transition-transform ${isAvailable?"translate-x-5":""}`}/></button></section>
       {!editing ? (
-        <section className="space-y-6 py-2">
-          <div className="flex items-center justify-between gap-3">
+        <section className="grid gap-4 md:grid-cols-2">
+          <div className="hidden">
             <h2 className="text-xl font-bold tracking-tight">Meu perfil</h2>
             <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-full px-4" onClick={()=>{save.reset();setEditMode(true);}}><Pencil className="mr-1.5 h-4 w-4"/>Editar</Button>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4">
             <h3 className="text-base font-semibold">Dados pessoais</h3>
             <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <ProfileDetail icon={UserRound} label="Nome" value={p.full_name} />
@@ -344,7 +343,7 @@ function ProfilePage() {
               <ProfileDetail icon={MapPin} label="Estado" value={savedState} />
             </dl>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4">
             <h3 className="text-base font-semibold">Informações profissionais</h3>
             <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <ProfileDetail icon={BriefcaseBusiness} label="Categoria" value={categoryValue} />
@@ -359,7 +358,7 @@ function ProfilePage() {
               <div className="flex flex-wrap gap-2">{selectedSpecialties.length ? selectedSpecialties.map(name=><span key={name} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-2 text-sm font-medium text-foreground"><Check className="h-3.5 w-3.5 shrink-0 text-primary"/><span className="break-words min-w-0">{name}</span></span>) : <span className="text-sm text-muted-foreground">{specialties.isLoading?"Carregando…":"Nenhuma informada"}</span>}</div>
             </div>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4">
             <h3 className="text-base font-semibold">Dados para recebimento</h3>
             <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <ProfileDetail icon={Wallet} label="Tipo de chave PIX" value={({"cpf":"CPF","email":"E-mail","phone":"Telefone","random":"Aleatória"} as Record<string,string>)[p.pix_key_type ?? ""]} />
@@ -368,42 +367,14 @@ function ProfilePage() {
           </div>
         </section>
       ) : (
-      <div className="rounded-xl border bg-card p-5 grid gap-4">
-        <div className="flex items-center gap-4">
-          <div className="relative h-20 w-20 rounded-full overflow-hidden bg-muted border shrink-0">
-            {p.profile_photo ? (
-              <img src={p.profile_photo} alt="Foto" className="h-full w-full object-cover" />
-            ) : (
-              <div className="h-full w-full flex items-center justify-center text-2xl font-semibold text-muted-foreground">
-                {(f.full_name || "?").charAt(0).toUpperCase()}
-              </div>
-            )}
-            {uploading && (
-              <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                <Loader2 className="h-5 w-5 animate-spin text-white" />
-              </div>
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-sm font-semibold mb-2">Foto de perfil</div>
-            <div className="flex flex-wrap gap-2">
-              <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
-              <input ref={cameraInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
-              <Button type="button" size="sm" variant="outline" disabled={uploading} onClick={() => fileInputRef.current?.click()}>
-                <Upload className="h-4 w-4 mr-1.5" /> Enviar foto
-              </Button>
-              <Button type="button" size="sm" variant="outline" disabled={uploading} onClick={() => cameraInputRef.current?.click()}>
-                <Camera className="h-4 w-4 mr-1.5" /> Tirar foto
-              </Button>
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-2">JPG ou PNG, até 5 MB.</p>
-          </div>
-        </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={UserRound} title="Dados pessoais" subtitle="Suas informações de contato."/>
         <Row label="Nome"><Input value={f.full_name ?? ""} onChange={upd("full_name")} /></Row>
         <Row label="WhatsApp de contato">
           <Input type="tel" value={f.phone ?? ""} onChange={upd("phone")} />
           {user?.phone && <p className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</p>}
         </Row>
+        </section><section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={BriefcaseBusiness} title="Dados profissionais" subtitle="Apresente seu trabalho aos clientes."/>
         <Row label="Bio"><Textarea rows={3} value={f.bio ?? ""} onChange={upd("bio")} /></Row>
         <Row label="Experiência"><Input placeholder="Ex.: 3 anos" value={f.experience ?? ""} onChange={upd("experience")} /></Row>
         <Row label="Categoria profissional">
@@ -423,6 +394,7 @@ function ProfilePage() {
             {officialSpecialties.map(name=><ChipToggle key={name} active={selectedSpecialties.includes(name)} onClick={()=>setF(p=>({...p,specialties:toggleInArray((p.specialties ?? "").split(",").map(s=>s.trim()).filter(s=>officialSpecialties.includes(s)),name).join(", ")}))}>{name}</ChipToggle>)}
           </div>
         </Row>
+        </section><section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={MapPin} title="Área de atendimento" subtitle="Onde você oferece seus serviços."/>
         <Row label="Estado (UF)">
           <select className="w-full h-10 rounded-md border bg-background px-3 text-sm"
             value={selectedState} disabled={save.isPending} onChange={(e) => {
@@ -460,21 +432,10 @@ function ProfilePage() {
           {cityDraft && registeredCity && <Button type="button" variant="ghost" size="sm" disabled={save.isPending} onClick={() => { setCityDraft(null); setCityOpen(false); }}>Manter cidade atual</Button>}
         </Row>
 
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 space-y-1">
-          <div className="text-sm font-semibold text-emerald-800">Dados para recebimento</div>
-          <p className="text-xs text-emerald-700/80">Informe sua chave PIX para receber os pagamentos dos serviços realizados.</p>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Row label="Tipo chave PIX">
-            <select className="w-full h-10 rounded-md border bg-background px-3 text-sm" value={f.pix_key_type ?? "cpf"} onChange={upd("pix_key_type")}>
-              <option value="cpf">CPF</option><option value="email">E-mail</option><option value="phone">Telefone</option><option value="random">Aleatória</option>
-            </select>
-          </Row>
-          <Row label="Chave PIX"><Input value={f.pix_key ?? ""} onChange={upd("pix_key")} /></Row>
-        </div>
-        <div className="pt-2 flex justify-end">
-          <Button onClick={() => save.mutate()} disabled={save.isPending || uploading}>{save.isPending ? "Salvando…" : "Salvar alterações"}</Button>
-        </div>
+        </section><section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={Wallet} title="Recebimentos" subtitle="Seus dados para pagamento."/>
+          <Row label="Tipo de chave Pix"><div role="group" aria-label="Tipo de chave Pix" className="grid grid-cols-4 gap-1.5">{[{id:"cpf",label:"CPF",Icon:IdCard},{id:"email",label:"E-mail",Icon:Mail},{id:"phone",label:"Telefone",Icon:Phone},{id:"random",label:"Aleatória",Icon:KeyRound}].map(({id,label,Icon})=><button type="button" key={id} aria-pressed={f.pix_key_type===id} onClick={()=>setF(old=>({...old,pix_key_type:id}))} className={`flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1 py-3 text-[11px] transition-colors ${f.pix_key_type===id?"border-[#17604b] bg-[#17604b] text-white":"border-[#e1e6df] bg-[#f6f8f4] text-[#24614e]"}`}><Icon className="size-5"/>{label}</button>)}</div></Row>
+          <Row label="Chave Pix"><Input value={f.pix_key??""} onChange={upd("pix_key")}/></Row><p className="flex items-center gap-1 text-xs text-[#536b5f]"><Lock className="size-3"/>Dados utilizados para seus recebimentos.</p>
+        </section><div className="md:col-span-2"><Button className="min-h-11 w-full gap-2 bg-[#17604b] text-white hover:bg-[#104b3c]" onClick={()=>save.mutate()} disabled={save.isPending||uploading}><Check className="size-4"/>{save.isPending?"Salvando…":"Salvar perfil"}</Button></div>
         {save.isError && <p className="text-sm text-destructive">{(save.error as Error).message}</p>}
       </div>
       )}
@@ -487,8 +448,10 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 function ProfileDetail({icon: Icon,label,value}: {icon: typeof UserRound;label:string;value?:string|null}) {
-  return <div className="min-w-0 rounded-xl bg-muted/40 px-3 py-3.5 sm:px-4">
-    <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Icon className="h-4 w-4 shrink-0 text-primary"/><span>{label}</span></dt>
-    <dd className="mt-2 text-base font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{value || "Não informado"}</dd>
+  return <div className="min-w-0 rounded-lg bg-[#f6f8f4] px-3 py-3">
+    <dt className="flex items-center gap-1.5 text-xs font-medium text-[#536b5f]"><Icon className="h-4 w-4 shrink-0 text-primary"/><span>{label}</span></dt>
+    <dd className="mt-2 text-sm font-semibold leading-snug text-[#173b33] [overflow-wrap:anywhere]">{value || "Não informado"}</dd>
   </div>;
 }
+
+function SectionTitle({icon:Icon,title,subtitle}:{icon:typeof UserRound;title:string;subtitle:string}){return <div className="flex items-center gap-3 border-b border-[#edf0eb] pb-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#edf2eb] text-[#24614e]"><Icon className="size-5"/></span><div><h2 className="font-bold text-[#173b33]">{title}</h2><p className="text-xs text-[#536b5f]">{subtitle}</p></div></div>}
