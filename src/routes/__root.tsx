@@ -20,7 +20,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Marketplace editorial de diaristas premium em Joinville. Curadoria rigorosa, pagamento seguro e garantia de satisfação." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0A4545" },
+      { name: "theme-color", content: "#103e33" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "Gersepa" },
@@ -77,8 +77,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
             alignItems: "center",
             justifyContent: "center",
             gap: "0",
-            background: "radial-gradient(ellipse at 50% 40%, #205746 0%, #103e33 45%, #082b24 100%)",
-            transition: "opacity 400ms ease",
+            background: "#103e33",
+            transition: "opacity 200ms ease",
             pointerEvents: "none",
           }}
         >
@@ -188,8 +188,8 @@ function RootComponent() {
     if (typeof w.__gersepaSplashClear === "function") w.__gersepaSplashClear();
     const t = window.setTimeout(() => {
       el.classList.add("gersepa-splash-hide");
-      window.setTimeout(() => el.remove(), 500);
-    }, 350);
+      window.setTimeout(() => el.remove(), 220);
+    }, 0);
     return () => window.clearTimeout(t);
   }, []);
   return (
