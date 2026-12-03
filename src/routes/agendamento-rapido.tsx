@@ -1,3 +1,4 @@
+import { PaymentEmailField } from "@/features/booking/components/PaymentEmailField";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -151,8 +152,15 @@ function QuickBookingPage() {
     setStep(2);
   }
 
+  const [email, setEmail] = useState("");
+  const payerEmail = z.string().trim().max(255).email().safeParse(user?.email?.trim() || email);
+
   async function submitPayment() {
-    if (!formData || !selectedPkg || !user) return;
+    if (!formData || !selectedPkg || !user || loading) return;
+    if (!payerEmail.success) {
+      toast.error("Informe um e-mail válido para confirmar o pagamento.");
+      return;
+    }
     setLoading(true);
     try {
       const cityName = cities.data?.find(c => c.slug === formData.city_slug)?.name ?? formData.city_slug;
@@ -195,7 +203,7 @@ function QuickBookingPage() {
           city_slug: formData.city_slug,
           notes: formData.notes || null,
           client_name: meProfile.data?.full_name ?? user.user_metadata?.full_name ?? null,
-          client_email: user.email!,
+          client_email: payerEmail.data,
           client_phone: meProfile.data?.phone ?? null,
           payment_method: paymentMethod,
           card_token: cardToken,
@@ -359,7 +367,9 @@ function QuickBookingPage() {
               <p className="text-xs text-muted-foreground">Você receberá um QR Code PIX na próxima tela. Assim que o pagamento for confirmado, sua solicitação será enviada para todas as diaristas disponíveis.</p>
             )}
 
-            <Button onClick={submitPayment} disabled={loading} className="w-full">
+            {!user.email?.trim() && <PaymentEmailField value={email} onChange={setEmail} />}
+
+            <Button onClick={submitPayment} disabled={loading || !payerEmail.success} className="w-full">
               {loading ? "Processando…" : "Confirmar pagamento"}
             </Button>
           </div>
