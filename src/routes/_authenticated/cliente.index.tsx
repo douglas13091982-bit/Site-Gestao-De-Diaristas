@@ -1,3 +1,4 @@
+import { SupportCard } from "@/components/SupportCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AccountHomeCards, type AccountCard } from "@/components/AccountHomeCards";
 import { useQuery } from "@tanstack/react-query";
@@ -51,6 +52,7 @@ function ClienteHome() {
       <div className="flex items-center gap-2 rounded-xl border border-[#dce5dc] bg-[#edf2eb] px-4 py-3 text-sm text-[#24614e]"><MapPin className="size-4 shrink-0"/><span className="min-w-0 wrap-anywhere">Serviços em <strong>{cityLabel}</strong></span></div>
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold text-[#173b33]">Meu espaço</h2><span className="text-xs text-muted-foreground">Acesso rápido</span></div>
       <AccountHomeCards cards={CLIENT_MODULES} />
+              <SupportCard />
       </div>
 
       <section className="min-w-0">
