@@ -101,9 +101,9 @@ function HeroSection({ city }: { city: string }) {
       <div id="agendar" className="relative z-10 mx-4 -mt-16 scroll-mt-24 rounded-2xl border border-black/5 bg-white p-5 shadow-xl sm:mx-8 lg:mx-auto lg:max-w-6xl lg:p-7">
         <div className="grid items-end gap-5 lg:grid-cols-[1fr_1fr_1.5fr_auto]">
           <div><h2 className="text-xl font-bold tracking-tight">Vamos cuidar do seu espaço?</h2><p className="mt-1 text-sm text-muted-foreground">Agende de forma rápida e prática.</p></div>
-          <div><p className="mb-2 text-xs font-semibold">Forma de atendimento</p><div role="tablist" aria-label="Forma de atendimento" className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--bc-mist)] p-1">{modes.map(m=><ModeButton key={m.id} active={mode===m.id} onClick={()=>setMode(m.id)} icon={<m.icon className="h-4 w-4"/>} title={m.title}/>)}</div></div>
-          <div><p className="mb-2 text-xs font-semibold">Tipo de imóvel</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{propertyOptions.map(opt=><button key={opt.id} type="button" aria-pressed={propertyType===opt.id} onClick={()=>setPropertyType(opt.id)} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl border p-2 text-[11px] font-semibold transition-colors ${propertyType===opt.id?"border-[var(--bc-teal)] bg-[var(--bc-mist)]":"border-border hover:border-[var(--bc-teal)]"}`}><opt.icon className="h-5 w-5"/>{opt.label}</button>)}</div></div>
-          <Link to={mode==="choose"?"/professionals":"/agendamento-rapido"} search={{type:propertyType} as never} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 font-bold text-white hover:bg-orange-600">Continuar <ArrowRight className="h-4 w-4"/></Link>
+          <div><p className="mb-2 text-xs font-semibold">Forma de atendimento</p><div role="tablist" aria-label="Forma de atendimento" className="grid grid-cols-2 gap-1 rounded-md bg-[var(--bc-mist)] p-1">{modes.map(m=><ModeButton key={m.id} active={mode===m.id} onClick={()=>setMode(m.id)} icon={<m.icon className="h-4 w-4"/>} title={m.title}/>)}</div></div>
+          <div><p className="mb-2 text-xs font-semibold">Tipo de imóvel</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{propertyOptions.map(opt=><button key={opt.id} type="button" aria-pressed={propertyType===opt.id} onClick={()=>setPropertyType(opt.id)} className={`flex min-w-0 flex-col items-center gap-1 rounded-md border p-2 text-[11px] font-semibold transition-colors ${propertyType===opt.id?"border-[var(--bc-teal)] bg-[var(--bc-mist)]":"border-border hover:border-[var(--bc-teal)]"}`}><opt.icon className="h-5 w-5"/>{opt.label}</button>)}</div></div>
+          <Link to={mode==="choose"?"/professionals":"/agendamento-rapido"} search={{type:propertyType} as never} className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-orange-500 px-5 font-bold text-white hover:bg-orange-600">Continuar <ArrowRight className="h-4 w-4"/></Link>
         </div>
         <p aria-live="polite" className="mt-3 text-xs text-muted-foreground">{activeMode.desc}</p>
       </div>
@@ -138,13 +138,13 @@ function ModeButton({
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
+      className={`flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
         active
-          ? "bg-white text-[var(--bc-navy)] shadow-[0_1px_2px_rgb(12_35_64/0.08),0_4px_12px_-4px_rgb(12_35_64/0.12)]"
+          ? "bg-[#07564c] text-white shadow-sm"
           : "text-[var(--bc-navy-2)]/65 hover:text-[var(--bc-navy)]"
       }`}
     >
-      <span className={active ? "text-[var(--bc-teal)]" : ""}>{icon}</span>
+      <span className={active ? "text-white" : ""}>{icon}</span>
       <span className="truncate">{title}</span>
     </button>
   );
