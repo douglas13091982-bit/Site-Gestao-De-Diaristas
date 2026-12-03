@@ -71,10 +71,20 @@ describe("signUpAccount", () => {
     expect(signUp).toHaveBeenCalledTimes(1);
   });
 
-  it("propaga erro do Supabase", async () => {
-    const error = { message: "erro do provedor" };
+  it("rejeita senha que não atende aos requisitos antes de chamar o Supabase", async () => {
+    await expect(signUpAccount({ ...args, role: "professional", password: "abcd1234" }))
+      .rejects.toThrow("A senha deve ter no mínimo 8 caracteres");
+    expect(signUp).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ code: "phone_exists", message: "Phone number is already registered" }, "Este WhatsApp já está cadastrado. Use a opção Entrar."],
+    [{ code: "weak_password", message: "Password is too weak" }, "Essa senha foi recusada."],
+    [{ status: 429, message: "Too many requests" }, "Muitas tentativas de cadastro."],
+    [{ message: "Database error saving new user" }, "Não foi possível criar a conta agora."],
+  ] as const)("mostra um erro em português para %j", async (error, message) => {
     signUp.mockResolvedValueOnce({ error });
-    await expect(signUpAccount({ ...args, role: "client" })).rejects.toBe(error);
+    await expect(signUpAccount({ ...args, role: "professional" })).rejects.toThrow(message);
   });
 });
 

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { PasswordChecklist } from "@/shared/components/PasswordChecklist";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { Header } from "@/components/Header";
@@ -54,6 +55,7 @@ function AuthPage() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [signupError, setSignupError] = useState("");
   const [legacy, setLegacy] = useState(false);
   const [sending, setSending] = useState(false);
   const sendSetup = useServerFn(sendPasswordSetupEmail);
@@ -72,6 +74,7 @@ function AuthPage() {
     e.preventDefault();
     if (loading || busy) return;
     setBusy(true);
+    setSignupError("");
     try {
       if (mode === "signup") {
         await signUpAccount({ password, fullName, role, phone });
@@ -80,12 +83,11 @@ function AuthPage() {
         await signInWithPassword(legacy ? email : phone, password);
       }
     } catch (err) {
-      // Mensagem genérica evita enumeração de contas.
-      toast.error(
-        mode === "signin"
-          ? legacy ? "E-mail ou senha inválidos." : "WhatsApp ou senha inválidos."
-          : toMessage(err, "Não foi possível criar a conta."),
-      );
+      if (mode === "signup") {
+        setSignupError(toMessage(err, "Não foi possível criar a conta."));
+      } else {
+        toast.error(legacy ? "E-mail ou senha inválidos." : "WhatsApp ou senha inválidos.");
+      }
     } finally {
       setBusy(false);
     }
@@ -119,7 +121,7 @@ function AuthPage() {
 
           {mode === "signup" && <RoleTabs value={role} onChange={setRole} />}
 
-          <form onSubmit={submit} className="space-y-3">
+          <form onSubmit={submit} noValidate={mode === "signup"} className="space-y-3">
             {mode === "signup" && (
               <div className="space-y-1">
                 <Label htmlFor="name">Nome completo</Label>
@@ -139,8 +141,15 @@ function AuthPage() {
             </div>}
             <div className="space-y-1">
               <Label htmlFor="password">Senha</Label>
-              <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "signup" ? 6 : undefined} autoComplete={mode === "signin" ? "current-password" : "new-password"} />
+              <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required aria-describedby={mode === "signup" ? "signup-password-rules" : undefined} autoComplete={mode === "signin" ? "current-password" : "new-password"} />
+              {mode === "signup" && (
+                <div id="signup-password-rules" className="space-y-1 pt-1">
+                  <p className="text-sm font-medium">Sua senha precisa ter</p>
+                  <PasswordChecklist value={password} />
+                </div>
+              )}
             </div>
+            {mode === "signup" && signupError && <p role="alert" className="text-sm text-destructive">{signupError}</p>}
             <Button type="submit" className="w-full" disabled={loading || busy}>
               {busy ? "..." : mode === "signin" ? "Entrar" : "Criar conta"}
             </Button>

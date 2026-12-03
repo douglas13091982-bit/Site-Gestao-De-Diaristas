@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { sendPasswordSetupEmail } from "@/lib/account.functions";
+import { validatePassword } from "@/features/auth/signup/validation";
 import { sanitizeText } from "@/shared/lib/sanitize";
 
 export function normalizeLoginPhone(value: string) {
@@ -23,6 +24,31 @@ export async function signInWithPassword(identifier: string, password: string) {
   return { ok: true as const };
 }
 
+const signupFallback = "Não foi possível criar a conta agora. Tente novamente em instantes.";
+
+function signupErrorMessage(error: { code?: string; status?: number }) {
+  if (error.status === 429) return "Muitas tentativas de cadastro. Aguarde alguns minutos e tente de novo.";
+
+  switch (error.code) {
+    case "phone_exists":
+    case "user_already_exists":
+      return "Este WhatsApp já está cadastrado. Use a opção Entrar.";
+    case "validation_failed":
+      return "Confira seu nome, o WhatsApp com DDD e os requisitos da senha.";
+    case "weak_password":
+      return "Essa senha foi recusada. Confira os requisitos abaixo do campo e escolha outra senha.";
+    case "over_request_rate_limit":
+    case "over_sms_send_rate_limit":
+      return "Muitas tentativas de cadastro. Aguarde alguns minutos e tente de novo.";
+    case "signup_disabled":
+    case "phone_provider_disabled":
+    case "sms_send_failed":
+      return "O cadastro por WhatsApp está indisponível no momento. Entre em contato com o suporte.";
+    default:
+      return signupFallback;
+  }
+}
+
 /** Cria a conta e deixa o banco criar o perfil na mesma transação. */
 export async function signUpAccount(args: {
   password: string;
@@ -33,13 +59,15 @@ export async function signUpAccount(args: {
   const phone = normalizeLoginPhone(args.phone);
   const fullName = sanitizeText(args.fullName, { maxLength: 120, collapseWhitespace: true });
   if (!fullName) throw new Error("Informe seu nome completo.");
+  const passwordError = validatePassword(args.password);
+  if (passwordError) throw new Error(passwordError);
 
   const { data, error } = await supabase.auth.signUp({
     phone,
     password: args.password,
     options: { data: { full_name: fullName, role: args.role } },
-  });
-  if (error) throw error;
+  }).catch(() => { throw new Error(signupFallback); });
+  if (error) throw new Error(signupErrorMessage(error));
   if (!data.user) throw new Error("Não foi possível criar a conta.");
   if (!data.session) {
     throw new Error("A conta foi criada, mas o acesso imediato está indisponível. Entre em contato com o suporte antes de tentar criar outra conta.");
