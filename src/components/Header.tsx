@@ -15,15 +15,15 @@ export function Header({ dashboardHome = false }: { dashboardHome?: boolean }) {
   return (
     <header className={`sticky top-0 z-40 border-b border-border backdrop-blur ${dashboardHome ? "bg-primary text-primary-foreground md:bg-background/85 md:text-foreground" : "bg-background/85"}`}>
       <div className="max-w-7xl mx-auto h-14 md:h-16 px-4 md:px-6 flex items-center justify-between gap-3">
-        <Link to="/" className="flex items-center gap-2 font-bold shrink-0">
+        <Link to="/" className="flex min-w-0 items-center gap-2 font-bold md:shrink-0">
           {logoUrl ? (
-            <img src={logoUrl} alt={siteName} className="h-8 md:h-9 w-auto object-contain" />
+            <img src={logoUrl} alt={siteName} className="h-8 md:h-9 w-auto max-w-12 shrink-0 object-contain md:max-w-none" />
           ) : (
-            <span className="inline-flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <span className="inline-flex shrink-0 h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Sparkles className="h-4 w-4 md:h-5 md:w-5" />
             </span>
           )}
-          <span className={`text-base md:text-lg ${dashboardHome ? "text-primary-foreground md:text-foreground" : "text-foreground"}`}>{brand}<span className={dashboardHome ? "md:text-primary" : "text-primary"}> {sub}</span></span>
+          <span className={`min-w-0 truncate text-base md:text-lg ${dashboardHome ? "text-primary-foreground md:text-foreground" : "text-foreground"}`}>{brand}<span className={dashboardHome ? "md:text-primary" : "text-primary"}> {sub}</span></span>
         </Link>
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-muted-foreground">
           <Link to="/" className="hover:text-primary transition">Início</Link>
@@ -60,8 +60,8 @@ export function Header({ dashboardHome = false }: { dashboardHome?: boolean }) {
           )}
         </div>
         {/* Mobile: navegação principal fica na tab bar inferior. */}
-        <div className="md:hidden">
-          {user ? <UserMenu /> : null}
+        <div className="shrink-0 md:hidden">
+          {user ? <UserMenu compact /> : null}
         </div>
       </div>
     </header>
