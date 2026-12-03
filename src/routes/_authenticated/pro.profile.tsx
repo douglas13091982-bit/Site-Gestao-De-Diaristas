@@ -1,3 +1,4 @@
+import { requiresWhatsAppOnboarding } from "@/features/auth/whatsapp-onboarding";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -255,7 +256,7 @@ function ProfilePage() {
   if (profile.isLoading) return <p className="text-muted-foreground">Carregando…</p>;
   if (!p) return <p className="text-muted-foreground">Não foi possível carregar o perfil.</p>;
 
-  if (p.is_professional && (whatsapp.data !== "verified" || whatsapp.isError)) {
+  if (requiresWhatsAppOnboarding(p) && (whatsapp.data !== "verified" || whatsapp.isError)) {
     return (
       <Dialog open>
         <DialogContent
@@ -325,7 +326,7 @@ function ProfilePage() {
           <span className={`h-2.5 w-2.5 rounded-full ${isAvailable?"bg-emerald-500":"bg-red-500"}`}/>{isAvailable?"Online":"Offline"}
         </button>
       </div>
-      {p.is_professional && <p className="text-sm text-emerald-700">WhatsApp confirmado.</p>}
+      {whatsapp.data === "verified" && <p className="text-sm text-emerald-700">WhatsApp confirmado.</p>}
 
       {!editing ? (
         <section className="space-y-6 py-2">

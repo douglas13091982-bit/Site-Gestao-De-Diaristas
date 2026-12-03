@@ -1,3 +1,4 @@
+import { requiresWhatsAppOnboarding } from "@/features/auth/whatsapp-onboarding";
 import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
 import { ArrowUpRight, Star, ClipboardCheck, CheckCircle2 } from "lucide-react";
 import { PROFESSIONAL_TABS, PRO_MODULES, ProfessionalFloatingMenu } from "@/components/ProfessionalFloatingMenu";
@@ -18,9 +19,10 @@ function ProLayout() {
   const profile = useQuery({
     queryKey: ["me-profile", user?.id],
     enabled: !!user,
-    queryFn: async () => (await supabase.from("profiles").select("is_professional,full_name,is_available,rating,total_bookings,profile_photo,phone,city,experience,profession_category,specialties,pix_key").eq("id", user!.id).maybeSingle()).data,
+    queryFn: async () => (await supabase.from("profiles").select("created_at,is_professional,full_name,is_available,rating,total_bookings,profile_photo,phone,city,experience,profession_category,specialties,pix_key").eq("id", user!.id).maybeSingle()).data,
   });
 
+  const requiresVerification = requiresWhatsAppOnboarding(profile.data);
   const verification = useQuery({
     queryKey: ["onboarding-whatsapp", user?.id, profile.data?.phone],
     enabled: !!user && !!profile.data?.is_professional,
@@ -32,7 +34,7 @@ function ProLayout() {
     },
   });
   const steps = [
-    {label: "Confirmar WhatsApp", done: verification.data === true},
+    ...(requiresVerification ? [{label: "Confirmar WhatsApp", done: verification.data === true}] : []),
     {label: "Foto de perfil", done: !!profile.data?.profile_photo},
     {label: "Cidade de atendimento", done: !!profile.data?.city},
     {label: "Categoria, experiência e especialidades", done: !!profile.data?.profession_category && !!profile.data?.experience && !!profile.data?.specialties?.length},
@@ -54,7 +56,7 @@ function ProLayout() {
     );
   }
 
-  if (profile.data?.is_professional && loc.pathname.replace(/\/$/, "") !== "/pro/profile") {
+  if (requiresVerification && loc.pathname.replace(/\/$/, "") !== "/pro/profile") {
     if (verification.isPending) return <p className="p-10 text-muted-foreground">Consultando validação…</p>;
     if (verification.data !== true || verification.isError) return <Navigate to="/pro/profile" replace />;
   }
@@ -97,10 +99,10 @@ function ProLayout() {
                     <p className="mt-1 text-xs text-[#d4e6dc]">Bem-vinda ao seu espaço de trabalho.</p>
                   </div>
                 </div>
-                <div className="relative mt-5 flex items-center gap-2 border-t border-white/20 pt-3 text-xs text-[#e5f3e9]">
+                {(requiresVerification || verification.data === true) && (<div className="relative mt-5 flex items-center gap-2 border-t border-white/20 pt-3 text-xs text-[#e5f3e9]">
                   <span className={`size-2 rounded-full ${verification.data === true ? "bg-[#9ee4b1]" : "bg-amber-300"}`} />
                   {verification.data === true ? "WhatsApp confirmado" : "WhatsApp pendente"}
-                </div>
+                </div>)}
               </section>
               <div className="grid grid-cols-2 gap-3">
                 <Stat label="Minha avaliação" value={Number(profile.data?.rating ?? 0).toFixed(1)} icon={Star} />
