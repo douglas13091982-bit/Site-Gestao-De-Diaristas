@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
-import { Briefcase, User as UserIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Check, LockKeyhole, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -15,7 +15,6 @@ import {
   createDefaultAvailability,
   type AvailabilityMap,
 } from "@/shared/components/AvailabilityGrid";
-import { TipoCard } from "@/features/auth/signup/components/TipoCard";
 import { ClientFields } from "@/features/auth/signup/components/ClientFields";
 import {
   ProfessionalFieldsTop,
@@ -53,7 +52,8 @@ export const Route = createFileRoute("/cadastro")({
 function CadastroPage() {
   const { tipo: tipoParam } = Route.useSearch();
   const nav = useNavigate();
-  const [tipo, setTipo] = useState<Tipo>(normalizeTipo(tipoParam));
+  const [tipo] = useState<Tipo>(normalizeTipo(tipoParam));
+  const [choice, setChoice] = useState<Tipo>(null);
 
   useEffect(() => {
     const selected = normalizeTipo(tipoParam);
@@ -162,39 +162,45 @@ function CadastroPage() {
   return (
     <div className="min-h-screen bg-secondary/40">
       <Header />
-      <div className="max-w-2xl mx-auto px-6 py-12">
-        <div className="bg-card border border-border rounded-2xl shadow-sm p-8 space-y-8">
-          <div className="text-center">
-            <h1 className="text-3xl font-bold">Criar Conta</h1>
-            <p className="text-sm text-muted-foreground mt-2">
-              Cadastre-se para começar a usar a plataforma
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="space-y-6">
+          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">1</span>
+            <span className="text-primary">Tipo de conta</span>
+            <span className="h-px w-8 bg-border" />
+            <span>2 &nbsp; Seus dados</span>
+          </div>
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Vamos começar?</h1>
+            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+              Crie sua conta e encontre novas possibilidades.<br />
+              Escolha como deseja utilizar a plataforma.
             </p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <TipoCard
-              icon={<UserIcon className="w-8 h-8" />}
-              title="Sou Cliente"
-              subtitle="Quero contratar serviços"
-              tone="client"
-              active={tipo === "client"}
-              onClick={() => selectTipo("client")}
-            />
-            <TipoCard
-              icon={<Briefcase className="w-8 h-8" />}
-              title="Sou Profissional"
-              subtitle="Quero oferecer serviços"
-              tone="professional"
-              active={tipo === "professional"}
-              onClick={() => selectTipo("professional")}
-            />
+          <div role="group" aria-label="Tipo de conta" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {([
+              { value: "client", title: "Sou Cliente", description: "Encontre profissionais e contrate serviços para sua casa ou empresa.", action: "Quero contratar", Icon: UserIcon },
+              { value: "professional", title: "Sou Profissional", description: "Ofereça seus serviços e encontre novas oportunidades de trabalho.", action: "Quero trabalhar", Icon: Briefcase },
+            ] as const).map(({ value, title, description, action, Icon }) => {
+              const active = choice === value;
+              const pro = value === "professional";
+              return (
+                <button key={value} type="button" aria-pressed={active} onClick={() => setChoice(value)}
+                  className={`group relative grid grid-cols-[52px_1fr] sm:block gap-4 text-left rounded-2xl border bg-card p-4 sm:p-6 min-h-[145px] sm:min-h-[220px] transition-all duration-200 motion-reduce:transition-none motion-safe:hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? pro ? "border-orange-600 ring-2 ring-orange-600" : "border-primary ring-2 ring-primary" : "border-border"}`}>
+                  <span className={`grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-2xl sm:mb-5 motion-safe:group-hover:scale-105 transition-transform motion-reduce:transition-none ${pro ? "bg-orange-100 text-orange-700" : "bg-primary/10 text-primary"}`}><Icon className="h-7 w-7" /></span>
+                  <span className={`absolute top-4 right-4 grid h-5 w-5 place-items-center rounded-full border ${active ? pro ? "bg-orange-600 border-orange-600 text-white" : "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/40"}`}>{active && <Check className="h-3 w-3" />}</span>
+                  <span className="block pr-5 sm:pr-0">
+                    <span className="block text-lg font-bold tracking-tight">{title}</span>
+                    <span className="block text-sm text-muted-foreground leading-relaxed mt-2">{description}</span>
+                    <span className={`flex items-center justify-between gap-2 mt-4 text-sm font-semibold ${pro ? "text-orange-700" : "text-primary"}`}>{action}<ArrowRight className="h-4 w-4 motion-safe:group-hover:translate-x-1 transition-transform motion-reduce:transition-none" /></span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-
-          {!tipo && (
-            <p className="text-center text-sm text-muted-foreground">
-              Selecione uma opção acima para continuar
-            </p>
-          )}
+          <Button type="button" className="w-full h-12 rounded-xl font-semibold" disabled={!choice} onClick={() => choice && selectTipo(choice)}>
+            Continuar <ArrowRight className="h-4 w-4 ml-2" />
+          </Button>
 
           {tipo && (
             <form onSubmit={submit} className="space-y-4 pt-2 border-t border-border">
@@ -312,6 +318,7 @@ function CadastroPage() {
               Faça login
             </Link>
           </p>
+          <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-3.5 w-3.5" /> Ambiente seguro</p>
         </div>
       </div>
     </div>
