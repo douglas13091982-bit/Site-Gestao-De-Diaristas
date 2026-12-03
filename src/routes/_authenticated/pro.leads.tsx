@@ -60,7 +60,7 @@ function LeadsPage() {
 
   const respond = useMutation({
     mutationFn: async ({ id, status }: { id: number; status: "accepted" | "rejected" }) => {
-      const { error } = await supabase.from("booking_offers").update({ status }).eq("id", id);
+      const { error } = await supabase.rpc("respond_to_booking_offer", { p_offer_id: id, p_status: status });
       if (error) throw new Error(error.message);
       return status;
     },
@@ -68,7 +68,10 @@ function LeadsPage() {
       qc.invalidateQueries({ queryKey: ["my-offers", user?.id] });
       if (status === "accepted") toast.success("Lead aceito! O cliente foi notificado.");
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Não foi possível responder ao lead."),
+    onError: (e: unknown) => {
+      void qc.invalidateQueries({ queryKey: ["my-offers", user?.id] });
+      toast.error(e instanceof Error ? e.message : "Não foi possível responder ao lead.");
+    },
   });
 
   if (offers.isLoading) return <p className="text-muted-foreground">Carregando leads…</p>;
