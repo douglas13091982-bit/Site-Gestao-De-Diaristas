@@ -30,7 +30,19 @@ beforeEach(() => {
 describe("signInWithPassword", () => {
   it("ok quando credenciais válidas", async () => {
     signInWithPassword.mockResolvedValueOnce({ error: null });
-    await expect(signIn("a@b.com", "x")).resolves.toEqual({ ok: true });
+    await expect(signIn(" A@B.com ", "x")).resolves.toEqual({ ok: true });
+    expect(signInWithPassword).toHaveBeenCalledWith({ email: "a@b.com", password: "x" });
+  });
+
+  it.each(["(47) 98888-7777", "+55 47 98888-7777"])("entra por WhatsApp com %s", async (phone) => {
+    signInWithPassword.mockResolvedValueOnce({ error: null });
+    await expect(signIn(phone, "senha")).resolves.toEqual({ ok: true });
+    expect(signInWithPassword).toHaveBeenCalledWith({ phone: "+5547988887777", password: "senha" });
+  });
+
+  it("recusa WhatsApp inválido antes de chamar o provedor", async () => {
+    await expect(signIn("12345", "senha")).rejects.toThrow("WhatsApp válido com DDD");
+    expect(signInWithPassword).not.toHaveBeenCalled();
   });
 
   it("propaga erro sem sondar existência do e-mail", async () => {
@@ -41,25 +53,28 @@ describe("signInWithPassword", () => {
 });
 
 describe("signUpAccount", () => {
-  const args = { email: "a@b.com", password: "S3nha!!!", fullName: "Ana", role: "client" as const };
+  const args = { phone: "(47) 98888-7777", password: "S3nha!!!", fullName: " Ana " };
 
-  it("cria conta e envia dados esperados ao Supabase", async () => {
-    signUp.mockResolvedValueOnce({ error: null });
-    await expect(signUpAccount(args)).resolves.toEqual({ ok: true });
-    expect(signUp).toHaveBeenCalledWith(expect.objectContaining({
-      email: args.email,
+  it.each(["client", "professional"] as const)("cria conta por WhatsApp para %s", async (role) => {
+    signUp.mockResolvedValueOnce({ data: { user: { id: "user-1" }, session: {} }, error: null });
+    await expect(signUpAccount({ ...args, role })).resolves.toEqual({ ok: true });
+    expect(signUp).toHaveBeenCalledWith({
+      phone: "+5547988887777",
       password: args.password,
-      options: expect.objectContaining({
-        emailRedirectTo: "https://app.test/dashboard",
-        data: expect.objectContaining({ full_name: "Ana", role: "client" }),
-      }),
-    }));
+      options: { data: { full_name: "Ana", role } },
+    });
   });
 
-  it("propaga erro do supabase.auth.signUp", async () => {
-    const error = { message: "boom" };
+  it("avisa quando a conta foi criada sem sessão", async () => {
+    signUp.mockResolvedValueOnce({ data: { user: { id: "user-1" }, session: null }, error: null });
+    await expect(signUpAccount({ ...args, role: "client" })).rejects.toThrow("A conta foi criada");
+    expect(signUp).toHaveBeenCalledTimes(1);
+  });
+
+  it("propaga erro do Supabase", async () => {
+    const error = { message: "erro do provedor" };
     signUp.mockResolvedValueOnce({ error });
-    await expect(signUpAccount(args)).rejects.toBe(error);
+    await expect(signUpAccount({ ...args, role: "client" })).rejects.toBe(error);
   });
 });
 

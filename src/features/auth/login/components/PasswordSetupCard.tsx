@@ -19,7 +19,7 @@ export function PasswordSetupCard({ highlighted, sending, onRequest }: Props) {
           : "Já é cadastrada e não sabe a senha?"}
       </p>
       <p className="text-muted-foreground text-xs">
-        Enviaremos um link no seu e-mail para você criar uma nova senha e entrar.
+        Informe o e-mail cadastrado para solicitar à equipe um link de redefinição.
       </p>
       <Button
         type="button"

@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { sendPasswordSetupEmail } from "@/lib/account.functions";
+import { sanitizeText } from "@/shared/lib/sanitize";
 
 export function normalizeLoginPhone(value: string) {
   const digits = value.replace(/\D/g, "");
@@ -12,49 +13,43 @@ export type LoginRole = "client" | "professional";
  * Login com senha. Nunca revela se o e-mail existe: em caso de credenciais
  * inválidas, apenas propaga o erro para exibição genérica na UI.
  */
-export async function signInWithPassword(email: string, password: string) {
-  const { error } = await supabase.auth.signInWithPassword(email.includes("@") ? { email, password } : { phone: normalizeLoginPhone(email), password });
+export async function signInWithPassword(identifier: string, password: string) {
+  const value = identifier.trim();
+  const credentials = value.includes("@")
+    ? { email: value.toLowerCase(), password }
+    : { phone: normalizeLoginPhone(value), password };
+  const { error } = await supabase.auth.signInWithPassword(credentials);
   if (error) throw error;
   return { ok: true as const };
 }
 
-/**
- * Cria uma nova conta. Nunca sonda a existência do e-mail antes; deixa o
- * Supabase decidir. Em qualquer erro do provedor, propaga para a UI.
- */
+/** Cria a conta e deixa o banco criar o perfil na mesma transação. */
 export async function signUpAccount(args: {
-  email?: string;
   password: string;
   fullName: string;
   role: LoginRole;
-  phone?: string;
-  city?: string;
-  state?: string;
+  phone: string;
 }) {
+  const phone = normalizeLoginPhone(args.phone);
+  const fullName = sanitizeText(args.fullName, { maxLength: 120, collapseWhitespace: true });
+  if (!fullName) throw new Error("Informe seu nome completo.");
+
   const { data, error } = await supabase.auth.signUp({
-    phone: normalizeLoginPhone(args.phone ?? ""),
+    phone,
     password: args.password,
-    options: {
-      data: { full_name: args.fullName, role: args.role, phone: normalizeLoginPhone(args.phone ?? "").slice(1) },
-    },
+    options: { data: { full_name: fullName, role: args.role } },
   });
   if (error) throw error;
   if (!data.user) throw new Error("Não foi possível criar a conta.");
-  if (!data.session) throw new Error("A autenticação por telefone exige configuração no servidor. Procure o suporte.");
-  {
-    const result = await supabase.from("profiles").update({ phone: args.phone, full_name: args.fullName }).eq("id", data.user.id).select("id,is_professional,phone").single();
-    if (result.error) throw new Error("Falha ao salvar perfil: " + result.error.message);
-    if (!result.data || (args.role === "professional" && !result.data.is_professional) || !result.data.phone) throw new Error("O perfil profissional não foi criado corretamente. Entre em contato com o suporte.");
-    const roles = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).eq("role",args.role).maybeSingle();
-    if (roles.error || !roles.data) throw new Error("Não foi possível confirmar a permissão da conta.");
+  if (!data.session) {
+    throw new Error("A conta foi criada, mas o acesso imediato está indisponível. Entre em contato com o suporte antes de tentar criar outra conta.");
   }
-  return { ok: true as const, pendingEmail: false as const };
+  return { ok: true as const };
 }
 
 /**
- * Dispara o e-mail de criação/redefinição de senha. A resposta é sempre
- * `{ ok: true }` — o servidor não revela se o e-mail existe, evitando
- * enumeração de contas.
+ * Solicita à equipe a redefinição da senha de uma conta cadastrada por e-mail.
+ * O servidor usa a mesma resposta para e-mails cadastrados ou desconhecidos.
  */
 export async function requestPasswordSetupEmail(
   email: string,

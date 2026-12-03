@@ -62,24 +62,20 @@ function AuthPage() {
     if (loading || !user || busy) return;
     const home = roles.includes("admin") ? "/admin"
       : roles.includes("professional") ? (mode === "signup" ? "/pro/profile" : "/pro")
-      : roles.includes("client") ? "/cliente"
+      : roles.includes("client") ? (mode === "signup" ? "/cliente/perfil" : "/cliente")
       : "/";
-    const target = search.redirect ?? home;
+    const target = mode === "signin" ? (search.redirect ?? home) : home;
     navigate({ to: target as "/" });
   }, [user, loading, roles, navigate, search.redirect, mode, busy]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading || busy) return;
     setBusy(true);
     try {
       if (mode === "signup") {
-        if (! /^(?:55)?[1-9][0-9]9[0-9]{8}$/.test(phone.replace(/\D/g, ""))) {
-          throw new Error("Informe um WhatsApp válido com DDD.");
-        }
-        await signUpAccount({ password, fullName, role, phone: phone.replace(/\D/g, "") });
-        toast.success(role === "professional" ? "Conta criada! Confirme seu WhatsApp." : "Conta criada!");
-        navigate({ to: role === "professional" ? "/pro/profile" : "/cliente" });
-        return;
+        await signUpAccount({ password, fullName, role, phone });
+        toast.success("Conta criada! Agora, complete seu perfil.");
       } else {
         await signInWithPassword(legacy ? email : phone, password);
       }
@@ -87,7 +83,7 @@ function AuthPage() {
       // Mensagem genérica evita enumeração de contas.
       toast.error(
         mode === "signin"
-          ? "WhatsApp ou senha inválidos. Para contas antigas, use o acesso por e-mail."
+          ? legacy ? "E-mail ou senha inválidos." : "WhatsApp ou senha inválidos."
           : toMessage(err, "Não foi possível criar a conta."),
       );
     } finally {
@@ -101,7 +97,7 @@ function AuthPage() {
     try {
       await requestPasswordSetupEmail(email, sendSetup);
       // Mensagem única, existindo ou não a conta (anti-enumeração).
-      toast.success("Se este e-mail estiver cadastrado, enviaremos um link para criar sua senha.");
+      toast.success("Se este e-mail estiver cadastrado, a equipe receberá seu pedido de redefinição.");
     } catch (err) {
       toast.error(toMessage(err, "Erro ao enviar e-mail"));
     } finally {
@@ -134,7 +130,7 @@ function AuthPage() {
               <div className="space-y-1">
                 <Label htmlFor="signup-phone">WhatsApp com DDD</Label>
                 <Input id="signup-phone" type="tel" autoComplete="tel" placeholder="(47) 99999-9999" required value={phone} onChange={e => setPhone(e.target.value)} />
-                {mode === "signup" && role === "professional" && <p className="text-xs text-muted-foreground">Confirme seu WhatsApp após entrar.</p>}
+                {mode === "signup" && role === "professional" && <p className="text-xs text-muted-foreground">Você poderá completar o perfil assim que entrar.</p>}
               </div>
             )}
             {mode === "signin" && legacy && <div className="space-y-1">
@@ -143,14 +139,14 @@ function AuthPage() {
             </div>}
             <div className="space-y-1">
               <Label htmlFor="password">Senha</Label>
-              <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete={mode === "signin" ? "current-password" : "new-password"} />
+              <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={mode === "signup" ? 6 : undefined} autoComplete={mode === "signin" ? "current-password" : "new-password"} />
             </div>
-            <Button type="submit" className="w-full" disabled={busy}>
+            <Button type="submit" className="w-full" disabled={loading || busy}>
               {busy ? "..." : mode === "signin" ? "Entrar" : "Criar conta"}
             </Button>
           </form>
 
-          {mode === "signin" && <button type="button" className="text-sm text-primary" onClick={()=>setLegacy(!legacy)}>{legacy ? "Entrar com WhatsApp" : "Acesso de contas antigas / administrador"}</button>}
+          {mode === "signin" && <button type="button" className="text-sm text-primary" disabled={busy} onClick={()=>setLegacy(!legacy)}>{legacy ? "Entrar com WhatsApp" : "Acesso de contas antigas / administrador"}</button>}
           {mode === "signin" && legacy && (
             <PasswordSetupCard
               highlighted={false}
@@ -161,7 +157,7 @@ function AuthPage() {
 
           <p className="text-center text-sm text-muted-foreground">
             {mode === "signin" ? "Não tem conta? " : "Já tem conta? "}
-            <button className="text-primary font-semibold hover:underline" onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>
+            <button className="text-primary font-semibold hover:underline" disabled={busy} onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>
               {mode === "signin" ? "Cadastre-se" : "Entrar"}
             </button>
           </p>
