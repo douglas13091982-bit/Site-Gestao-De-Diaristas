@@ -52,8 +52,6 @@ export const createPayment = createServerFn({ method: "POST" })
     const clean = {
       address: sanitizeTextOrNull(data.address, { maxLength: 200, collapseWhitespace: true }),
       address_complement: sanitizeTextOrNull(data.address_complement, { maxLength: 120 }),
-      city: sanitizeTextOrNull(data.city, { maxLength: 80, collapseWhitespace: true }),
-      city_slug: sanitizeTextOrNull(data.city_slug, { maxLength: 80 }),
       notes: sanitizeTextOrNull(data.notes, { maxLength: 500 }),
       property_type: sanitizeTextOrNull(data.property_type, { maxLength: 40 }),
       service_type: sanitizeTextOrNull(data.service_type, { maxLength: 60 }),
@@ -63,6 +61,7 @@ export const createPayment = createServerFn({ method: "POST" })
       payer_document: sanitizeDigits(data.payer_document, 14),
     };
     const isQuick = data.booking_type === "quick";
+    let citySlug = sanitizeTextOrNull(data.city_slug, { maxLength: 80 });
     if (!isQuick) {
       if (!clean.address || clean.address.length < 3) {
         throw new Error("Endereço inválido.");
@@ -73,27 +72,31 @@ export const createPayment = createServerFn({ method: "POST" })
 
       const { data: professional, error: professionalError } = await supabaseAdmin
         .from("profiles")
-        .select("id, is_professional, is_available")
+        .select("id, is_professional, is_available, city_slug")
         .eq("id", data.professional_id)
         .maybeSingle();
       if (professionalError) throw new Error("Não foi possível validar a profissional.");
       if (!professional || !professional.is_professional || professional.is_available === false) {
         throw new Error("Esta profissional não está disponível para novos agendamentos.");
       }
-    } else {
-      if (!clean.city_slug) {
-        throw new Error("Cidade é obrigatória para agendamento rápido.");
+      if (!professional.city_slug) {
+        throw new Error("Esta profissional ainda não configurou a cidade de atendimento.");
       }
-
-      const { data: city, error: cityError } = await supabaseAdmin
-        .from("available_cities")
-        .select("slug")
-        .eq("slug", clean.city_slug)
-        .eq("is_enabled", true)
-        .maybeSingle();
-      if (cityError) throw new Error("Não foi possível validar a cidade.");
-      if (!city) throw new Error("A cidade selecionada não está disponível para agendamento.");
+      if (citySlug && citySlug !== professional.city_slug) {
+        throw new Error("A cidade selecionada é diferente da cidade de atendimento da profissional.");
+      }
+      citySlug = professional.city_slug;
     }
+
+    if (!citySlug) throw new Error("Selecione a cidade de atendimento.");
+    const { data: city, error: cityError } = await supabaseAdmin
+      .from("available_cities")
+      .select("name, slug")
+      .eq("slug", citySlug)
+      .eq("is_enabled", true)
+      .maybeSingle();
+    if (cityError) throw new Error("Não foi possível validar a cidade.");
+    if (!city) throw new Error("A cidade selecionada não está disponível para agendamento.");
 
     // ---- Autorização opcional ----------------------------------------
     // Se houver bearer válido, prendemos o booking ao usuário autenticado.
@@ -255,8 +258,8 @@ export const createPayment = createServerFn({ method: "POST" })
         bathrooms: data.bathrooms ?? null,
         address: clean.address ?? null,
         address_complement: clean.address_complement,
-        city: clean.city,
-        city_slug: clean.city_slug,
+        city: city.name,
+        city_slug: city.slug,
         notes: clean.notes,
         status: "awaiting_payment",
         total_price: trustedPrice,
@@ -284,7 +287,7 @@ export const createPayment = createServerFn({ method: "POST" })
       const itemDescription = [
         clean.service_type ?? "Serviço de limpeza",
         `${trustedDuration}h`,
-        clean.city ? `em ${clean.city}` : null,
+        `em ${city.name}`,
         `agendamento #${booking.id}`,
       ].filter(Boolean).join(" — ");
       const mpBody: Record<string, unknown> = {

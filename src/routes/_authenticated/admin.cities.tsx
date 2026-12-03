@@ -55,6 +55,7 @@ function AdminCities() {
     mutationFn: async () => {
       if (!name.trim() || !state.trim()) throw new Error("Preencha nome e estado");
       const { error } = await supabase.from("available_cities").insert({ name: name.trim(), slug: slugify(name), state: state.trim().toUpperCase(), is_enabled: true, display_order: 999 });
+      if (error?.code === "23505") throw new Error("Já existe uma cidade cadastrada com esse identificador ou com o mesmo nome e UF ativos.");
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Cidade adicionada"); setName(""); setState(""); qc.invalidateQueries({ queryKey: ["admin-cities"] }); },
@@ -66,9 +67,11 @@ function AdminCities() {
       // os tipos gerados ainda não a incluem.
       const patch = { is_enabled: !row.is_enabled, manually_disabled: row.is_enabled };
       const { error } = await supabase.from("available_cities").update(patch as never).eq("id", row.id);
+      if (error?.code === "23505") throw new Error("Já existe uma cidade ativa com esse nome e UF.");
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-cities"] }),
+    onError: (error: Error) => toast.error(error.message),
   });
   const remove = useMutation({
     mutationFn: async (id: number) => { const { error } = await supabase.from("available_cities").delete().eq("id", id); if (error) throw error; },
@@ -80,16 +83,6 @@ function AdminCities() {
     <div className="p-4 md:p-8">
       <AdminPageHeader title="Cidades atendidas" subtitle="Gerencie as cidades exibidas publicamente." />
       <label className="bg-white rounded-xl border border-slate-200 p-5 mb-6 flex items-start gap-3 cursor-pointer"><input type="checkbox" className="mt-1 h-5 w-5" checked={auto.data ?? false} disabled={auto.isLoading || setAuto.isPending} onChange={(e) => setAuto.mutate(e.target.checked)} /><span><strong className="block">Liberar cidade automaticamente após aprovação da primeira profissional</strong><span className="text-sm text-slate-600">A cidade será liberada para clientes e outras diaristas quando a primeira profissional cadastrada nela for verificada. Cidades bloqueadas manualmente permanecem bloqueadas.</span></span></label>
-      <label className="bg-white rounded-xl border border-slate-200 p-5 mb-6 flex items-start gap-3 cursor-pointer">
-        <input type="checkbox" className="mt-1 h-5 w-5"
-          checked={auto.data ?? false}
-          disabled={auto.isLoading || setAuto.isPending}
-          onChange={(e) => setAuto.mutate(e.target.checked)} />
-        <span>
-          <strong className="block">Liberar cidade automaticamente após aprovação da primeira profissional</strong>
-          <span className="text-sm text-slate-600">Após a verificação da primeira diarista, a cidade fica disponível para clientes e outras profissionais.</span>
-        </span>
-      </label>
       <div className="bg-white rounded-xl border border-slate-200 p-5 mb-6 grid sm:grid-cols-[1fr_120px_auto] gap-3">
         <Input placeholder="Nome da cidade" value={name} onChange={e => setName(e.target.value)} maxLength={80} />
         <Input placeholder="UF" value={state} onChange={e => setState(e.target.value)} maxLength={2} />
