@@ -264,12 +264,21 @@ function AdminLayout() {
         <AdminBookingAlarmProvider>
           {isHome && (
             <div className="mx-auto max-w-[540px] space-y-4 px-3 pt-3 lg:hidden">
-              <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#103d33] to-[#215f4d] p-5 text-white">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full border border-white/15 ring-[20px] ring-white/5"/>
-                <ShieldCheck className="absolute right-5 top-5 size-10 text-[#e4c18c]" aria-hidden="true"/>
-                <p className="text-[10px] font-bold tracking-widest text-[#e4c18c]">SUPER ADMIN</p>
-                <h1 className="relative mt-2 pr-10 text-xl font-bold tracking-tight">Central de gestão</h1>
-                <p className="mt-1 text-xs text-[#c6ddd0]">Sua operação em um só lugar.</p>
+              <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#092e26] to-[#286b53] p-4 text-white shadow-sm sm:p-5">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 -z-10 size-64 rounded-full border border-white/10 ring-[16px] ring-white/5"/>
+                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 -z-10 size-48 rounded-full border border-white/10 ring-[16px] ring-white/5"/>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2 py-1 text-[10px] font-semibold tracking-wider text-[#e6ca97]"><span className="size-1.5 rounded-full bg-[#d8bb82]"/>SUPER ADMIN</span>
+                    <h1 className="mt-2 text-xl font-bold leading-tight tracking-tight sm:text-2xl">Central de gestão</h1>
+                    <p className="mt-1 text-xs leading-relaxed text-[#c6ddd0]">Controle inteligente da sua operação.</p>
+                  </div>
+                  <div className="grid size-14 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/5 sm:size-16"><ShieldCheck className="size-9 text-[#e6ca97]" aria-hidden="true"/></div>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3 text-[11px]">
+                  <span className="inline-flex items-center gap-2 text-[#d4e7dc]"><span className="size-2 rounded-full bg-[#8bd4a3]"/>Acesso administrativo</span>
+                  <span className="font-medium tracking-wider text-[#e6ca97]">GERSEPA</span>
+                </div>
               </section>
               <div className="flex items-center justify-between gap-2"><div><h2 className="font-bold text-[#173b33]">Painel de controle</h2><p className="text-xs text-[#536b5f]">Todos os recursos ao seu alcance.</p></div><span className="shrink-0 rounded-lg bg-[#e7ece4] px-2 py-1 text-xs text-[#496453]">{MOBILE_MODULES.length} módulos</span></div>
               <div className="flex items-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-3"><Search className="size-4 shrink-0 text-[#536b5f]"/><input aria-label="Buscar módulo" placeholder="Encontrar um módulo..." value={moduleSearch} onChange={e=>setModuleSearch(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-[#173b33] outline-none"/>{moduleSearch && <button type="button" aria-label="Limpar busca" onClick={()=>setModuleSearch("")} className="grid size-9 place-items-center"><X className="size-4"/></button>}</div>
