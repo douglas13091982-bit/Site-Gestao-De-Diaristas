@@ -1,3 +1,4 @@
+import { SupportCard } from "@/components/SupportCard";
 import { requiresWhatsAppOnboarding } from "@/features/auth/whatsapp-onboarding";
 import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
 import { Star, ClipboardCheck, Briefcase, Calendar, User, Wallet, Bell } from "lucide-react";
@@ -127,6 +128,7 @@ function ProLayout() {
             <div className="min-w-0 space-y-4">
               <div className="flex items-center justify-between"><h2 className="text-lg font-bold text-[#173b33]">Meu espaço</h2><span className="text-xs text-muted-foreground">Acesso rápido</span></div>
               <AccountHomeCards cards={PRO_MODULES} />
+              <SupportCard professional />
 
             </div>
           </div>
