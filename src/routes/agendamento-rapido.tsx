@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { createPayment } from "@/lib/mercadopago.functions";
-import { QrCode, CreditCard as CreditCardIcon, ArrowLeft } from "lucide-react";
+import { QrCode, CreditCard as CreditCardIcon, ArrowLeft, ArrowRight, Sparkles, MapPin, Building2, House, Store, Clock, CalendarDays, Sunrise, Sunset, Coffee, BedDouble, Bath, Minus, Plus, CheckCircle2, Lock } from "lucide-react";
 import { MpSecureCardFields, type MpSecureCardFieldsHandle } from "@/components/MpSecureCardFields";
 
 const schema = z.object({
@@ -50,6 +50,9 @@ function QuickBookingPage() {
   const runCreatePayment = useServerFn(createPayment);
   const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(false);
+  const [property, setProperty] = useState("");
+  const [rooms, setRooms] = useState(2);
+  const [bathrooms, setBathrooms] = useState(1);
   const [packageId, setPackageId] = useState("");
   const [startTime, setStartTime] = useState("");
   const [formData, setFormData] = useState<z.infer<typeof schema> | null>(null);
@@ -260,72 +263,35 @@ function QuickBookingPage() {
           </div>
         </div>
       ) : (
-      <div className="max-w-2xl mx-auto px-6 py-10">
-        <h1 className="text-3xl font-bold mb-2">Agendamento rápido</h1>
-        <p className="text-muted-foreground mb-6">
-          {step === 1
-            ? "Diga o que você precisa. Após o pagamento, notificaremos todas as diaristas disponíveis — quem aceitar primeiro, leva."
-            : "Efetue o pagamento para liberar sua solicitação às diaristas."}
-        </p>
-        {step === 1 && (
-        <form onSubmit={onSubmitForm} className="bg-card border border-border rounded-2xl p-6 space-y-4">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div><Label>Cidade</Label>
-              <select name="city_slug" required defaultValue={formData?.city_slug ?? ""} className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Selecione…</option>
-                {cities.data?.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-              </select>
-            </div>
-            <div><Label>Serviço</Label>
-              <select name="service_type" required defaultValue={formData?.service_type ?? ""} className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Selecione…</option>
-                {cats.data?.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-              </select>
-            </div>
-            <div><Label>Tipo de imóvel</Label>
-              <select name="property_type" required defaultValue={formData?.property_type ?? ""} className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Selecione…</option>
-                <option value="apartamento">Apartamento</option>
-                <option value="casa">Casa</option>
-                <option value="comercial">Comercial</option>
-              </select>
-            </div>
-            <div><Label>Plano</Label>
-              <select name="package_id" required value={packageId} onChange={(event) => {
-                setPackageId(event.target.value);
-                setStartTime("");
-              }} className="mt-1 w-full h-10 rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Selecione um plano…</option>
-                {packages.data?.map(p => (
-                  <option key={p.id} value={p.id}>
-                    {p.duration_hours}h — R$ {Number(p.price).toFixed(2).replace(".", ",")}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div><Label>Data</Label><Input name="booking_date" type="date" min={brNow.date} defaultValue={formData?.booking_date ?? ""} required /></div>
-            <div>
-              <Label htmlFor="quick-booking-shift">Turno</Label>
-              <select id="quick-booking-shift" name="start_time" required value={startTime} onChange={(event) => setStartTime(event.target.value)} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-                <option value="">Selecione um turno…</option>
-                {BOOKING_SHIFT_STARTS.filter((start) => bookingEndMinute(start, duration) !== null).map((start) => <option key={start} value={start}>{bookingShiftLabel(start, duration)}</option>)}
-              </select>
-              <p className="mt-1 text-xs text-muted-foreground">Pausa para almoço das 12h às 13h.</p>
-            </div>
-            <div><Label>Quartos</Label><Input name="rooms" type="number" min={0} defaultValue={formData?.rooms ?? 2} required /></div>
-            <div><Label>Banheiros</Label><Input name="bathrooms" type="number" min={0} defaultValue={formData?.bathrooms ?? 1} required /></div>
+      <div className="max-w-5xl mx-auto px-3 py-4 sm:px-6 sm:py-8">
+        <section className="mb-4 rounded-2xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white">
+          <div className="flex items-center gap-3"><Sparkles className="size-9 shrink-0 text-[#edc39a]"/><div><p className="text-[10px] font-bold tracking-widest text-[#edc39a]">CUIDADO COM SUA CASA</p><h1 className="text-xl font-bold">Agendamento rápido</h1><p className="text-xs text-[#d4e6dc]">Sua próxima limpeza começa aqui.</p></div></div>
+          <div className="mt-4 flex items-center gap-2 border-t border-white/20 pt-3 text-xs"><span className="grid size-6 place-items-center rounded-full bg-[#edc39a] font-bold text-[#164e3e]">{step===2?"✓":"1"}</span>Seu serviço<span className="h-px flex-1 bg-white/40"/><span className={`grid size-6 place-items-center rounded-full ${step===2?"bg-[#edc39a] text-[#164e3e]":"bg-white/20"}`}>2</span>Pagamento</div>
+        </section>
+        {step===1 && <form onSubmit={onSubmitForm} className="space-y-4">
+          <div className="grid items-start gap-4 md:grid-cols-2">
+          <div className="min-w-0 space-y-4">
+          <section className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4">
+            <h2 className="flex items-center gap-2 font-bold text-[#173b33]"><MapPin className="size-5 text-[#24614e]"/> Local e serviço</h2>
+            <div><Label htmlFor="qb-city">Cidade</Label><select id="qb-city" name="city_slug" required defaultValue={formData?.city_slug??""} className="mt-1 h-11 w-full rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-2 text-sm"><option value="">Selecione…</option>{cities.data?.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></div>
+            <div><Label htmlFor="qb-service">Serviço</Label><select id="qb-service" name="service_type" required defaultValue={formData?.service_type??""} className="mt-1 h-11 w-full rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-2 text-sm"><option value="">Selecione…</option>{cats.data?.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></div>
+            <Label>Tipo de imóvel</Label><div role="group" aria-label="Tipo de imóvel" className="grid grid-cols-3 gap-2">{[{id:"apartamento",label:"Apartamento",Icon:Building2},{id:"casa",label:"Casa",Icon:House},{id:"comercial",label:"Comercial",Icon:Store}].map(({id,label,Icon})=><button type="button" key={id} aria-pressed={property===id} onClick={()=>setProperty(id)} className={`flex min-w-0 flex-col items-center gap-2 rounded-lg border px-1 py-3 text-[11px] font-medium text-[#173b33] transition-colors ${property===id?"border-[#32825c] bg-[#e5efe4]":"border-[#e1e6df] bg-[#fafbf8]"}`}><Icon className="size-6 text-[#24614e]"/>{label}{property===id?<CheckCircle2 className="size-4 text-[#32825c]"/>:<span className="size-4 rounded-full border border-[#c1cbc2]"/>}</button>)}</div><input type="hidden" name="property_type" value={property}/>
+          </section>
+          <section className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4"><h2 className="flex items-center gap-2 font-bold text-[#173b33]"><Clock className="size-5 text-[#a88345]"/> Escolha seu plano</h2><p className="text-xs text-[#536b5f]">Quanto tempo de limpeza você precisa?</p><div role="group" aria-label="Plano" className="grid grid-cols-3 gap-2">{packages.data?.map(p=><button key={p.id} type="button" aria-pressed={packageId===String(p.id)} onClick={()=>{setPackageId(String(p.id));setStartTime("");}} className={`flex min-w-0 flex-col items-center gap-2 rounded-lg border px-1 py-3 transition-colors ${packageId===String(p.id)?"border-[#17604b] bg-[#17604b] text-white":"border-[#e1e6df] bg-[#fafbf8] text-[#173b33]"}`}><Clock className="size-5 text-[#c49a5c]"/><strong className="text-2xl">{p.duration_hours}h</strong><span className="text-[10px]">de limpeza</span><strong className="text-xs">{Number(p.price).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></button>)}</div><input type="hidden" name="package_id" value={packageId}/></section>
           </div>
-          <div><Label>Observações</Label><Textarea name="notes" rows={3} maxLength={500} defaultValue={formData?.notes ?? ""} /></div>
-          <Button type="submit" className="w-full">Continuar para pagamento</Button>
-        </form>
-        )}
+          <div className="min-w-0 space-y-4">
+          <section className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4"><h2 className="flex items-center gap-2 font-bold text-[#173b33]"><CalendarDays className="size-5 text-[#24614e]"/> Data e horário</h2><Label htmlFor="qb-date">Data do atendimento</Label><Input id="qb-date" name="booking_date" type="date" min={brNow.date} defaultValue={formData?.booking_date??""} required/><Label>Turno de atendimento</Label><div role="group" aria-label="Turno" className="grid grid-cols-2 gap-2">{BOOKING_SHIFT_STARTS.map((start,i)=>{const Icon=i===0?Sunrise:Sunset;const allowed=duration>0&&bookingEndMinute(start,duration)!==null;return <button key={start} type="button" disabled={!allowed} aria-pressed={startTime===start} onClick={()=>setStartTime(start)} className={`flex min-w-0 flex-col items-center gap-2 rounded-lg border p-3 text-xs transition-colors disabled:opacity-50 ${startTime===start?"border-[#17604b] bg-[#17604b] text-white":"border-[#e1e6df] bg-[#f6f8f4] text-[#173b33]"}`}><Icon className="size-6 text-[#c49a5c]"/><strong>{i===0?"Manhã":"Tarde"}</strong><span>{allowed?bookingShiftLabel(start,duration):"Indisponível"}</span></button>})}</div><input type="hidden" name="start_time" value={startTime}/><p className="flex items-center gap-2 rounded-lg bg-[#f5f5ec] p-2 text-xs text-[#75643e]"><Coffee className="size-4 shrink-0"/> Intervalo de almoço: 12h às 13h.</p></section>
+          <section className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4"><h2 className="flex items-center gap-2 font-bold text-[#173b33]"><House className="size-5 text-[#24614e]"/> Detalhes do imóvel</h2>{[{label:"Quartos",name:"rooms",Icon:BedDouble,value:rooms,set:setRooms},{label:"Banheiros",name:"bathrooms",Icon:Bath,value:bathrooms,set:setBathrooms}].map(({label,name,Icon,value,set})=><div key={name} className="flex items-center gap-2 border-b border-[#edf0eb] pb-3"><Icon className="size-5 text-[#24614e]"/><span className="flex-1 text-sm font-medium">{label}</span><button type="button" aria-label={"Diminuir "+label} disabled={value===0} onClick={()=>set(v=>Math.max(0,v-1))} className="grid size-9 place-items-center rounded-lg bg-[#edf2eb] text-[#24614e] disabled:opacity-50"><Minus className="size-4"/></button><span className="w-6 text-center font-bold">{value}</span><button type="button" aria-label={"Aumentar "+label} disabled={value===20} onClick={()=>set(v=>Math.min(20,v+1))} className="grid size-9 place-items-center rounded-lg bg-[#17604b] text-white disabled:opacity-50"><Plus className="size-4"/></button><input type="hidden" name={name} value={value}/></div>)}<Label htmlFor="qb-notes">Observações (opcional)</Label><Textarea id="qb-notes" name="notes" rows={3} maxLength={500} defaultValue={formData?.notes??""} placeholder="Algum cuidado especial com seu imóvel?"/></section>
+          </div></div>
+          <section className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4"><div className="flex items-center justify-between"><div><p className="text-xs text-[#536b5f]">Valor total do serviço</p><strong className="text-2xl text-[#173b33]">{packageId?Number(packages.data?.find(p=>String(p.id)===packageId)?.price??0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):"—"}</strong></div><span className="rounded-lg bg-[#edf2eb] p-2 text-xs text-[#24614e]">{duration} horas</span></div><Button type="submit" disabled={!property||!packageId||!startTime} className="min-h-11 w-full gap-2 bg-[#17604b] text-white hover:bg-[#104b3c]">Continuar para pagamento <ArrowRight className="size-4"/></Button><p className="flex items-center justify-center gap-1 text-xs text-[#536b5f]"><Lock className="size-3"/> Pagamento seguro</p><p className="text-xs text-[#536b5f]">Após o pagamento, as diaristas disponíveis serão notificadas. A primeira que aceitar realizará o serviço.</p></section>
+        </form>}
         {step === 2 && selectedPkg && formData && (
-          <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+          <div className="mx-auto max-w-2xl rounded-xl border border-[#e1e6df] bg-white p-4 sm:p-6 space-y-5">
             <button onClick={() => setStep(1)} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary">
               <ArrowLeft className="h-4 w-4" /> Voltar e editar
             </button>
-            <div className="rounded-xl bg-secondary/40 p-4 text-sm space-y-1">
-              <div className="flex justify-between"><span>Plano</span><span className="font-medium">{selectedPkg.duration_hours}h</span></div>
+            <div className="rounded-xl bg-[#edf2eb] p-4 text-sm space-y-2">
+              <h2 className="font-bold text-[#173b33]">Resumo do agendamento</h2><div className="flex justify-between gap-2"><span>Cidade</span><span>{cities.data?.find(c=>c.slug===formData.city_slug)?.name??formData.city_slug}</span></div><div className="flex justify-between gap-2"><span>Serviço</span><span>{cats.data?.find(c=>c.slug===formData.service_type)?.name??formData.service_type}</span></div><div className="flex justify-between"><span>Imóvel</span><span className="capitalize">{formData.property_type}</span></div><div className="flex justify-between"><span>Quartos / Banheiros</span><span>{formData.rooms} / {formData.bathrooms}</span></div><div className="flex justify-between"><span>Plano</span><span className="font-medium">{selectedPkg.duration_hours}h</span></div>
               <div className="flex justify-between"><span>Data</span><span className="font-medium">{formData.booking_date} · {bookingShiftLabel(formData.start_time, Number(selectedPkg.duration_hours))}</span></div>
               <div className="flex justify-between text-base pt-2 border-t border-border/60"><span>Total</span><span className="font-bold text-primary">R$ {Number(selectedPkg.price).toFixed(2).replace(".", ",")}</span></div>
             </div>
