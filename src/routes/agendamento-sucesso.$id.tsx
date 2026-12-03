@@ -1,3 +1,4 @@
+import { getPaidBookingWhatsApp } from "@/features/booking/utils/booking-contact";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
@@ -35,7 +36,11 @@ function SuccessPage() {
   const guest = useQuery({
     queryKey: ["guest-booking", id, t],
     queryFn: () => getGuestBooking({ data: { id: Number(id), token: t } }),
-    refetchInterval: (q) => (q.state.data?.booking.payment_status === "paid" ? false : 5000),
+    refetchInterval: (q) => {
+      const booking = q.state.data?.booking;
+      if (booking?.payment_status === "paid" && booking.professional_id) return false;
+      return 5000;
+    },
     retry: false,
   });
   const booking = { data: guest.data?.booking, isLoading: guest.isLoading, error: guest.error };
@@ -58,8 +63,9 @@ function SuccessPage() {
   }
 
   const b = booking.data!;
-  const pixKey = pro.data?.pix_key ?? null;
   const isPaid = b.payment_status === "paid";
+  const byCard = b.payment_method === "card";
+  const contactUrl = getPaidBookingWhatsApp(b.payment_status, pro.data?.phone);
 
   return (
     <div className="min-h-screen bg-secondary/40">
@@ -72,7 +78,7 @@ function SuccessPage() {
           <h1 className="text-3xl font-extrabold">Agendamento criado!</h1>
           <p className="text-muted-foreground mt-2">
             Olá {b.client_name?.split(" ")[0] ?? "cliente"}, recebemos sua solicitação #{b.id}.
-            Finalize o pagamento via PIX para confirmar.
+            {!isPaid && !byCard && " Finalize o pagamento via PIX para confirmar."}
           </p>
         </div>
 
@@ -100,15 +106,19 @@ function SuccessPage() {
         </div>
 
         <div className="bg-card border border-border rounded-2xl p-6 mb-6">
-          <h2 className="font-bold text-lg mb-3">Pagamento via PIX</h2>
+          <h2 className="font-bold text-lg mb-3">{byCard ? "Pagamento com cartão" : "Pagamento via PIX"}</h2>
           {isPaid ? (
             <div className="flex items-center gap-3 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-emerald-800">
               <CheckCircle2 className="h-5 w-5" />
               <div>
                 <div className="font-semibold">Pagamento confirmado!</div>
-                <div className="text-sm">Sua diarista foi notificada e confirmará em instantes.</div>
+                <div className="text-sm">{b.professional_id ? "Sua diarista foi notificada." : "Aguardando a definição da diarista."}</div>
               </div>
             </div>
+          ) : b.payment_status === "rejected" || b.payment_status === "failed" || b.payment_status === "cancelled" ? (
+            <p role="status" className="text-sm text-destructive">O pagamento não foi aprovado.</p>
+          ) : byCard ? (
+            <p role="status" className="text-sm text-muted-foreground">Aguardando a confirmação do cartão…</p>
           ) : b.payment_pix_code ? (
             <div className="space-y-4">
               {b.payment_qr_base64 && (
@@ -128,20 +138,15 @@ function SuccessPage() {
                 <Loader2 className="h-3 w-3 animate-spin" /> Aguardando confirmação do pagamento…
               </div>
             </div>
-          ) : pixKey ? (
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Faça um PIX para a chave abaixo, no valor de <strong>R$ {Number(b.total_price ?? 0).toFixed(2)}</strong>. Envie o comprovante para a diarista.</p>
-              <PixBlock code={pixKey} label="Chave PIX" />
-            </div>
           ) : (
-            <p className="text-sm text-muted-foreground">Em instantes você receberá o código PIX por e-mail e WhatsApp.</p>
+            <p className="text-sm text-muted-foreground">Aguardando a geração do código PIX para este agendamento.</p>
           )}
         </div>
 
         <div className="grid sm:grid-cols-2 gap-3">
           <Link to="/"><Button variant="outline" className="w-full gap-2"><HomeIcon className="h-4 w-4" /> Voltar ao início</Button></Link>
-          {pro.data?.phone && (
-            <a href={`https://wa.me/55${pro.data.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Olá! Sou ${b.client_name ?? "seu cliente"} do agendamento #${b.id}.`)}`} target="_blank" rel="noopener noreferrer">
+          {contactUrl && (
+            <a href={`${contactUrl}?text=${encodeURIComponent(`Olá! Sou ${b.client_name ?? "seu cliente"} do agendamento #${b.id}.`)}`} target="_blank" rel="noopener noreferrer">
               <Button className="w-full gap-2"><MessageCircle className="h-4 w-4" /> Falar com a diarista</Button>
             </a>
           )}
