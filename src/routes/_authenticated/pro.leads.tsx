@@ -2,8 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { PushNotificationButton } from "@/components/PushNotificationButton";
+import { ProfessionalBookings } from "@/features/booking/components/ProfessionalBookings";
 import { Button } from "@/components/ui/button";
-import { useLeadNotifications, useNotificationPermission } from "@/hooks/use-lead-notifications";
+import { useLeadNotifications } from "@/hooks/use-lead-notifications";
 import { toast } from "sonner";
 import { useCommissionPct, computePayout } from "@/hooks/use-commission";
 
@@ -26,9 +28,6 @@ type OfferRow = {
     city: string | null;
     notes: string | null;
     total_price: number | null;
-    client_email: string | null;
-    client_name: string | null;
-    client_phone: string | null;
     status: string;
   } | null;
 };
@@ -36,7 +35,6 @@ type OfferRow = {
 function LeadsPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const { status: notifStatus, request: requestNotif } = useNotificationPermission();
   const pct = useCommissionPct();
 
   useLeadNotifications({
@@ -50,7 +48,7 @@ function LeadsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("booking_offers")
-        .select("id,status,created_at,booking:bookings(id,service_type,property_type,booking_date,start_time,duration_hours,address,city,notes,total_price,client_email,client_name,client_phone,status)")
+        .select("id,status,created_at,booking:bookings(id,service_type,property_type,booking_date,start_time,duration_hours,address,city,notes,total_price,status)")
         .eq("professional_id", user!.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -66,7 +64,10 @@ function LeadsPage() {
     },
     onSuccess: (status) => {
       qc.invalidateQueries({ queryKey: ["my-offers", user?.id] });
-      if (status === "accepted") toast.success("Lead aceito! O cliente foi notificado.");
+      if (status === "accepted") {
+        void qc.invalidateQueries({ queryKey: ["pro-bookings", user?.id] });
+        toast.success("Oferta aceita! Confira o agendamento em Meus serviços.");
+      }
     },
     onError: (e: unknown) => {
       void qc.invalidateQueries({ queryKey: ["my-offers", user?.id] });
@@ -74,26 +75,31 @@ function LeadsPage() {
     },
   });
 
-  if (offers.isLoading) return <p className="text-muted-foreground">Carregando leads…</p>;
   const rows = offers.data ?? [];
   const pending = rows.filter((r) => r.status === "pending");
-  const history = rows.filter((r) => r.status !== "pending");
+  const history = rows.filter((r) => r.status === "rejected" || r.status === "expired");
 
   return (
     <div className="space-y-8">
-      {notifStatus !== "granted" && notifStatus !== "unsupported" && (
-        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="font-medium">Ative as notificações do navegador</p>
-            <p className="text-sm text-muted-foreground">Assim você é avisada na hora que um novo pedido cair — quem aceitar primeiro leva.</p>
-          </div>
-          <Button onClick={requestNotif}>Ativar notificações</Button>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+        <div>
+          <h2 className="font-semibold">Notificações de trabalho</h2>
+          <p className="text-sm text-muted-foreground">Receba avisos de novas ofertas e agendamentos neste dispositivo.</p>
         </div>
-      )}
+        <PushNotificationButton />
+      </div>
+      <ProfessionalBookings />
       <section>
-        <h2 className="text-lg font-semibold mb-3">Pendentes ({pending.length})</h2>
-        {pending.length === 0 ? (
-          <p className="text-muted-foreground text-sm rounded-xl border bg-card p-6">Nenhum lead no momento. Novos pedidos aparecerão aqui automaticamente.</p>
+        <h2 className="text-lg font-semibold mb-3">Ofertas pendentes ({pending.length})</h2>
+        {offers.isLoading ? (
+          <p role="status" className="text-sm text-muted-foreground">Carregando ofertas…</p>
+        ) : offers.isError ? (
+          <div className="space-y-2">
+            <p role="alert" className="text-sm text-destructive">Não foi possível carregar as ofertas.</p>
+            <Button size="sm" variant="outline" onClick={() => void offers.refetch()}>Tentar novamente</Button>
+          </div>
+        ) : pending.length === 0 ? (
+          <p className="text-muted-foreground text-sm rounded-xl border bg-card p-6">Nenhuma oferta nova. Os serviços já atribuídos aparecem em Meus serviços.</p>
         ) : (
           <ul className="grid gap-3">
             {pending.map((o) => (
@@ -103,12 +109,12 @@ function LeadsPage() {
         )}
       </section>
       {history.length > 0 && (
-        <section>
-          <h2 className="text-lg font-semibold mb-3">Histórico</h2>
-          <ul className="grid gap-3">
+        <details className="rounded-xl border bg-card p-4">
+          <summary className="cursor-pointer font-semibold">Ofertas recusadas ou expiradas</summary>
+          <ul className="mt-3 grid gap-3">
             {history.map((o) => <LeadCard key={o.id} offer={o} pct={pct} />)}
           </ul>
-        </section>
+        </details>
       )}
     </div>
   );
@@ -154,26 +160,6 @@ function LeadCard({ offer, pct, onAccept, onReject, busy }: { offer: OfferRow; p
       </div>
       {b?.address && <p className="text-xs sm:text-sm mt-2 break-words text-muted-foreground">{b.address}{b.city ? ` — ${b.city}` : ""}</p>}
       {b?.notes && <p className="text-xs sm:text-sm text-muted-foreground mt-2 italic break-words">"{b.notes}"</p>}
-      {offer.status === "accepted" && b && (
-        <div className="mt-4 pt-4 border-t rounded-lg bg-emerald-50/50 -mx-1 px-3 py-3">
-          <div className="text-[11px] uppercase tracking-wide text-emerald-700 font-semibold mb-1">Contato do cliente</div>
-          {b.client_name && <div className="text-sm font-medium">{b.client_name}</div>}
-          {b.client_phone && (
-            <div className="flex flex-wrap items-center gap-2 mt-1">
-              <span className="text-sm">{b.client_phone}</span>
-              <a
-                href={`https://wa.me/55${b.client_phone.replace(/\D/g, "")}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs px-2 py-1 rounded-full bg-emerald-600 text-white font-medium"
-              >
-                WhatsApp
-              </a>
-            </div>
-          )}
-          {b.client_email && <div className="text-xs text-muted-foreground mt-1 break-all">{b.client_email}</div>}
-        </div>
-      )}
       {offer.status === "pending" && onAccept && onReject && (
         <div className="flex gap-2 mt-4 pt-4 border-t">
           <Button onClick={onAccept} disabled={busy} className="flex-1 min-h-11">Aceitar</Button>

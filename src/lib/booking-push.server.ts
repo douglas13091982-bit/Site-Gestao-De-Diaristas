@@ -183,7 +183,7 @@ export async function notifyProfessionalBookingConfirmed(bookingId: number) {
     payoutStr ? `Você recebe ${payoutStr}` : "",
   ].filter(Boolean);
   const body = parts.join(" • ");
-  const link = "/pro/agenda";
+  const link = "/pro/leads";
 
   // In-app
   await supabaseAdmin.from("notifications").insert({
