@@ -68,7 +68,7 @@ export const getGuestBooking = createServerFn({ method: "POST" })
         professional = {
           full_name: pro.full_name,
           profile_photo: pro.profile_photo,
-          phone: isPaid && "phone" in pro ? pro.phone : null,
+          phone: isPaid && "phone" in pro && typeof pro.phone === "string" ? pro.phone : null,
         };
       }
     }
