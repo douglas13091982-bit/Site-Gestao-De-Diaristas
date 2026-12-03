@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -11,7 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Header } from "@/components/Header";
 import { useServerFn } from "@tanstack/react-start";
 import { toMessage } from "@/shared/lib/result";
-import { RoleTabs } from "@/features/auth/login/components/RoleTabs";
+import { ArrowLeft, ArrowRight, Briefcase, User as UserIcon } from "lucide-react";
 import { PasswordSetupCard } from "@/features/auth/login/components/PasswordSetupCard";
 import {
   sendPasswordSetupEmail,
@@ -48,8 +48,13 @@ function AuthPage() {
   const { user, loading, roles } = useAuth();
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const [mode, setMode] = useState<"signin" | "signup">(search.mode ?? "signin");
-  const [role, setRole] = useState<LoginRole>(search.role ?? "client");
+  const mode = search.mode ?? "signin";
+  const role: LoginRole = search.role ?? "client";
+  const isSignup = mode === "signup";
+  const isPro = role === "professional";
+  useEffect(() => {
+    if (isSignup && !search.role) navigate({ to: "/cadastro", search: { tipo: "" }, replace: true });
+  }, [isSignup, search.role, navigate]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -72,7 +77,7 @@ function AuthPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (loading || busy) return;
+    if (loading || busy || (isSignup && !search.role)) return;
     setBusy(true);
     setSignupError("");
     try {
@@ -107,31 +112,55 @@ function AuthPage() {
     }
   }
 
+  if (isSignup && !search.role) return null;
+
   return (
     <div className="min-h-screen bg-secondary/40">
       <Header />
-      <div className="max-w-md mx-auto px-6 py-16">
-        <div className="bg-card border border-border rounded-2xl shadow-sm p-8 space-y-6">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold">{mode === "signin" ? "Entrar" : "Criar conta"}</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {mode === "signin" ? "Bem-vinda de volta ao Gersepa Solutions" : "Junte-se ao Gersepa Solutions"}
-            </p>
+      <div className={isSignup ? "max-w-lg mx-auto px-4 sm:px-6 py-8 sm:py-12" : "max-w-md mx-auto px-6 py-16"}>
+        {isSignup && (
+          <div className="mb-5 space-y-4">
+            <Link to="/cadastro" search={{ tipo: "" }} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+              <ArrowLeft className="h-4 w-4" /> Voltar
+            </Link>
+            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-primary/10 text-primary">1</span>
+              <span>Tipo de conta</span>
+              <span className="h-px w-8 bg-border" />
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">2</span>
+              <span className="text-primary">Seus dados</span>
+            </div>
           </div>
+        )}
+        <div className={isSignup ? "bg-card border border-border rounded-2xl shadow-sm p-5 sm:p-8 space-y-6" : "bg-card border border-border rounded-2xl shadow-sm p-8 space-y-6"}>
+          {isSignup ? (
+            <div className="space-y-3">
+              <div className={`grid h-12 w-12 place-items-center rounded-xl ${isPro ? "bg-orange-100 text-orange-700" : "bg-primary/10 text-primary"}`}>
+                {isPro ? <Briefcase className="h-6 w-6" /> : <UserIcon className="h-6 w-6" />}
+              </div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{isPro ? "Cadastro de profissional" : "Cadastro de cliente"}</h1>
+                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">Preencha seus dados para criar sua conta na Gersepa Solutions.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center">
+              <h1 className="text-2xl font-bold">Entrar</h1>
+              <p className="text-sm text-muted-foreground mt-1">Bem-vinda de volta ao Gersepa Solutions</p>
+            </div>
+          )}
 
-          {mode === "signup" && <RoleTabs value={role} onChange={setRole} />}
-
-          <form onSubmit={submit} noValidate={mode === "signup"} className="space-y-3">
+          <form onSubmit={submit} noValidate={mode === "signup"} className={isSignup ? "space-y-5" : "space-y-3"}>
             {mode === "signup" && (
               <div className="space-y-1">
                 <Label htmlFor="name">Nome completo</Label>
-                <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+                <Input id="name" autoComplete="name" placeholder="Digite seu nome completo" className="h-11 rounded-xl" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
               </div>
             )}
             {(mode === "signup" || !legacy) && (
               <div className="space-y-1">
                 <Label htmlFor="signup-phone">WhatsApp com DDD</Label>
-                <Input id="signup-phone" type="tel" autoComplete="tel" placeholder="(47) 99999-9999" required value={phone} onChange={e => setPhone(e.target.value)} />
+                <Input id="signup-phone" className={isSignup ? "h-11 rounded-xl" : undefined} type="tel" autoComplete="tel" placeholder="(47) 99999-9999" required value={phone} onChange={e => setPhone(e.target.value)} />
                 {mode === "signup" && role === "professional" && <p className="text-xs text-muted-foreground">Você poderá completar o perfil assim que entrar.</p>}
               </div>
             )}
@@ -143,15 +172,16 @@ function AuthPage() {
               <Label htmlFor="password">Senha</Label>
               <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required aria-describedby={mode === "signup" ? "signup-password-rules" : undefined} autoComplete={mode === "signin" ? "current-password" : "new-password"} />
               {mode === "signup" && (
-                <div id="signup-password-rules" className="space-y-1 pt-1">
+                <div id="signup-password-rules" className="space-y-2 rounded-xl border border-border bg-secondary/30 p-3 mt-2">
                   <p className="text-sm font-medium">Sua senha precisa ter</p>
                   <PasswordChecklist value={password} />
                 </div>
               )}
             </div>
             {mode === "signup" && signupError && <p role="alert" className="text-sm text-destructive">{signupError}</p>}
-            <Button type="submit" className="w-full" disabled={loading || busy}>
+            <Button type="submit" className={isSignup ? "w-full h-12 rounded-xl font-semibold" : "w-full"} disabled={loading || busy}>
               {busy ? "..." : mode === "signin" ? "Entrar" : "Criar conta"}
+              {isSignup && !busy && <ArrowRight className="ml-2 h-4 w-4" />}
             </Button>
           </form>
 
@@ -166,7 +196,10 @@ function AuthPage() {
 
           <p className="text-center text-sm text-muted-foreground">
             {mode === "signin" ? "Não tem conta? " : "Já tem conta? "}
-            <button className="text-primary font-semibold hover:underline" disabled={busy} onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>
+            <button className="text-primary font-semibold hover:underline" disabled={busy} onClick={() => {
+              if (isSignup) navigate({ to: "/auth", search: { mode: "signin" } });
+              else navigate({ to: "/cadastro", search: { tipo: "" } });
+            }}>
               {mode === "signin" ? "Cadastre-se" : "Entrar"}
             </button>
           </p>
