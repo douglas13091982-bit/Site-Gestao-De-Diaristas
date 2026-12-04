@@ -9,7 +9,7 @@ import {
  LayoutDashboard, Users, Briefcase, Calendar, DollarSign,
   BarChart3, Palette, Settings as SettingsIcon, ShieldCheck, LogOut,
   ChevronDown, ChevronRight, MapPin, Tag, Package, Bell, Ban, Webhook, Wallet, KeyRound,
-  Menu, X, Smartphone, Search, ArrowLeft, PanelLeftClose, PanelLeftOpen, UserRound,
+  X, Smartphone, Search, ArrowLeft, PanelLeftClose, PanelLeftOpen, UserRound,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -178,7 +178,6 @@ function AdminLayout() {
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [queryClient]);
-  const totalBadges = Object.values(badges).reduce((a, b) => a + b, 0);
   useEffect(() => { setMobileOpen(false); }, [pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
@@ -197,35 +196,7 @@ function AdminLayout() {
   };
   return (
     <div className="min-h-dvh lg:flex bg-slate-50">
-      {/* Mobile top bar */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-primary text-primary-foreground px-4 py-2 border-b border-border">
-        <button
-          onClick={() => setMobileOpen(true)}
-          className="relative inline-flex items-center justify-center size-12 rounded-2xl bg-primary-foreground/10 hover:bg-primary-foreground/20"
-          aria-label="Abrir menu"
-          aria-expanded={mobileOpen}
-          aria-controls="admin-sidebar"
-        >
-          <Menu className="h-5 w-5" />
-          {totalBadges > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold grid place-items-center">
-              {totalBadges > 99 ? "99+" : totalBadges}
-            </span>
-          )}
-        </button>
-        <div className="text-center">
-          <div className="text-sm font-bold leading-none">Gersepa</div>
-          <div className="text-xs opacity-90">Super Admin</div>
-        </div>
-        <Link
-          to="/admin"
-          aria-label="Início do Super Admin"
-          onClick={() => { setShowOverview(false); setModuleSearch(""); }}
-          className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary-foreground/10 hover:bg-primary-foreground/20"
-        >
-          <LayoutDashboard className="size-5" aria-hidden="true" />
-        </Link>
-      </header>
+      {!isHome && <div className="lg:hidden px-3 pt-3"><Link to="/admin" onClick={()=>{setShowOverview(false);setModuleSearch("");}} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#dce4dc] bg-white px-3 text-sm font-semibold text-[#24614e]"><ArrowLeft className="size-4"/>Voltar ao menu</Link></div>}
 
       {/* Mobile overlay */}
       {mobileOpen && (
