@@ -54,6 +54,8 @@ type AppInstallValue = {
   canPrompt: boolean;
   /** Vale mostrar um convite de instalação (nativo ou com instruções). */
   canInstall: boolean;
+  /** Celular/tablet Android (o APK só funciona nele). */
+  isAndroid: boolean;
   /** Estado interno, exibido em /?pwa=debug para diagnóstico. */
   debug: { installed: boolean; hasNativePrompt: boolean; waited: boolean };
   manualKind: ManualInstallKind;
@@ -65,6 +67,7 @@ type AppInstallValue = {
 const AppInstallContext = createContext<AppInstallValue>({
   canPrompt: false,
   canInstall: false,
+  isAndroid: false,
   debug: { installed: false, hasNativePrompt: false, waited: false },
   manualKind: "browser-menu",
   manualHelp: getManualInstallHelp("browser-menu"),
@@ -78,6 +81,7 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
   const [deferred, setDeferred] = useState<InstallEvent | null>(null);
   const [ready, setReady] = useState(false);
   const [manualKind, setManualKind] = useState<ManualInstallKind>("browser-menu");
+  const [isAndroid, setIsAndroid] = useState(false);
 
   function markInstalled() {
     delete window.__gersepaInstallPrompt;
@@ -88,6 +92,7 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setManualKind(detectManualKind());
+    setIsAndroid(/Android/i.test(navigator.userAgent));
     const readyTimer = window.setTimeout(() => setReady(true), NATIVE_PROMPT_WAIT_MS);
 
     if (isRunningAsInstalledApp()) {
@@ -156,6 +161,7 @@ export function AppInstallProvider({ children }: { children: ReactNode }) {
       value={{
         canPrompt,
         canInstall: !installed && (!!deferred || ready),
+        isAndroid,
         debug: { installed, hasNativePrompt: !!deferred, waited: ready },
         manualKind,
         manualHelp: getManualInstallHelp(manualKind),
