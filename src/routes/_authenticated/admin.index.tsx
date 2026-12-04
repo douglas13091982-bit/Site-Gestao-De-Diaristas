@@ -1,3 +1,4 @@
+import { computeCommission } from "@/hooks/use-commission";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,9 +24,9 @@ function AdminOverview() {
   const history = useQuery({
     queryKey: ["admin-dashboard-history"],
     queryFn: async () => {
-      const rows: {id:string; status:string; booking_date:string; total_price:number|null}[] = [];
+      const rows: {id:string; status:string; booking_date:string; total_price:number|null; payment_status:string|null; commission_pct:number|null}[] = [];
       for (let offset=0;;offset+=500) {
-        const {data,error}=await supabase.from("bookings").select("id,status,booking_date,total_price").order("id").range(offset,offset+499);
+        const {data,error}=await supabase.from("bookings").select("id,status,booking_date,total_price,payment_status,commission_pct").order("id").range(offset,offset+499);
         if(error) throw error;
         rows.push(...(data??[]));
         if(!data || data.length<500) break;
@@ -78,12 +79,12 @@ function AdminOverview() {
   const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const today = ["year","month","day"].map(k=>parts.find(p=>p.type===k)?.value).join("-");
   const rows = history.data?.filter(b=>period==="total" || (period==="today"?b.booking_date===today:b.booking_date.startsWith(today.slice(0,7)))) ?? [];
-  const completed=rows.filter(b=>b.status.toLowerCase()==="completed");
+  const completed=rows.filter(b=>b.status.toLowerCase()==="completed"&&b.payment_status==="paid");
   const pending=rows.filter(b=>["pending","awaiting_payment"].includes(b.status.toLowerCase())).length;
   const other=rows.length-completed.length-pending;
   const sum=completed.reduce((n,b)=>n+Number(b.total_price??0),0);
   const revenue=period==="total"?totals.data?Number(totals.data.revenue):null:history.data?sum:null;
-  const commission=period==="total"?totals.data&&d?Number(totals.data.commission_base)*d.commissionPct/100:null:history.data&&d?sum*d.commissionPct/100:null;
+  const commission=period==="total"?totals.data?Number(totals.data.commission_amount):null:history.data&&d?completed.reduce((n,b)=>n+computeCommission(b.total_price,b.commission_pct??d.commissionPct),0):null;
   const daily=new Map<string,number>();
   completed.forEach(b=>daily.set(b.booking_date,(daily.get(b.booking_date)??0)+Number(b.total_price??0)));
   const series=[...daily.entries()].sort(([a],[b])=>a.localeCompare(b)).slice(-30);
@@ -100,7 +101,7 @@ function AdminOverview() {
           <div className="flex items-center justify-between gap-2 text-xs font-semibold tracking-wider text-[#e6ca97]">DESEMPENHO FINANCEIRO<Wallet className="size-6 shrink-0"/></div>
           <p className="mt-5 text-sm text-[#c6ddd0]">{period==="total"?"Receita total da plataforma":"Receita de serviços concluídos no período"}</p>
           <p className="mt-1 break-words text-3xl font-bold tracking-tight tabular-nums">{revenue===null?"—":fmt(revenue)}</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/20 pt-4"><div><p className="text-xs text-[#c6ddd0]">Comissão {period==="total"?"da plataforma":"estimada"}</p><p className="mt-1 break-words text-xl font-bold text-[#e6ca97]">{commission===null?"—":fmt(commission)}</p></div><div><p className="text-xs text-[#c6ddd0]">Taxa de comissão</p><p className="mt-1 text-xl font-bold">{d?d.commissionPct+"%":"—"}</p></div></div>
+          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/20 pt-4"><div><p className="text-xs text-[#c6ddd0]">Comissão {period==="total"?"da plataforma":"estimada"}</p><p className="mt-1 break-words text-xl font-bold text-[#e6ca97]">{commission===null?"—":fmt(commission)}</p></div><div><p className="text-xs text-[#c6ddd0]">Taxa de comissão</p><p className="mt-1 text-xl font-bold">{d&&d.commissionPct!==null?d.commissionPct+"%":"—"}</p></div></div>
           <div className="mt-5 rounded-xl bg-white/5 p-3"><p className="mb-2 text-xs text-[#c6ddd0]">Serviços concluídos por data de agendamento</p>{history.isError?<p className="text-xs">Não foi possível carregar o gráfico.</p>:!history.data?<p className="text-xs">Carregando...</p>:series.length?<><div className="flex h-20 items-end gap-1" role="img" aria-label="Receita por dia de agendamento">{series.map(([date,value])=><div key={date} title={date.split("-").reverse().join("/")+" · "+fmt(value)} className="min-w-0 flex-1 rounded-t bg-[#a7d8b8]" style={{height:Math.max(2,value/max*100)+"%"}}/>)}</div><div className="mt-2 flex justify-between text-[10px] text-[#c6ddd0]"><span>{series[0][0].split("-").reverse().join("/")}</span><span>{series[series.length-1][0].split("-").reverse().join("/")}</span></div></>:<p className="text-xs">Sem serviços concluídos no período.</p>}</div>
           {totals.isError&&<p role="alert" className="mt-2 text-xs">Não foi possível carregar os contadores financeiros.</p>}
         </section>

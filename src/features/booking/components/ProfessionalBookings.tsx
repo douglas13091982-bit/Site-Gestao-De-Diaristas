@@ -31,7 +31,7 @@ export function ProfessionalBookings() {
     enabled: !!user,
     queryFn: async () => {
       const { data, error } = await supabase.from("bookings")
-        .select("id,service_type,booking_date,start_time,address,city,status,payment_status,total_price,client_name,client_phone,client_email")
+        .select("id,service_type,booking_date,start_time,address,city,status,payment_status,total_price,commission_pct,client_name,client_phone,client_email")
         .eq("professional_id", user!.id)
         .order("booking_date", { ascending: true }).order("start_time", { ascending: true });
       if (error) throw error;
@@ -125,7 +125,7 @@ export function ProfessionalBookings() {
                     {isPaid ? (
                       <div className="mt-0.5 text-xs text-muted-foreground">
                         {BOOKING_STATUS[b.status] ?? b.status}
-                        {b.total_price ? <> · <span className="font-semibold text-emerald-600">Você recebe R$ {computePayout(b.total_price, pct).toFixed(2)}</span></> : null}
+                        {b.total_price && (pct !== null || b.commission_pct != null) ? <> · <span className="font-semibold text-emerald-600">Você recebe R$ {computePayout(b.total_price, b.commission_pct ?? pct).toFixed(2)}</span></> : null}
                       </div>
                     ) : (
                       <div className="mt-3 flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-amber-400/70 bg-amber-100 px-3 py-2.5 text-sm font-bold text-amber-950 dark:border-amber-500/60 dark:bg-amber-950 dark:text-amber-100">

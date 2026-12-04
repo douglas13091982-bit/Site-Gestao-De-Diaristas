@@ -2,28 +2,28 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * Percentual de comissão da plataforma configurado em app_settings
- * (chave `commission_percentage`). Retorna número (ex.: 20).
+ * Percentual de comissão da plataforma (app_settings.commission_percentage, ex.: 40).
+ * Retorna `null` enquanto carrega ou se a configuração estiver ausente/inválida:
+ * nunca assume um valor padrão, para não mostrar à diarista um saldo errado.
  */
-export function useCommissionPct() {
+export function useCommissionPct(): number | null {
   const q = useQuery({
     queryKey: ["app-setting", "commission_percentage"],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("app_settings")
         .select("setting_value")
         .eq("setting_key", "commission_percentage")
         .maybeSingle();
-      const n = Number(data?.setting_value ?? 20);
-      return Number.isFinite(n) ? n : 20;
+      if (error) throw error;
+      const raw = (data?.setting_value ?? "").trim();
+      const n = /^(\d+(\.\d+)?|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+      if (!Number.isFinite(n) || n < 0 || n > 100) throw new Error("Comissão não configurada");
+      return n;
     },
   });
-  return q.data ?? 20;
+  return q.data ?? null;
 }
 
-export function computePayout(total: number | null | undefined, pct: number) {
-  const t = Number(total ?? 0);
-  const p = Number.isFinite(pct) ? pct : 20;
-  return Math.max(0, t * (1 - p / 100));
-}
+export { computePayout, computeCommission } from "@/lib/commission-math";

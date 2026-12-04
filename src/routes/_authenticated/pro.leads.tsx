@@ -120,7 +120,7 @@ function LeadsPage() {
   );
 }
 
-function LeadCard({ offer, pct, onAccept, onReject, busy }: { offer: OfferRow; pct: number; onAccept?: () => void; onReject?: () => void; busy?: boolean }) {
+function LeadCard({ offer, pct, onAccept, onReject, busy }: { offer: OfferRow; pct: number | null; onAccept?: () => void; onReject?: () => void; busy?: boolean }) {
   const b = offer.booking;
   const payout = computePayout(b?.total_price, pct);
   const statusColor: Record<string, string> = {
@@ -136,7 +136,7 @@ function LeadCard({ offer, pct, onAccept, onReject, busy }: { offer: OfferRow; p
         <span className={`text-[11px] px-2 py-0.5 rounded-full ${statusColor[offer.status] ?? "bg-muted"}`}>{offer.status}</span>
       </div>
 
-      {b?.total_price ? (
+      {b?.total_price && pct !== null ? (
         <div className="mt-3 flex items-center justify-between rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-4 py-3 shadow-sm">
           <span className="text-xs uppercase tracking-wide font-semibold opacity-90">Você recebe</span>
           <span className="text-2xl sm:text-3xl font-extrabold whitespace-nowrap">R$ {payout.toFixed(2)}</span>

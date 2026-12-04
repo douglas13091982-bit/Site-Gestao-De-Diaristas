@@ -21,6 +21,7 @@ type Row = {
   status: string;
   payment_status: string | null;
   total_price: number | null;
+  commission_pct: number | null;
 };
 
 type Withdrawal = {
@@ -42,7 +43,7 @@ function CarteiraPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("bookings")
-        .select("id,service_type,booking_date,status,payment_status,total_price")
+        .select("id,service_type,booking_date,status,payment_status,total_price,commission_pct")
         .eq("professional_id", user!.id)
         .order("booking_date", { ascending: false });
       if (error) throw error;
@@ -55,7 +56,7 @@ function CarteiraPage() {
   const released = rows.filter((r) => r.status === "completed" && r.payment_status === "paid");
   const upcoming = rows.filter((r) => r.payment_status !== "paid" && r.status !== "cancelled");
 
-  const sum = (list: Row[]) => list.reduce((acc, r) => acc + computePayout(r.total_price, pct), 0);
+  const sum = (list: Row[]) => list.reduce((acc, r) => acc + computePayout(r.total_price, r.commission_pct ?? pct), 0);
   const profileQ = useQuery({
     queryKey: ["pro-profile-pix", user?.id],
     enabled: !!user,
@@ -98,7 +99,7 @@ function CarteiraPage() {
   const paidWithdrawals = withdrawals.filter((w) => w.status === "paid").reduce((s, w) => s + Number(w.amount), 0);
   const available = Math.max(0, sum(released) - paidWithdrawals - pendingSum);
 
-  if (q.isLoading || withdrawalsQ.isLoading || profileQ.isLoading) {
+  if (q.isLoading || withdrawalsQ.isLoading || profileQ.isLoading || pct === null) {
     return <p role="status" className="text-muted-foreground">Carregando carteira…</p>;
   }
 
@@ -276,14 +277,14 @@ function formatDate(date: string | null) {
   return Number.isNaN(value.getTime()) ? "Sem data" : shortDate.format(value);
 }
 
-function BookingEntry({ booking, pct, status, prefix = "" }: { booking: Row; pct: number; status?: string; prefix?: string }) {
+function BookingEntry({ booking, pct, status, prefix = "" }: { booking: Row; pct: number | null; status?: string; prefix?: string }) {
   return (
     <li className="flex items-start justify-between gap-2 py-2.5 text-sm">
       <div className="min-w-0">
         <div className="break-words font-medium">{booking.service_type ?? "Serviço"} · {formatDate(booking.booking_date)}</div>
         {status && <div className="text-xs text-muted-foreground">{status}</div>}
       </div>
-      <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{prefix}{brl(computePayout(booking.total_price, pct))}</span>
+      <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{prefix}{brl(computePayout(booking.total_price, booking.commission_pct ?? pct))}</span>
     </li>
   );
 }
