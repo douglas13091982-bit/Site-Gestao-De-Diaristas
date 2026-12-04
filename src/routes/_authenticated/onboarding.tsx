@@ -120,6 +120,13 @@ function OnboardingPage() {
     }));
     if (rows.length) await supabase.from("professional_availability").insert(rows);
 
+    try {
+      const { notifyAdminsNewProfessional } = await import("@/lib/push.functions");
+      await notifyAdminsNewProfessional();
+    } catch (e) {
+      console.warn("[onboarding] aviso aos administradores falhou", e);
+    }
+
     qc.invalidateQueries();
     setSaving(false);
     nav({ to: "/pro" });

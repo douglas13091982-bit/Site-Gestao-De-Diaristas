@@ -28,6 +28,7 @@ type Pro = {
   // credits removed
   is_verified: boolean;
   is_available: boolean;
+  created_at: string | null;
 };
 
 function whatsappUrl(phone: string | null) {
@@ -79,7 +80,7 @@ function ProsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id,full_name,profile_photo,email,city,phone,pix_key,rating,total_reviews,total_bookings,is_verified,is_available")
+        .select("id,full_name,profile_photo,email,city,phone,pix_key,rating,total_reviews,total_bookings,is_verified,is_available,created_at")
         .eq("is_professional", true)
         .order("rating", { ascending: false });
       if (error) throw error;
@@ -96,7 +97,19 @@ function ProsPage() {
       const r = await rpc("whatsapp_validation_state", {p_id:p.id}); if (r.error) throw new Error(r.error.message); return [p.id, r.data as string] as const;
     })); return Object.fromEntries(entries);
   }});
-  const all = list.data ?? [];
+  // Fila: quem ainda não confirmou o WhatsApp vem primeiro, da mais recente para a mais antiga.
+  // As demais mantêm a ordem por nota. Antes de saber o estado do WhatsApp, mantém a ordem padrão.
+  const all = (() => {
+    const rows = list.data ?? [];
+    if (!verified.isSuccess) return rows;
+    const pendente = (p: Pro) => verified.data?.[p.id] !== "verified";
+    const time = (p: Pro) => (p.created_at ? Date.parse(p.created_at) || 0 : 0);
+    return [...rows].sort((a, b) => {
+      const pa = pendente(a), pb = pendente(b);
+      if (pa !== pb) return pa ? -1 : 1;
+      return pa ? time(b) - time(a) : 0;
+    });
+  })();
   const filtered = all.filter(p => {
     const term = q.trim().toLowerCase();
     const digits = term.replace(/\D/g, "");

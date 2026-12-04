@@ -194,6 +194,76 @@ export const notifyAdminsWithdrawalRequest = createServerFn({ method: "POST" })
     return { sent, failed };
   });
 
+/**
+ * Avisa TODOS os administradores quando uma diarista conclui o cadastro.
+ * - Registra em `notifications` (aparece no painel)
+ * - Envia push (FCM) para os aparelhos dos administradores
+ * Só vale para a própria conta logada, e não repete o aviso da mesma diarista em 24 h.
+ */
+export const notifyAdminsNewProfessional = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { sendFcmMessage } = await import("./fcm.server");
+
+    const { data: pro } = await supabaseAdmin
+      .from("profiles")
+      .select("full_name, city, is_professional")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if (!pro?.is_professional) return { sent: 0, failed: 0, skipped: "not professional" };
+
+    const { data: admins } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id")
+      .eq("role", "admin");
+    const adminIds = Array.from(new Set((admins ?? []).map((a) => a.user_id).filter(Boolean))) as string[];
+    if (adminIds.length === 0) return { sent: 0, failed: 0 };
+
+    const title = "Nova diarista cadastrada";
+    const body = [pro.full_name ?? "Diarista", pro.city].filter(Boolean).join(" • ");
+    const link = "/admin/professionals";
+
+    // Evita aviso duplicado (ex.: o cadastro ser concluído duas vezes).
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data: dup } = await supabaseAdmin
+      .from("notifications")
+      .select("id")
+      .eq("title", title)
+      .eq("body", body)
+      .gte("created_at", since)
+      .limit(1);
+    if (dup && dup.length > 0) return { sent: 0, failed: 0, skipped: "duplicate" };
+
+    await supabaseAdmin.from("notifications").insert(
+      adminIds.map((uid) => ({ user_id: uid, title, body, link })),
+    );
+
+    const { data: subs } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("endpoint")
+      .in("user_id", adminIds);
+    if (!subs || subs.length === 0) return { sent: 0, failed: 0 };
+
+    let sent = 0;
+    let failed = 0;
+    const stale: string[] = [];
+    await Promise.all(
+      subs.map(async (s) => {
+        const r = await sendFcmMessage({ token: s.endpoint, title, body, link });
+        if (r.ok) sent++;
+        else {
+          failed++;
+          if (r.unregistered) stale.push(s.endpoint);
+        }
+      }),
+    );
+    if (stale.length) {
+      await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
+    }
+    return { sent, failed };
+  });
+
 export const cancelPaidProfessionalBooking = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ bookingId: z.number().int().positive() }).parse(data))
