@@ -9,7 +9,7 @@ import {
  LayoutDashboard, Users, Briefcase, Calendar, DollarSign,
   BarChart3, Palette, Settings as SettingsIcon, ShieldCheck, LogOut,
   ChevronDown, ChevronRight, MapPin, Tag, Package, Bell, Ban, Webhook, Wallet, KeyRound,
-  Menu, X, Smartphone, Search, ArrowLeft,
+  Menu, X, Smartphone, Search, ArrowLeft, PanelLeftClose, PanelLeftOpen, UserRound,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -139,6 +139,9 @@ function AdminLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
+  useEffect(()=>{try{setSidebarCollapsed(localStorage.getItem("gersepa-admin-sidebar-collapsed")==="true");}catch{}},[]);
+  const toggleSidebar=()=>{const next=!sidebarCollapsed;setSidebarCollapsed(next);try{localStorage.setItem("gersepa-admin-sidebar-collapsed",String(next));}catch{}};
   const [moduleSearch, setModuleSearch] = useState("");
   const [showOverview, setShowOverview] = useState(false);
   useEffect(() => { setShowOverview(false); }, [pathname]);
@@ -235,7 +238,7 @@ function AdminLayout() {
 
       <aside
         id="admin-sidebar"
-        className={`bg-slate-900 text-slate-100 flex flex-col
+        className={`lg:hidden bg-slate-900 text-slate-100 flex flex-col
           fixed z-50 top-0 left-0 h-dvh w-72 max-w-[85vw] transform transition-transform duration-200
           ${mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full lg:visible"}
           lg:static lg:translate-x-0 lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:max-w-none`}
@@ -261,6 +264,19 @@ function AdminLayout() {
           <button onClick={handleSignOut} className="flex items-center gap-2 text-slate-300 hover:text-white">
             <LogOut className="h-4 w-4" /> Sair do Admin
           </button>
+        </div>
+      </aside>
+      <aside aria-label="Menu desktop do Super Admin" className={`hidden lg:sticky lg:top-0 lg:flex h-dvh shrink-0 flex-col overflow-hidden bg-[#103e33] text-white motion-safe:transition-[width] motion-safe:duration-200 ${sidebarCollapsed?"w-[64px]":"w-[232px]"}`}>
+        <div className={`flex shrink-0 items-center border-b border-white/10 py-4 ${sidebarCollapsed?"justify-center px-2":"justify-between gap-2 px-4"}`}>
+          {!sidebarCollapsed&&<Link to="/admin" className="min-w-0"><span className="flex items-center gap-1 text-xl font-extrabold tracking-tight text-white">GERSEPA<span className="size-1.5 rounded-full bg-[#e3bd7d]"/></span><span className="block text-[9px] font-semibold tracking-[.32em] text-[#e3bd7d]">SOLUTIONS</span></Link>}
+          <button type="button" onClick={toggleSidebar} aria-label={sidebarCollapsed?"Expandir menu":"Recolher menu"} aria-expanded={!sidebarCollapsed} title={sidebarCollapsed?"Expandir menu":"Recolher menu"} className="grid size-8 shrink-0 place-items-center rounded-lg text-[#b6cfc1] hover:bg-white/10 focus-visible:outline focus-visible:outline-[#e3bd7d]">{sidebarCollapsed?<PanelLeftOpen className="size-5"/>:<PanelLeftClose className="size-5"/>}</button>
+        </div>
+        <nav aria-label="Módulos administrativos" className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden px-2 py-2 [scrollbar-width:thin] [scrollbar-color:#427562_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#427562]">
+          {GROUPS.map(g=><DesktopNavGroup key={g.label} group={g} pathname={pathname} badges={badges} collapsed={sidebarCollapsed}/>)}
+        </nav>
+        <div className={`shrink-0 space-y-2 border-t border-white/10 bg-[#0b3229] py-3 ${sidebarCollapsed?"px-2":"px-3"}`}>
+          <div className={`flex items-center gap-2 ${sidebarCollapsed?"justify-center":""}`} title={user?.email??"Administrador"}><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#286b53] text-[#e3bd7d]"><UserRound className="size-4"/></span>{!sidebarCollapsed&&<div className="min-w-0"><p className="text-xs font-semibold text-white">Administrador</p><p className="truncate text-[10px] text-[#a8c5b5]">{user?.email??"Acesso administrativo"}</p></div>}</div>
+          <button type="button" onClick={handleSignOut} title="Sair do painel" aria-label="Sair do painel" className={`flex w-full items-center gap-2 rounded-lg py-2 text-xs text-[#c0d5c8] hover:bg-white/10 hover:text-white ${sidebarCollapsed?"justify-center":"px-2"}`}><LogOut className="size-4 shrink-0"/>{!sidebarCollapsed&&"Sair do painel"}</button>
         </div>
       </aside>
       <main className={`flex-1 min-w-0 max-w-full ${isHome ? "pb-4 lg:pb-0" : ""}`}>
@@ -301,6 +317,18 @@ function AdminLayout() {
       </main>
     </div>
   );
+}
+
+function DesktopNavGroup({group,pathname,badges,collapsed}:{group:NavGroup;pathname:string;badges:BadgeCounts;collapsed:boolean}){
+  const [open,setOpen]=useState(true);
+  const isActive=(it:NavItem)=>it.exact?(pathname===it.to||pathname===it.to+"/"):pathname===it.to||pathname.startsWith(it.to+"/");
+  const hasActive=group.items.some(isActive);
+  useEffect(()=>{if(hasActive)setOpen(true);},[pathname,hasActive]);
+  const total=group.items.reduce((n,it)=>n+(badges[it.to]??0),0);
+  return <div className="min-w-0">
+    {collapsed?<div className="mx-2 mb-1 border-t border-white/10"/>:<button type="button" aria-expanded={open} onClick={()=>setOpen(!open)} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[.1em] text-[#a8c5b5] hover:text-white"><span className="flex-1 text-left">{group.label}</span>{!open&&total>0&&<span className="rounded-full bg-red-600 px-1.5 text-[10px] text-white">{total>99?"99+":total}</span>}{open?<ChevronDown className="size-3"/>:<ChevronRight className="size-3"/>}</button>}
+    {(collapsed||open)&&<ul className="space-y-0.5">{group.items.map(it=>{const active=isActive(it);const count=badges[it.to]??0;return <li key={it.to}><Link to={it.to} title={collapsed?it.label:undefined} aria-label={it.label} aria-current={active?"page":undefined} className={`relative flex min-h-[32px] items-center gap-2 rounded-lg border-l-[3px] py-1.5 text-[13px] leading-tight focus-visible:outline focus-visible:outline-[#e3bd7d] ${collapsed?"justify-center pr-[3px]":"pl-2 pr-2"} ${active?"border-[#e3bd7d] bg-[#286b53] font-semibold text-white":"border-transparent text-[#d7e5dc] hover:bg-white/10"}`}><it.icon className={`size-4 shrink-0 ${active?"text-[#e3bd7d]":"text-[#b6cfc1]"}`}/>{!collapsed&&<span className="min-w-0 flex-1">{it.label}</span>}{count>0&&<span className={`grid min-h-4 min-w-4 place-items-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white ${collapsed?"absolute right-0 top-0":""}`}>{count>99?"99+":count}</span>}</Link></li>;})}</ul>}
+  </div>;
 }
 
 function NavGroupBlock({ group, pathname, badges, onOverview }: { group: NavGroup; pathname: string; badges: BadgeCounts; onOverview: () => void }) {
