@@ -145,4 +145,12 @@ export async function submitSignup(payload: SignupPayload) {
     const av = await supabase.from("professional_availability").insert(rows);
     if (av.error) throw new Error("Não foi possível salvar a agenda: " + av.error.message);
   }
+
+  // Avisa os administradores (push + painel). Nunca bloqueia nem quebra o cadastro.
+  try {
+    const { notifyAdminsNewProfessional } = await import("@/lib/push.functions");
+    await notifyAdminsNewProfessional();
+  } catch (e) {
+    console.warn("[signup] aviso aos administradores falhou", e);
+  }
 }
