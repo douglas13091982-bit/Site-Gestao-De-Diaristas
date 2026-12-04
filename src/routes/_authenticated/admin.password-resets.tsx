@@ -186,7 +186,7 @@ function UsersIcon() {\n  return <UserRound className="h-4 w-4 text-[#0F6B6B]" /
           <div className="rounded-2xl border border-[#DCE9E4] bg-white p-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#647B72]">Nesta categoria</span>
-              <UsersIcon />
+              <PasswordsSummaryIcon />
             </div>
             <div className="mt-2 text-2xl font-bold tabular-nums text-[#103E33]">{q.isLoading ? "—" : q.data?.length ?? 0}</div>
             <p className="mt-1 text-[11px] text-[#7A8D84]">{tabs.find((item) => item.id === tab)?.label} para consultar</p>
