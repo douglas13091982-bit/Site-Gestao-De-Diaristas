@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download, Smartphone, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 import { useAppInstall } from "@/components/AppInstallProvider";
+import { useApkAvailable } from "@/hooks/use-apk-release";
 
 // Fechar o convite só o esconde nesta sessão: ao abrir o site de novo ele volta a aparecer.
 const DISMISS_KEY = "gersepa:install-dismissed-session";
@@ -35,7 +37,10 @@ function PwaDebug() {
 }
 
 export function InstallPrompt() {
-  const { canPrompt, canInstall, manualHelp, requestInstall } = useAppInstall();
+  const { canPrompt, canInstall, manualHelp, manualKind, isAndroid, requestInstall } = useAppInstall();
+  const apkAvailable = useApkAvailable();
+  // O APK é só para Android e não baixa dentro de navegadores internos (Instagram, TikTok…).
+  const offerApk = isAndroid && apkAvailable && manualKind !== "in-app";
   const [hidden, setHidden] = useState(true);
   const [debug, setDebug] = useState(false);
 
@@ -80,6 +85,16 @@ export function InstallPrompt() {
           >
             <Download className="h-4 w-4" /> Instalar app
           </button>
+        )}
+        {offerApk && (
+          <Link
+            to="/baixar-app"
+            search={{ next: "", tipo: "" }}
+            className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-primary underline-offset-2 hover:underline"
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            {canPrompt ? "Ou baixe o app Android (APK)" : "Baixar o app Android (APK)"}
+          </Link>
         )}
       </div>
       <button

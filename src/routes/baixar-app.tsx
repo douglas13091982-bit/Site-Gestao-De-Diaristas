@@ -6,6 +6,7 @@ import { Download, Smartphone, CheckCircle2, ArrowRight, ShieldCheck } from "luc
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/Header";
+import { useAppInstall } from "@/components/AppInstallProvider";
 
 const searchSchema = z.object({
   next: fallback(z.string(), "").default(""),
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/baixar-app")({
 function BaixarAppPage() {
   const { next, tipo } = Route.useSearch();
   const nav = useNavigate();
+  const { canPrompt, requestInstall, isAndroid } = useAppInstall();
   const [apkUrl, setApkUrl] = useState("");
   const [version, setVersion] = useState("");
   const [size, setSize] = useState(0);
@@ -66,7 +68,7 @@ function BaixarAppPage() {
             <Smartphone className="w-8 h-8" />
           </div>
           <h1 className="text-3xl font-bold text-slate-900">
-            {tipo === "professional" ? "Cadastro concluído! Instale o app da diarista" : "Cadastro concluído! Instale o app"}
+            {tipo === "professional" ? "Cadastro concluído! Instale o app da diarista" : tipo ? "Cadastro concluído! Instale o app" : "Instale o app Gersepa"}
           </h1>
           <p className="text-slate-600">
             Tenha a Gersepa Solutions sempre à mão. Receba notificações em tempo real e agende com um toque.
@@ -74,8 +76,22 @@ function BaixarAppPage() {
         </div>
 
         <div className="mt-8 bg-white rounded-2xl border shadow-sm p-6 space-y-4">
+          {canPrompt && (
+            <div className="space-y-2">
+              <Button size="lg" className="w-full bg-emerald-600 hover:bg-emerald-700" onClick={() => void requestInstall()}>
+                <Download className="w-5 h-5 mr-2" /> Instalar direto no celular (recomendado)
+              </Button>
+              <p className="text-xs text-slate-500 text-center">Um toque, sem baixar arquivo.</p>
+              {isAndroid && <div className="border-t pt-3 text-center text-xs text-slate-500">Ou, se preferir, baixe o app Android:</div>}
+            </div>
+          )}
           {loading ? (
             <div className="text-center text-slate-500 py-6">Carregando…</div>
+          ) : !isAndroid ? (
+            <div className="text-sm text-slate-600 space-y-2">
+              <p className="font-semibold text-slate-800">O arquivo APK é só para celulares Android.</p>
+              <p>No iPhone: abra no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. No computador: use o botão de instalar na barra de endereço do navegador.</p>
+            </div>
           ) : apkUrl ? (
             <>
               <div className="flex items-center gap-3">
@@ -99,7 +115,7 @@ function BaixarAppPage() {
               )}
               <div className="text-xs text-slate-500 flex items-start gap-2 pt-2">
                 <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-emerald-600" />
-                <span>Ao instalar, seu Android pode pedir permissão para instalar apps de fora da Play. É seguro: o APK é oficial da Gersepa Solutions.</span>
+                <span>Depois de baixar, abra o arquivo. Se o Android pedir, toque em “Configurações” e permita “instalar apps desconhecidos” para este navegador, depois volte e toque em Instalar. É seguro: o APK é oficial da Gersepa Solutions.</span>
               </div>
             </>
           ) : playUrl ? (
