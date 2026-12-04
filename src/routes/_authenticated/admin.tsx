@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { type DashboardModule } from "@/components/DashboardModuleGrid";
 import { AdminBookingAlarmProvider } from "@/components/AdminBookingAlarm";
+import { AdminLiveSync } from "@/components/AdminLiveSync";
 import "@/styles/admin-responsive.css";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -252,6 +253,7 @@ function AdminLayout() {
       </aside>
       <main className={`flex-1 min-w-0 max-w-full ${isHome ? "pb-4 lg:pb-0" : ""}`}>
         <AdminBookingAlarmProvider>
+          <AdminLiveSync />
           {isHome && !showOverview && (
             <div className="mx-auto max-w-[540px] space-y-4 px-3 pt-3 lg:hidden">
               <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#092e26] to-[#286b53] p-4 text-white shadow-sm sm:p-5">
