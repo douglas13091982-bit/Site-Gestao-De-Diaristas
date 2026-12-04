@@ -125,8 +125,8 @@ function AdminNotifications() {
     <button
       type="button"
       onClick={() => setAudience(id)}
-      className={`px-4 py-2 rounded-md text-sm font-medium border flex items-center gap-2 ${
-        audience === id ? "bg-emerald-500 border-emerald-500 text-white" : "bg-white border-slate-200 text-slate-700 hover:border-emerald-300"
+      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
+        audience === id ? "border-[#0F6B6B] bg-[#0F6B6B] text-white shadow-sm" : "border-[#DCE9E4] bg-white text-[#35584F] hover:border-[#7FB8AA] hover:bg-[#F4F8F5]"
       }`}
     >
       <Icon className="w-4 h-4" /> {label}
@@ -139,21 +139,21 @@ function AdminNotifications() {
   const totalAll = users.data?.length ?? 0;
 
   return (
-    <div className="p-4 md:p-8">
+    <div className="min-h-full bg-[#FBF8F1] p-4 md:p-8"><div className="mx-auto max-w-7xl">
       <AdminPageHeader title="Notificações Push" subtitle="Envie notificações do sistema para clientes e diaristas com dispositivos registrados" />
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DCE9E4] bg-[#103E33] p-5 text-white shadow-sm">
         <div>
-          <p className="text-sm font-medium text-slate-900">Receber notificações neste dispositivo</p>
-          <p className="text-xs text-slate-500">Necessário para testar o envio de push para você.</p>
+          <p className="text-sm font-semibold text-white">Seu dispositivo</p>
+          <p className="mt-1 text-xs text-white/70">Ative as notificações neste aparelho para testar o recebimento de mensagens.</p>
         </div>
         <PushNotificationButton />
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 mb-6">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(290px,0.75fr)]"><section className="min-w-0 rounded-2xl border border-[#E2EAE4] bg-white p-4 shadow-[0_8px_30px_-18px_rgba(16,62,51,0.25)] sm:p-6">
         <div className="flex items-center gap-2 mb-5">
-          <Bell className="w-5 h-5 text-emerald-600" />
-          <h3 className="font-semibold text-slate-900">Nova Notificação</h3>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E8F3F1]"><Bell className="h-5 w-5 text-[#0F6B6B]" /></span>
+          <div><h3 className="font-semibold text-[#103E33]">Criar mensagem</h3><p className="mt-0.5 text-xs text-[#647B72]">Prepare o conteúdo que será enviado aos destinatários.</p></div>
         </div>
 
         <label className="text-xs font-medium text-slate-700 mb-2 block">Destinatários</label>
@@ -165,11 +165,11 @@ function AdminNotifications() {
         </div>
 
         {audience === "select" && (
-          <div className="mb-5 border border-slate-200 rounded-lg">
-            <div className="p-3 border-b border-slate-100 bg-slate-50">
+          <div className="mb-5 overflow-hidden rounded-xl border border-[#DCE9E4]">
+            <div className="border-b border-[#E2EAE4] bg-[#F7FAF8] p-3">
               <Input placeholder="Buscar por nome ou email..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <div className="max-h-64 overflow-y-auto divide-y divide-slate-100">
+            <div className="max-h-64 divide-y divide-[#EEF2EF] overflow-y-auto">
               {filtered.map((u) => {
                 const on = selected.has(u.id);
                 return (
@@ -177,7 +177,7 @@ function AdminNotifications() {
                     key={u.id}
                     type="button"
                     onClick={() => toggleUser(u.id)}
-                    className="w-full flex items-center gap-3 px-3 py-2 hover:bg-slate-50 text-left"
+                    className="flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-[#F7FAF8]"
                   >
                     {on ? <CheckSquare className="w-4 h-4 text-emerald-600" /> : <Square className="w-4 h-4 text-slate-400" />}
                     <div className="flex-1 min-w-0">
@@ -196,7 +196,7 @@ function AdminNotifications() {
         )}
 
         <label className="text-xs font-medium text-slate-700 mb-1 block">Título *</label>
-        <Input placeholder="Ex: Nova promoção disponível" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className="mb-4" />
+        <Input placeholder="Ex: Nova promoção disponível" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} className="mb-4 rounded-xl border-[#DCE9E4] focus-visible:ring-[#0F6B6B]" />
 
         <label className="text-xs font-medium text-slate-700 mb-1 block">Mensagem *</label>
         <textarea
@@ -205,14 +205,14 @@ function AdminNotifications() {
           onChange={(e) => setBody(e.target.value)}
           rows={4}
           maxLength={300}
-          className="w-full px-3 py-2 rounded-md border border-slate-200 text-sm resize-none mb-4"
+          className="mb-4 w-full resize-none rounded-xl border border-[#DCE9E4] bg-white px-3.5 py-3 text-sm text-[#103E33] outline-none transition focus:border-[#0F6B6B] focus:ring-2 focus:ring-[#0F6B6B]/10"
         />
 
         <label className="text-xs font-medium text-slate-700 mb-1 block">Link (opcional)</label>
-        <Input placeholder="Ex: / ou https://..." maxLength={300} value={link} onChange={(e) => setLink(e.target.value)} className="mb-5" />
+        <Input placeholder="Ex: / ou https://..." maxLength={300} value={link} onChange={(e) => setLink(e.target.value)} className="mb-5 rounded-xl border-[#DCE9E4] focus-visible:ring-[#0F6B6B]" />
 
         <label className="text-xs font-medium text-slate-700 mb-1 block">Imagem (opcional)</label>
-        <div className="flex flex-col sm:flex-row gap-2 mb-2">
+        <div className="mb-2 flex flex-col gap-2 sm:flex-row">
           <label
             className={`inline-flex items-center justify-center gap-2 rounded-md border border-dashed border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 cursor-pointer hover:bg-slate-100 ${uploading ? "opacity-60 pointer-events-none" : ""}`}
           >
@@ -257,7 +257,7 @@ function AdminNotifications() {
             placeholder="ou cole uma URL https://..."
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
-            className="w-full min-w-0 sm:flex-1"
+            className="w-full min-w-0 rounded-xl border-[#DCE9E4] focus-visible:ring-[#0F6B6B] sm:flex-1"
           />
           {imageUrl && (
             <button
@@ -275,13 +275,13 @@ function AdminNotifications() {
             <img
               src={imageUrl}
               alt="Prévia da notificação"
-              className="max-h-40 rounded-lg border border-slate-200 object-cover"
+              className="max-h-40 rounded-xl border border-[#DCE9E4] object-cover"
               onError={(e) => ((e.currentTarget.style.display = "none"))}
             />
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E8EFEB] pt-5">
           <div className="text-sm text-slate-500">
             {users.isError ? "Não foi possível carregar a cobertura de push." : users.isLoading ? "Carregando destinatários…" : <><strong>{eligible.length} de {targets.length}</strong> conta(s) com push · <strong>{devices}</strong> dispositivo(s) registrado(s)</>}
           </div>
@@ -291,27 +291,61 @@ function AdminNotifications() {
               onClick={() => sendTestToMe.mutate()}
               disabled={sendTestToMe.isPending || uploading}
               variant="outline"
-              className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+              className="rounded-xl border-[#B9D8CF] text-[#0F6B6B] hover:bg-[#E8F3F1]"
             >
               {sendTestToMe.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Zap className="w-4 h-4 mr-2" />}
               Enviar teste para mim
             </Button>
-            <Button onClick={() => send.mutate()} disabled={send.isPending || uploading || !eligible.length} className="bg-emerald-500 hover:bg-emerald-600 text-white">
+            <Button onClick={() => send.mutate()} disabled={send.isPending || uploading || !eligible.length} className="rounded-xl bg-[#0F6B6B] text-white shadow-sm hover:bg-[#0A5555]">
               {send.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
               Enviar push
             </Button>
           </div>
         </div>
+      </section>
+
+      <aside className="space-y-4 lg:sticky lg:top-6">
+        <div className="overflow-hidden rounded-2xl border border-[#DCE9E4] bg-white shadow-[0_8px_30px_-18px_rgba(16,62,51,0.25)]">
+          <div className="border-b border-[#E8EFEB] px-5 py-4">
+            <div className="flex items-center justify-between">
+              <div><h3 className="font-semibold text-[#103E33]">Prévia da notificação</h3><p className="mt-0.5 text-xs text-[#647B72]">Como a mensagem pode aparecer no aparelho.</p></div>
+              <span className="rounded-full bg-[#E8F3F1] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#0F6B6B]">Prévia</span>
+            </div>
+          </div>
+          <div className="bg-[#F5F8F6] p-4 sm:p-5">
+            <div className="mx-auto max-w-[320px] rounded-[1.6rem] border-[5px] border-[#103E33] bg-white p-3 shadow-lg">
+              <div className="mb-3 flex items-center justify-between px-1 text-[10px] font-semibold text-[#557067]"><span>GERSEPA</span><span>Agora</span></div>
+              <div className="rounded-xl border border-[#E2EAE4] bg-white p-3">
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E8F3F1]"><Bell className="h-4 w-4 text-[#0F6B6B]" /></span>
+                  <span className="text-[11px] font-bold text-[#103E33]">GERSEPA</span>
+                  <span className="ml-auto text-[10px] text-[#84968F]">agora</span>
+                </div>
+                <p className="break-words text-sm font-bold text-[#103E33]">{title.trim() || "Título da notificação"}</p>
+                <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-[#526B61]">{body.trim() || "A mensagem que você escrever aparecerá aqui para os destinatários."}</p>
+                {imageUrl.trim() && <img src={imageUrl} alt="Imagem da notificação" className="mt-3 max-h-36 w-full rounded-lg border border-[#E2EAE4] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+                {link.trim() && <p className="mt-2 truncate text-[10px] font-semibold text-[#0F6B6B]">{link}</p>}
+              </div>
+            </div>
+          </div>
+          <div className="space-y-3 p-5">
+            <div className="flex items-center justify-between text-sm"><span className="text-[#647B72]">Público selecionado</span><strong className="text-[#103E33]">{targets.length} contas</strong></div>
+            <div className="flex items-center justify-between text-sm"><span className="text-[#647B72]">Com dispositivo ativo</span><strong className="text-[#103E33]">{eligible.length} contas</strong></div>
+            <div className="flex items-center justify-between text-sm"><span className="text-[#647B72]">Dispositivos registrados</span><strong className="text-[#103E33]">{devices}</strong></div>
+            <div className="rounded-xl bg-[#FBF8F1] p-3 text-xs leading-relaxed text-[#6B6A59]">O envio será direcionado somente às contas com dispositivo registrado e elegível para receber push.</div>
+          </div>
+        </div>
+      </aside>
       </div>
 
       {lastPush && (
-        <div role="status" className="rounded-xl border border-slate-200 bg-white p-4">
-          <h3 className="font-semibold text-slate-900">Resultado da última tentativa</h3>
-          <p className="mt-1 text-sm text-slate-600">
+        <div role="status" className="mt-5 rounded-2xl border border-[#DCE9E4] bg-white p-5 shadow-sm">
+          <h3 className="font-semibold text-[#103E33]">Resultado da última tentativa</h3>
+          <p className="mt-1 text-sm text-[#647B72]">
             {lastPush.sent} dispositivo(s) aceitos pelo Firebase · {lastPush.failed} falha(s) · {lastPush.unknown} conta(s) sem retorno confirmado
           </p>
         </div>
       )}
-    </div>
+    </div></div>
   );
 }
