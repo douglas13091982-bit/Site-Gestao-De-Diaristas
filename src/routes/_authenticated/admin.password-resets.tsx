@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/admin/password-resets")({
 });
 
 function onlyDigits(v: string) {
-  return v.replace(/\\D/g, "");
+  return v.replace(/\D/g, "");
 }
 
 function waLink(phone: string, message: string) {
