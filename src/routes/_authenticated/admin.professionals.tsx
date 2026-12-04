@@ -64,7 +64,17 @@ function ProsPage() {
   };
   const toggleSelection = (id: string) => setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
 
+  // Painel admin: dados sempre frescos. O padrão do site (router.tsx) não recarrega ao
+  // voltar para o app, então mudanças feitas em outro aparelho nunca apareciam no celular.
+  const LIVE = {
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
+    refetchInterval: 20_000,
+  } as const;
   const list = useQuery({
+    ...LIVE,
     queryKey: ["admin-pros"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -95,6 +105,7 @@ function ProsPage() {
   });
   const avatar = (p: Pro) => <div className="grid size-[60px] md:size-[52px] shrink-0 place-items-center overflow-hidden rounded-full bg-emerald-50 text-lg font-bold text-[#24614e] ring-1 ring-emerald-100">{p.profile_photo ? <img src={p.profile_photo} alt="" loading="lazy" className="size-full object-cover" onError={e=>{e.currentTarget.style.display="none";}}/> : (p.full_name ?? "P").split(" ").filter(Boolean).slice(0,2).map(n=>n[0]).join("").toUpperCase()}</div>;
   const balances = useQuery({
+    ...LIVE,
     queryKey: ["admin-pros-balances", pct],
     queryFn: async () => {
       const [bk, wd] = await Promise.all([
