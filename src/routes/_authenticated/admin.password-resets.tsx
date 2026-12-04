@@ -51,6 +51,22 @@ function PasswordResetsPage() {
   const genLink = useServerFn(generateResetLinkForRequest);
   const ignore = useServerFn(ignoreResetRequest);
 
+  const counts = useQuery({
+    queryKey: ["password-reset-request-counts"],
+    queryFn: async () => {
+      const statuses: Tab[] = ["pending", "sent", "ignored"];
+      const entries = await Promise.all(statuses.map(async (status) => {
+        const { count, error } = await supabase
+          .from("password_reset_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("status", status);
+        if (error) throw error;
+        return [status, count ?? 0] as const;
+      }));
+      return Object.fromEntries(entries) as Record<Tab, number>;
+    },
+  });
+
   const q = useQuery({
     queryKey: ["password-reset-requests", tab],
     queryFn: async () => {
@@ -181,30 +197,25 @@ function PasswordResetsPage() {
         </section>
 
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#DCE9E4] bg-white p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#647B72]">Nesta categoria</span>
-              <UserRound className="h-4 w-4 text-[#0F6B6B]" />
-            </div>
-            <div className="mt-2 text-2xl font-bold tabular-nums text-[#103E33]">{q.isLoading ? "—" : q.data?.length ?? 0}</div>
-            <p className="mt-1 text-[11px] text-[#7A8D84]">{tabs.find((item) => item.id === tab)?.label} para consultar</p>
-          </div>
-          <div className="rounded-2xl border border-[#DCE9E4] bg-white p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#647B72]">Atendimento</span>
-              <MessageCircle className="h-4 w-4 text-[#0F6B6B]" />
-            </div>
-            <div className="mt-2 text-lg font-bold text-[#103E33]">WhatsApp</div>
-            <p className="mt-1 text-[11px] text-[#7A8D84]">Envie o link direto para a pessoa</p>
-          </div>
-          <div className="rounded-2xl border border-[#DCE9E4] bg-white p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#647B72]">Validade do acesso</span>
-              <ShieldCheck className="h-4 w-4 text-[#0F6B6B]" />
-            </div>
-            <div className="mt-2 text-lg font-bold text-[#103E33]">1 hora</div>
-            <p className="mt-1 text-[11px] text-[#7A8D84]">Cada novo link invalida o anterior</p>
-          </div>
+          {tabs.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={`rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm ${tab === id ? "border-[#9CCBC0] bg-[#F0F7F4]" : "border-[#DCE9E4] bg-white hover:border-[#B9D8CF]"}`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-[#647B72]">{label}</span>
+                <Icon className="h-4 w-4 text-[#0F6B6B]" />
+              </div>
+              <div className="mt-2 text-2xl font-bold tabular-nums text-[#103E33]">
+                {counts.isLoading ? "—" : counts.data?.[id] ?? 0}
+              </div>
+              <p className="mt-1 text-[11px] text-[#7A8D84]">
+                {id === "pending" ? "Aguardando atendimento" : id === "sent" ? "Links já encaminhados" : "Fora da fila de atendimento"}
+              </p>
+            </button>
+          ))}
         </section>
 
         <section className="overflow-hidden rounded-2xl border border-[#E2EAE4] bg-white shadow-[0_8px_30px_-22px_rgba(16,62,51,0.25)]">
