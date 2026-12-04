@@ -119,12 +119,13 @@ function ProsPage() {
   const avatar = (p: Pro) => <div className="grid size-[60px] md:size-[52px] shrink-0 place-items-center overflow-hidden rounded-full bg-emerald-50 text-lg font-bold text-[#24614e] ring-1 ring-emerald-100">{p.profile_photo ? <img src={p.profile_photo} alt="" loading="lazy" className="size-full object-cover" onError={e=>{e.currentTarget.style.display="none";}}/> : (p.full_name ?? "P").split(" ").filter(Boolean).slice(0,2).map(n=>n[0]).join("").toUpperCase()}</div>;
   const balances = useQuery({
     ...LIVE,
+    enabled: pct !== null,
     queryKey: ["admin-pros-balances", pct],
     queryFn: async () => {
       const [bk, wd] = await Promise.all([
         supabase
           .from("bookings")
-          .select("professional_id,total_price,status,payment_status")
+          .select("professional_id,total_price,status,payment_status,commission_pct")
           .eq("status", "completed")
           .eq("payment_status", "paid"),
         supabase
@@ -136,7 +137,7 @@ function ProsPage() {
       const map = new Map<string, number>();
       for (const r of bk.data ?? []) {
         if (!r.professional_id) continue;
-        map.set(r.professional_id, (map.get(r.professional_id) ?? 0) + computePayout(r.total_price, pct));
+        map.set(r.professional_id, (map.get(r.professional_id) ?? 0) + computePayout(r.total_price, r.commission_pct ?? pct));
       }
       for (const w of wd.data ?? []) {
         if (!w.professional_id) continue;

@@ -14,9 +14,9 @@ function FinancePage() {
   const revenue=d?.revenue??0;
   const commission=d?.commission??0;
   const payout=revenue-commission;
-  const pct=d?.commissionPct??20;
+  const pct=d?.commissionPct??Number.NaN;
   const share=Math.max(0,Math.min(100,Number.isFinite(pct)?pct:0));
-  const ready=!!d&&!s.isError;
+  const ready=!!d&&!s.isError&&Number.isFinite(pct);
   const currency=(n:number)=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const fmt=(n:number)=>!ready?"—":show?currency(n):"R$ •••••";
   const metrics=[{name:"Receita bruta",value:revenue,Icon:Wallet,desc:"Total dos serviços concluídos",gold:false},{name:"Receita da Gersepa",value:commission,Icon:TrendingUp,desc:"Comissão da plataforma",gold:true},{name:"Repasse às diaristas",value:payout,Icon:Users,desc:"Valor destinado às profissionais",gold:false}];

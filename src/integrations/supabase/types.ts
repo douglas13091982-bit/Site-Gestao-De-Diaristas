@@ -174,6 +174,7 @@ export type Database = {
           booking_type: string
           city: string | null
           city_slug: string | null
+          commission_pct: number | null
           client_email: string | null
           client_id: string | null
           client_name: string | null
@@ -210,6 +211,7 @@ export type Database = {
           booking_type?: string
           city?: string | null
           city_slug?: string | null
+          commission_pct?: number | null
           client_email?: string | null
           client_id?: string | null
           client_name?: string | null
@@ -245,6 +247,7 @@ export type Database = {
           booking_type?: string
           city?: string | null
           city_slug?: string | null
+          commission_pct?: number | null
           client_email?: string | null
           client_id?: string | null
           client_name?: string | null
@@ -1054,6 +1057,7 @@ export type Database = {
       get_admin_dashboard_totals: {
         Args: Record<PropertyKey, never>
         Returns: {
+          commission_amount: number
           commission_base: number
           commission_since: string
           revenue: number

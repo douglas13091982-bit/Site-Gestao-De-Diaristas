@@ -1,3 +1,11 @@
+/** Lê a comissão (0 a 100) de app_settings; sem valor válido retorna null (nunca assume um padrão). */
+function parseCommissionPct(raw: unknown): number | null {
+  const s = String(raw ?? "").trim();
+  if (!/^(\d+(\.\d+)?|\.\d+)$/.test(s)) return null;
+  const n = Number(s);
+  return n >= 0 && n <= 100 ? n : null;
+}
+
 /**
  * Notifica TODOS os administradores quando um agendamento é pago/concretizado.
  * - Cria linha em `notifications` (in-app) para cada admin
@@ -107,9 +115,9 @@ export async function broadcastNewBookingPush(bookingId: number) {
     .select("setting_value")
     .eq("setting_key", "commission_percentage")
     .maybeSingle();
-  const pct = Number(setting?.setting_value ?? 20) || 20;
+  const pct = parseCommissionPct(setting?.setting_value);
   const total = Number(booking.total_price ?? 0);
-  const payout = total * (1 - pct / 100);
+  const payout = pct === null ? 0 : Math.round(total * (100 - pct)) / 100;
   const payoutStr = payout > 0 ? payout.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "";
   const title = "Novo pedido disponível!";
   const parts = [
@@ -157,7 +165,7 @@ export async function notifyProfessionalBookingConfirmed(bookingId: number) {
 
   const { data: booking } = await supabaseAdmin
     .from("bookings")
-    .select("id, professional_id, service_type, city, booking_date, start_time, total_price")
+    .select("id, professional_id, service_type, city, booking_date, start_time, total_price, commission_pct")
     .eq("id", bookingId)
     .maybeSingle();
   if (!booking || !booking.professional_id) return { sent: 0, failed: 0, error: "sem profissional" };
@@ -171,9 +179,9 @@ export async function notifyProfessionalBookingConfirmed(bookingId: number) {
     .select("setting_value")
     .eq("setting_key", "commission_percentage")
     .maybeSingle();
-  const pct = Number(setting?.setting_value ?? 20) || 20;
+  const pct = booking.commission_pct ?? parseCommissionPct(setting?.setting_value);
   const total = Number(booking.total_price ?? 0);
-  const payout = total * (1 - pct / 100);
+  const payout = pct === null ? 0 : Math.round(total * (100 - pct)) / 100;
   const payoutStr = payout > 0 ? payout.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "";
   const title = "Novo agendamento confirmado!";
   const parts = [

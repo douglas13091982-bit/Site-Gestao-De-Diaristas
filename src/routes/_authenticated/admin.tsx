@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { type DashboardModule } from "@/components/DashboardModuleGrid";
 import { AdminBookingAlarmProvider } from "@/components/AdminBookingAlarm";
 import { AdminLiveSync } from "@/components/AdminLiveSync";
+import { computeCommission } from "@/hooks/use-commission";
 import "@/styles/admin-responsive.css";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -377,13 +378,15 @@ export function useAdminStats() {
       const [users, pros, bookings, reviews, commissionSetting] = await Promise.all([
         supabase.from("profiles").select("*", { count: "exact", head: true }),
         supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "professional"),
-        supabase.from("bookings").select("id,status,total_price"),
+        supabase.from("bookings").select("id,status,total_price,payment_status,commission_pct"),
         supabase.from("reviews").select("rating"),
         supabase.from("app_settings").select("setting_value").eq("setting_key", "commission_percentage").maybeSingle(),
       ]);
       const bks = bookings.data ?? [];
-      const revenue = bks.filter(b => b.status === "completed").reduce((s, b) => s + Number(b.total_price ?? 0), 0);
-      const pct = Number(commissionSetting.data?.setting_value ?? 20);
+      const paidDone = bks.filter(b => b.status === "completed" && b.payment_status === "paid");
+      const revenue = paidDone.reduce((s, b) => s + Number(b.total_price ?? 0), 0);
+      const rawPct = String(commissionSetting.data?.setting_value ?? "").trim();
+      const pct = /^(\d+(\.\d+)?|\.\d+)$/.test(rawPct) && Number(rawPct) <= 100 ? Number(rawPct) : null;
       const rs = reviews.data ?? [];
       const avg = rs.length ? rs.reduce((s, r) => s + r.rating, 0) / rs.length : 0;
       return {
@@ -391,7 +394,7 @@ export function useAdminStats() {
         totalPros: pros.count ?? 0,
         totalBookings: bks.length,
         revenue,
-        commission: revenue * (pct / 100),
+        commission: paidDone.reduce((s, b) => s + computeCommission(b.total_price, b.commission_pct ?? pct), 0),
         commissionPct: pct,
         reviews: rs.length,
         pending: bks.filter(b => b.status === "pending").length,
