@@ -381,7 +381,7 @@ export function useAdminStats() {
     queryFn: async () => {
       const [users, pros, bookings, reviews, commissionSetting] = await Promise.all([
         supabase.from("profiles").select("*", { count: "exact", head: true }),
-        supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "professional"),
+        supabase.from("profiles").select("*", { count: "exact", head: true }).eq("is_professional", true),
         supabase.from("bookings").select("id,status,total_price,payment_status,commission_pct"),
         supabase.from("reviews").select("rating"),
         supabase.from("app_settings").select("setting_value").eq("setting_key", "commission_percentage").maybeSingle(),
