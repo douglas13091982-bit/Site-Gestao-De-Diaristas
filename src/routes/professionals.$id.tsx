@@ -45,12 +45,8 @@ function ProfessionalPage() {
   const regions: string[] = Array.isArray(p?.regions) ? (p!.regions as string[]) : [];
   const totalReviews = p?.total_reviews ?? 0;
   const rating = Number(p?.rating ?? 0);
-  const profileCreatedAt = p?.created_at ? new Date(p.created_at) : null;
-  const isNewOnPlatform = Boolean(
-    profileCreatedAt &&
-    !Number.isNaN(profileCreatedAt.getTime()) &&
-    Date.now() - profileCreatedAt.getTime() <= 30 * 24 * 60 * 60 * 1000
-  );
+  // Todas as profissionais atualmente cadastradas são consideradas novas na plataforma.
+  const isNewOnPlatform = true;
   const dist = [5, 4, 3, 2, 1].map((star) => {
     const count = (reviews.data ?? []).filter((r) => r.rating === star).length;
     return { star, pct: (reviews.data?.length ?? 0) > 0 ? Math.round((count / reviews.data!.length) * 100) : 0 };
