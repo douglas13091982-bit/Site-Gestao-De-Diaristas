@@ -105,17 +105,22 @@ function ProsPage() {
       const r = await rpc("whatsapp_validation_state", {p_id:p.id}); if (r.error) throw new Error(r.error.message); return [p.id, r.data as string] as const;
     })); return Object.fromEntries(entries);
   }});
-  // Fila: quem ainda não confirmou o WhatsApp vem primeiro, da mais recente para a mais antiga.
-  // As demais mantêm a ordem por nota. Antes de saber o estado do WhatsApp, mantém a ordem padrão.
+  // Fila: 1) cadastradas nos últimos 7 dias (sempre no topo, da mais recente para a mais antiga);
+  // 2) quem ainda tem pendência (WhatsApp ou perfil sem verificar), também da mais recente;
+  // 3) as demais, na ordem por nota. Antes de saber o estado do WhatsApp, só usa a data.
   const all = (() => {
     const rows = list.data ?? [];
-    if (!verified.isSuccess) return rows;
-    const pendente = (p: Pro) => verified.data?.[p.id] !== "verified";
     const time = (p: Pro) => (p.created_at ? Date.parse(p.created_at) || 0 : 0);
+    const recentSince = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const rank = (p: Pro) => {
+      if (time(p) >= recentSince) return 0;
+      if (verified.isSuccess && (verified.data?.[p.id] !== "verified" || !p.is_verified)) return 1;
+      return 2;
+    };
     return [...rows].sort((a, b) => {
-      const pa = pendente(a), pb = pendente(b);
-      if (pa !== pb) return pa ? -1 : 1;
-      return pa ? time(b) - time(a) : 0;
+      const ra = rank(a), rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      return ra === 2 ? 0 : time(b) - time(a);
     });
   })();
   const filtered = all.filter(p => {
