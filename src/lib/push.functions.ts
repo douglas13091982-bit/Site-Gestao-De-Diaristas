@@ -246,7 +246,14 @@ export const notifyAdminsNewProfessional = createServerFn({ method: "POST" }).ha
     const stale: string[] = [];
     await Promise.all(
       (subs ?? []).map(async (s) => {
-        const r = await sendFcmMessage({ token: s.endpoint, title: NEW_PRO_TITLE, body, link });
+        const r = await sendFcmMessage({
+          token: s.endpoint,
+          title: NEW_PRO_TITLE,
+          body,
+          link,
+          // Com o app aberto, só mostra a notificação nativa do sistema se a mensagem pedir.
+          data: { systemNotification: "true", tag: `nova-diarista-${p.name}` },
+        });
         if (r.ok) sent++;
         else {
           failed++;
