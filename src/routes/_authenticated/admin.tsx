@@ -11,7 +11,7 @@ import {
  LayoutDashboard, Users, Briefcase, Calendar, DollarSign,
   BarChart3, Palette, Settings as SettingsIcon, ShieldCheck, LogOut,
   ChevronDown, ChevronRight, MapPin, Tag, Package, Bell, Ban, Webhook, Wallet, KeyRound,
-  X, Smartphone, Search, ArrowLeft, PanelLeftClose, PanelLeftOpen, UserRound,
+  X, Smartphone, Search, ArrowLeft, PanelLeftClose, PanelLeftOpen, UserRound, Globe,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -287,6 +287,19 @@ function AdminLayout() {
                   return <li key={to} className="min-w-0">{to==="/admin"?<button type="button" className={style} onClick={()=>{setShowOverview(true); window.scrollTo(0,0);}}>{content}</button>:<Link to={to} className={style}>{content}</Link>}</li>;
                 })}
               </ul>{!visibleModules.length&&<p className="py-4 text-center text-sm text-[#536b5f]">Nenhum módulo encontrado.</p>}</nav>
+              <section aria-label="Acesso rápido" className="border-t border-[#dce4dc] pt-3">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#536b5f]">Acesso rápido</p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link to="/" className="flex min-h-[88px] min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-2 py-3 text-center shadow-sm transition hover:border-[#559773] focus-visible:outline-2 focus-visible:outline-[#17604b] motion-safe:active:scale-[.97]">
+                    <span className="grid size-10 place-items-center rounded-xl bg-[#eaf2e9] text-[#24614e]"><Globe className="size-5" aria-hidden="true"/></span>
+                    <span className="text-xs font-semibold leading-tight text-[#263c33]">Voltar ao site</span>
+                  </Link>
+                  <button type="button" onClick={handleSignOut} className="flex min-h-[88px] min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-[#eadbd7] bg-white px-2 py-3 text-center shadow-sm transition hover:border-[#c58d82] focus-visible:outline-2 focus-visible:outline-[#a65b50] motion-safe:active:scale-[.97]">
+                    <span className="grid size-10 place-items-center rounded-xl bg-[#f8ece9] text-[#a65b50]"><LogOut className="size-5" aria-hidden="true"/></span>
+                    <span className="text-xs font-semibold leading-tight text-[#8f5148]">Sair da conta</span>
+                  </button>
+                </div>
+              </section>
             </div>
           )}
           {isHome && showOverview && <div className="px-4 pt-3 lg:hidden"><button type="button" onClick={()=>{setShowOverview(false); window.scrollTo(0,0);}} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-3 text-sm font-semibold text-[#24614e]"><ArrowLeft className="size-4"/>Voltar ao menu</button></div>}
