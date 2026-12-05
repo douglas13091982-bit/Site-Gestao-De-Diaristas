@@ -7,6 +7,7 @@ import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 import { MobileAppShell, MobileBottomSpacer } from "@/components/MobileAppShell";
 import { AppInstallProvider } from "@/components/AppInstallProvider";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { WhatsAppFloatingButton } from "@/components/WhatsAppFloatingButton";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { registerAppServiceWorker } from "@/lib/register-sw";
 import appCss from "../styles.css?url";
@@ -200,6 +201,7 @@ function RootComponent() {
           <MobileBottomSpacer />
           <MobileAppShell />
           <InstallPrompt />
+          <WhatsAppFloatingButton />
         </AppInstallProvider>
         <NotificationPrompt />
         <Toaster position="top-right" richColors />
