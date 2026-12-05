@@ -174,11 +174,11 @@ export type Database = {
           booking_type: string
           city: string | null
           city_slug: string | null
-          commission_pct: number | null
           client_email: string | null
           client_id: string | null
           client_name: string | null
           client_phone: string | null
+          commission_pct: number | null
           created_at: string
           dashboard_completed_at: string | null
           duration_hours: number | null
@@ -211,11 +211,11 @@ export type Database = {
           booking_type?: string
           city?: string | null
           city_slug?: string | null
-          commission_pct?: number | null
           client_email?: string | null
           client_id?: string | null
           client_name?: string | null
           client_phone?: string | null
+          commission_pct?: number | null
           created_at?: string
           dashboard_completed_at?: string | null
           duration_hours?: number | null
@@ -247,11 +247,11 @@ export type Database = {
           booking_type?: string
           city?: string | null
           city_slug?: string | null
-          commission_pct?: number | null
           client_email?: string | null
           client_id?: string | null
           client_name?: string | null
           client_phone?: string | null
+          commission_pct?: number | null
           created_at?: string
           dashboard_completed_at?: string | null
           duration_hours?: number | null
@@ -1046,13 +1046,17 @@ export type Database = {
       }
     }
     Functions: {
-      respond_to_booking_offer: {
-        Args: { p_offer_id: number; p_status: string }
-        Returns: undefined
-      }
       cancel_professional_booking: {
         Args: { booking_id: number }
         Returns: string
+      }
+      commission_pct_or_null: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      current_commission_pct: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       get_admin_dashboard_totals: {
         Args: Record<PropertyKey, never>
@@ -1140,6 +1144,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      professional_has_booking_conflict: {
+        Args: {
+          excluded_booking: number
+          professional: string
+          service_date: string
+          service_hours: number
+          service_start: string
+        }
+        Returns: boolean
+      }
       recalc_professional_rating: { Args: { _pro: string }; Returns: undefined }
       register_professional_city: {
         Args: { p_name: string; p_slug: string; p_state: string }
@@ -1148,6 +1162,10 @@ export type Database = {
       reset_admin_dashboard_metric: {
         Args: { metric: string }
         Returns: string
+      }
+      respond_to_booking_offer: {
+        Args: { p_offer_id: number; p_status: string }
+        Returns: undefined
       }
       whatsapp_manual_config: { Args: { p_phone?: string }; Returns: string }
       whatsapp_manual_confirm: {
