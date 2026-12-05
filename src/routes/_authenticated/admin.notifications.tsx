@@ -360,6 +360,52 @@ function AdminNotifications() {
   );
 }
 
+type EmailModel = { id: string; label: string; subject: string; message: string; buttonText: string; buttonUrl: string };
+
+// Modelos prontos: ao escolher, preenchem assunto, mensagem e botão (tudo continua editável).
+const EMAIL_MODELS: EmailModel[] = [
+  {
+    id: "diarista-refazer",
+    label: "Diarista: refazer cadastro",
+    subject: "Refaça seu cadastro de diarista na Gersepa",
+    message: "Olá!\n\nSeu cadastro de diarista na Gersepa Solutions não pôde ser concluído, pois o número de WhatsApp informado estava incorreto.\n\nPara aparecer para os clientes e receber pedidos de limpeza, é só refazer o cadastro com o número certo. Leva poucos minutos.\n\nQualquer dúvida, responda este e-mail.",
+    buttonText: "Refazer meu cadastro",
+    buttonUrl: "https://gersepa.com.br/cadastro?tipo=professional",
+  },
+  {
+    id: "cliente-refazer",
+    label: "Cliente: refazer cadastro",
+    subject: "Refaça seu cadastro na Gersepa",
+    message: "Olá!\n\nSeu cadastro na Gersepa Solutions não foi concluído e, por isso, ainda não conseguimos liberar o agendamento da sua limpeza.\n\nÉ só refazer o cadastro, de forma rápida e segura, e escolher a profissional ideal para a sua casa ou empresa.\n\nQualquer dúvida, responda este e-mail.",
+    buttonText: "Refazer meu cadastro",
+    buttonUrl: "https://gersepa.com.br/cadastro?tipo=client",
+  },
+  {
+    id: "diarista-concluir",
+    label: "Diarista: concluir perfil",
+    subject: "Falta pouco para você aparecer na Gersepa",
+    message: "Olá!\n\nVimos que seu cadastro de diarista ainda está incompleto. Para aparecer para os clientes, confirme seu WhatsApp e complete seu perfil com foto, regiões atendidas e chave Pix.\n\nÉ rápido, e logo depois nossa equipe libera seu perfil.",
+    buttonText: "Completar meu perfil",
+    buttonUrl: "https://gersepa.com.br/pro/profile",
+  },
+  {
+    id: "diarista-aprovada",
+    label: "Diarista: perfil aprovado",
+    subject: "Seu perfil foi aprovado na Gersepa!",
+    message: "Olá!\n\nBoas notícias: seu perfil de diarista foi verificado e já aparece para os clientes na Gersepa Solutions.\n\nMantenha sua agenda atualizada para receber mais pedidos. Bem-vinda!",
+    buttonText: "Acessar minha área",
+    buttonUrl: "https://gersepa.com.br/pro",
+  },
+  {
+    id: "comunicado",
+    label: "Comunicado geral",
+    subject: "Comunicado importante da Gersepa",
+    message: "Olá!\n\nEscreva aqui o seu comunicado.",
+    buttonText: "",
+    buttonUrl: "",
+  },
+];
+
 type EmailRecipient = { id: string; full_name: string | null; email: string | null; is_professional: boolean; devices: number };
 
 function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; loading: boolean }) {
@@ -418,6 +464,7 @@ function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; 
           </div>
           {mode === "selected" && <div className="mb-5 overflow-hidden rounded-xl border border-[#DCE9E4]"><div className="border-b border-[#E2EAE4] bg-[#F7FAF8] p-3"><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#82968D]"/><Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Buscar diarista ou e-mail..." className="pl-9"/></div></div><div className="max-h-64 divide-y divide-[#EEF2EF] overflow-y-auto">{filtered.map((r) => <label key={r.id} className="flex cursor-pointer items-center gap-3 px-3 py-3 hover:bg-[#F7FAF8]"><input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} className="size-4 accent-[#0F6B6B]"/><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-[#253D34]">{r.full_name || "Diarista"}</span><span className="block truncate text-xs text-[#647B72]">{r.email}</span></span></label>)}{!filtered.length && <p className="p-4 text-center text-sm text-[#647B72]">Nenhuma diarista com e-mail encontrada.</p>}</div></div>}
           {mode === "paste" && <div className="mb-5"><label className="mb-1 block text-xs font-semibold text-[#35584F]">E-mails (um por linha, ou separados por vírgula)</label><textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={5} placeholder="maria@gmail.com, joana@gmail.com" className="w-full resize-y rounded-xl border border-[#DCE9E4] bg-white px-3.5 py-3 font-mono text-xs text-[#103E33] outline-none focus:border-[#0F6B6B] focus:ring-2 focus:ring-[#0F6B6B]/10"/><p className="mt-1 text-xs text-[#647B72]">{pastedEmails.length} e-mail(s) válido(s) reconhecido(s). Cada pessoa recebe o e-mail individualmente.</p></div>}
+          <div className="mb-4"><label className="mb-2 block text-xs font-semibold text-[#35584F]">Modelos prontos</label><div className="flex flex-wrap gap-2">{EMAIL_MODELS.map((m) => <button key={m.id} type="button" onClick={() => { setSubject(m.subject); setMessage(m.message); setButtonText(m.buttonText); setButtonUrl(m.buttonUrl); }} className="rounded-full border border-[#DCE9E4] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F6B6B] hover:bg-[#E8F3F1]">{m.label}</button>)}</div><p className="mt-1.5 text-xs text-[#647B72]">Clique em um modelo para preencher o e-mail. Você pode editar tudo antes de enviar.</p></div>
           <label className="mb-1 block text-xs font-semibold text-[#35584F]">Assunto do e-mail</label><Input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={180} placeholder="Ex.: Comunicado importante — GERSEPA" className="mb-4 rounded-xl border-[#DCE9E4]"/>
           <label className="mb-1 block text-xs font-semibold text-[#35584F]">Mensagem</label><textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={9} placeholder="Escreva aqui o comunicado que será enviado..." className="w-full resize-y rounded-xl border border-[#DCE9E4] bg-white px-3.5 py-3 text-sm text-[#103E33] outline-none focus:border-[#0F6B6B] focus:ring-2 focus:ring-[#0F6B6B]/10"/>
           <div className="mt-4 grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-xs font-semibold text-[#35584F]">Texto do botão (opcional)</label><Input value={buttonText} onChange={(e) => setButtonText(e.target.value)} maxLength={40} placeholder="Ex.: Refazer meu cadastro" className="rounded-xl border-[#DCE9E4]"/></div><div><label className="mb-1 block text-xs font-semibold text-[#35584F]">Link do botão</label><Input value={buttonUrl} onChange={(e) => setButtonUrl(e.target.value)} placeholder="https://gersepa.com.br/cadastro" className="rounded-xl border-[#DCE9E4]"/></div></div>
