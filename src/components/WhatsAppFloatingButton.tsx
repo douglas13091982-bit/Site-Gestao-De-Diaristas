@@ -33,8 +33,8 @@ export function WhatsAppFloatingButton() {
     },
   });
 
-  // O painel administrativo tem o próprio atendimento; o botão é para o público do site.
-  if (pathname.startsWith("/admin")) return null;
+  // O botão flutuante de WhatsApp deve aparecer exclusivamente na página inicial pública.
+  if (pathname !== "/") return null;
   if (!settings.data?.enabled || !settings.data.phone) return null;
 
   const message = "Olá! Vim pelo site da Gersepa Solutions e gostaria de ajuda.";
