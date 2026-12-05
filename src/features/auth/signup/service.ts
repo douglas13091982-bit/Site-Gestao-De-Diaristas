@@ -76,6 +76,15 @@ function availabilityRows(userId: string, availability: AvailabilityMap) {
     }));
 }
 
+async function notifyAdmins(stage: string) {
+  try {
+    const { notifyAdminsNewProfessional } = await import("@/lib/push.functions");
+    await notifyAdminsNewProfessional();
+  } catch (e) {
+    console.warn(`[signup] aviso aos administradores falhou (${stage})`, e);
+  }
+}
+
 export async function submitSignup(payload: SignupPayload) {
   const redirectSuffix = payload.tipo === "professional" ? "pro" : "cliente";
   const fullName = sanitizeText(payload.fullName, { maxLength: 120, collapseWhitespace: true });
@@ -95,6 +104,9 @@ export async function submitSignup(payload: SignupPayload) {
   if (error) throw error;
   const userId = signUp.user?.id;
   if (!userId) return;
+
+  // Avisa os administradores já na criação da conta, antes dos passos que podem falhar (foto, perfil…).
+  if (payload.tipo === "professional") void notifyAdmins("conta criada");
 
   const base = { full_name: fullName, phone, city };
 
@@ -146,11 +158,6 @@ export async function submitSignup(payload: SignupPayload) {
     if (av.error) throw new Error("Não foi possível salvar a agenda: " + av.error.message);
   }
 
-  // Avisa os administradores (push + painel). Nunca bloqueia nem quebra o cadastro.
-  try {
-    const { notifyAdminsNewProfessional } = await import("@/lib/push.functions");
-    await notifyAdminsNewProfessional();
-  } catch (e) {
-    console.warn("[signup] aviso aos administradores falhou", e);
-  }
+  // Reforço no fim do cadastro (não repete quem já foi avisado). Nunca bloqueia nem quebra o cadastro.
+  await notifyAdmins("fim do cadastro");
 }

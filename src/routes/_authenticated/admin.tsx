@@ -147,6 +147,10 @@ function AdminLayout() {
   const [moduleSearch, setModuleSearch] = useState("");
   const [showOverview, setShowOverview] = useState(false);
   useEffect(() => { setShowOverview(false); }, [pathname]);
+  // Recupera aviso de diarista que criou a conta mas não terminou o cadastro (idempotente).
+  useEffect(() => {
+    import("@/lib/push.functions").then((m) => m.notifyAdminsNewProfessional()).catch(() => {});
+  }, []);
   const visibleModules = MOBILE_MODULES.filter(m => normalizeModule(m.label).includes(normalizeModule(moduleSearch.trim())));
   const badges = useAdminBadges();
   useEffect(() => {
