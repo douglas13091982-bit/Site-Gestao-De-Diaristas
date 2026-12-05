@@ -195,62 +195,58 @@ export const notifyAdminsWithdrawalRequest = createServerFn({ method: "POST" })
   });
 
 /**
- * Avisa TODOS os administradores quando uma diarista conclui o cadastro.
+ * Avisa TODOS os administradores quando uma diarista cria a conta.
  * - Registra em `notifications` (aparece no painel)
  * - Envia push (FCM) para os aparelhos dos administradores
- * Só vale para a própria conta logada, e não repete o aviso da mesma diarista em 24 h.
+ *
+ * Não exige login: o aviso precisa sair mesmo se o cadastro parar no meio (falha no envio da foto,
+ * e-mail ainda não confirmado, aba fechada…). A função não recebe dados do cliente: ela só procura
+ * diaristas criadas nas últimas 36 h que ainda não foram avisadas, então chamar várias vezes é seguro.
  */
-export const notifyAdminsNewProfessional = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { sendFcmMessage } = await import("./fcm.server");
+const NEW_PRO_TITLE = "Nova diarista cadastrada";
+const NEW_PRO_WINDOW_MS = 36 * 60 * 60 * 1000;
 
-    const { data: pro } = await supabaseAdmin
-      .from("profiles")
-      .select("full_name, city, is_professional")
-      .eq("id", context.userId)
-      .maybeSingle();
-    if (!pro?.is_professional) return { sent: 0, failed: 0, skipped: "not professional" };
+export const notifyAdminsNewProfessional = createServerFn({ method: "POST" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { sendFcmMessage } = await import("./fcm.server");
 
-    const { data: admins } = await supabaseAdmin
-      .from("user_roles")
-      .select("user_id")
-      .eq("role", "admin");
-    const adminIds = Array.from(new Set((admins ?? []).map((a) => a.user_id).filter(Boolean))) as string[];
-    if (adminIds.length === 0) return { sent: 0, failed: 0 };
+  const since = new Date(Date.now() - NEW_PRO_WINDOW_MS).toISOString();
+  const { data: pros } = await supabaseAdmin
+    .from("profiles")
+    .select("full_name, city")
+    .eq("is_professional", true)
+    .gte("created_at", since);
+  if (!pros || pros.length === 0) return { sent: 0, failed: 0, skipped: "no new professional" };
 
-    const title = "Nova diarista cadastrada";
-    const body = [pro.full_name ?? "Diarista", pro.city].filter(Boolean).join(" • ");
-    const link = "/admin/professionals";
+  const { data: admins } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin");
+  const adminIds = Array.from(new Set((admins ?? []).map((a) => a.user_id).filter(Boolean))) as string[];
+  if (adminIds.length === 0) return { sent: 0, failed: 0 };
 
-    // Evita aviso duplicado (ex.: o cadastro ser concluído duas vezes).
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { data: dup } = await supabaseAdmin
-      .from("notifications")
-      .select("id")
-      .eq("title", title)
-      .eq("body", body)
-      .gte("created_at", since)
-      .limit(1);
-    if (dup && dup.length > 0) return { sent: 0, failed: 0, skipped: "duplicate" };
+  // Quem já foi avisado (o texto começa com o nome; a cidade pode entrar depois).
+  const { data: done } = await supabaseAdmin
+    .from("notifications")
+    .select("body")
+    .eq("title", NEW_PRO_TITLE)
+    .gte("created_at", since);
+  const already = (done ?? []).map((n) => n.body ?? "");
 
-    await supabaseAdmin.from("notifications").insert(
-      adminIds.map((uid) => ({ user_id: uid, title, body, link })),
-    );
+  const fresh = pros
+    .map((p) => ({ name: (p.full_name ?? "").trim() || "Diarista", city: p.city }))
+    .filter((p) => !already.some((b) => b.startsWith(p.name)));
+  if (fresh.length === 0) return { sent: 0, failed: 0, skipped: "already notified" };
 
-    const { data: subs } = await supabaseAdmin
-      .from("push_subscriptions")
-      .select("endpoint")
-      .in("user_id", adminIds);
-    if (!subs || subs.length === 0) return { sent: 0, failed: 0 };
+  const link = "/admin/professionals";
+  let sent = 0;
+  let failed = 0;
+  for (const p of fresh) {
+    const body = [p.name, p.city].filter(Boolean).join(" • ");
+    await supabaseAdmin.from("notifications").insert(adminIds.map((uid) => ({ user_id: uid, title: NEW_PRO_TITLE, body, link })));
 
-    let sent = 0;
-    let failed = 0;
+    const { data: subs } = await supabaseAdmin.from("push_subscriptions").select("endpoint").in("user_id", adminIds);
     const stale: string[] = [];
     await Promise.all(
-      subs.map(async (s) => {
-        const r = await sendFcmMessage({ token: s.endpoint, title, body, link });
+      (subs ?? []).map(async (s) => {
+        const r = await sendFcmMessage({ token: s.endpoint, title: NEW_PRO_TITLE, body, link });
         if (r.ok) sent++;
         else {
           failed++;
@@ -258,11 +254,10 @@ export const notifyAdminsNewProfessional = createServerFn({ method: "POST" })
         }
       }),
     );
-    if (stale.length) {
-      await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
-    }
-    return { sent, failed };
-  });
+    if (stale.length) await supabaseAdmin.from("push_subscriptions").delete().in("endpoint", stale);
+  }
+  return { sent, failed };
+});
 
 export const cancelPaidProfessionalBooking = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
