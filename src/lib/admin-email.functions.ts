@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
 // Remetente: o mesmo domínio já configurado no Lovable para os e-mails de login.
 const SITE_NAME = "Gersepa Solutions";
@@ -38,7 +40,7 @@ function buildHtml(subject: string, message: string) {
 </div></div></body></html>`;
 }
 
-async function requireAdmin(context: { supabase: { rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown }> }; userId: string }) {
+async function requireAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!isAdmin) throw new Error("Apenas administradores podem enviar e-mails.");
 }

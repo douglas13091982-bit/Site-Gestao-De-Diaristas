@@ -24,7 +24,7 @@ function AdminOverview() {
   const history = useQuery({
     queryKey: ["admin-dashboard-history"],
     queryFn: async () => {
-      const rows: {id:string; status:string; booking_date:string; total_price:number|null; payment_status:string|null; commission_pct:number|null}[] = [];
+      const rows: {id:number; status:string; booking_date:string|null; total_price:number|null; payment_status:string|null; commission_pct:number|null}[] = [];
       for (let offset=0;;offset+=500) {
         const {data,error}=await supabase.from("bookings").select("id,status,booking_date,total_price,payment_status,commission_pct").order("id").range(offset,offset+499);
         if(error) throw error;
@@ -78,7 +78,7 @@ function AdminOverview() {
 
   const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
   const today = ["year","month","day"].map(k=>parts.find(p=>p.type===k)?.value).join("-");
-  const rows = history.data?.filter(b=>period==="total" || (period==="today"?b.booking_date===today:b.booking_date.startsWith(today.slice(0,7)))) ?? [];
+  const rows = history.data?.filter(b=>period==="total" || (period==="today"?b.booking_date===today:b.booking_date?.startsWith(today.slice(0,7)))) ?? [];
   const completed=rows.filter(b=>b.status.toLowerCase()==="completed"&&b.payment_status==="paid");
   const pending=rows.filter(b=>["pending","awaiting_payment"].includes(b.status.toLowerCase())).length;
   const other=rows.length-completed.length-pending;
@@ -86,7 +86,7 @@ function AdminOverview() {
   const revenue=period==="total"?totals.data?Number(totals.data.revenue):null:history.data?sum:null;
   const commission=period==="total"?totals.data?Number(totals.data.commission_amount):null:history.data&&d?completed.reduce((n,b)=>n+computeCommission(b.total_price,b.commission_pct??d.commissionPct),0):null;
   const daily=new Map<string,number>();
-  completed.forEach(b=>daily.set(b.booking_date,(daily.get(b.booking_date)??0)+Number(b.total_price??0)));
+  completed.forEach(b=>{ if (b.booking_date) daily.set(b.booking_date,(daily.get(b.booking_date)??0)+Number(b.total_price??0)); });
   const series=[...daily.entries()].sort(([a],[b])=>a.localeCompare(b)).slice(-30);
   const max=Math.max(1,...series.map(([,v])=>v));
   const ratio=rows.length?completed.length/rows.length:0;
