@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useMemo, useState } from "react";
-import { Bell, Send, Users, Briefcase, UserCheck, CheckSquare, Square, Loader2, Upload, X, Zap } from "lucide-react";
+import { Bell, Send, Users, Briefcase, UserCheck, CheckSquare, Square, Loader2, Upload, X, Zap, Mail, History, Search } from "lucide-react";
 import { listAdminPushRecipients, sendPushToUsers } from "@/lib/push.functions";
 import { PushNotificationButton } from "@/components/PushNotificationButton";
 
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/admin/notifications")({
 function AdminNotifications() {
   const qc = useQueryClient();
   const [lastPush, setLastPush] = useState<{ sent: number; failed: number; unknown: number } | null>(null);
+  const [activeTab, setActiveTab] = useState<"push" | "email">("push");
   const [audience, setAudience] = useState<Audience>("all");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -140,7 +141,14 @@ function AdminNotifications() {
 
   return (
     <div className="min-h-full bg-[#FBF8F1] p-4 md:p-8"><div className="mx-auto max-w-7xl">
-      <AdminPageHeader title="Notificações Push" subtitle="Envie notificações do sistema para clientes e diaristas com dispositivos registrados" />
+      <AdminPageHeader title="Central de Comunicações" subtitle="Gerencie notificações push e comunicados por e-mail para os usuários do GERSEPA." />
+
+      <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-[#DCE9E4] bg-white p-2 shadow-sm" role="tablist" aria-label="Tipo de comunicação">
+        <button type="button" role="tab" aria-selected={activeTab === "push"} onClick={() => setActiveTab("push")} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${activeTab === "push" ? "bg-[#103E33] text-white shadow-sm" : "text-[#46645A] hover:bg-[#F1F6F2]"}`}><Bell className="size-4"/> Notificações Push</button>
+        <button type="button" role="tab" aria-selected={activeTab === "email"} onClick={() => setActiveTab("email")} className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${activeTab === "email" ? "bg-[#103E33] text-white shadow-sm" : "text-[#46645A] hover:bg-[#F1F6F2]"}`}><Mail className="size-4"/> E-mails</button>
+      </div>
+
+      {activeTab === "push" ? (<>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DCE9E4] bg-[#103E33] p-5 text-white shadow-sm">
         <div>
@@ -346,6 +354,50 @@ function AdminNotifications() {
           </p>
         </div>
       )}
+      </>) : <EmailComposer recipients={(users.data ?? []).filter((u) => u.is_professional)} loading={users.isLoading} />}
     </div></div>
+  );
+}
+
+type EmailRecipient = { id: string; full_name: string | null; email: string | null; is_professional: boolean; devices: number };
+
+function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; loading: boolean }) {
+  const [mode, setMode] = useState<"all" | "selected">("all");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [searchTerm, setSearchTerm] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [showHistory, setShowHistory] = useState(false);
+  const eligible = recipients.filter((r) => !!r.email?.trim());
+  const targets = mode === "all" ? eligible : eligible.filter((r) => selected.has(r.id));
+  const filtered = eligible.filter((r) => (r.full_name ?? "").toLowerCase().includes(searchTerm.toLowerCase()) || (r.email ?? "").toLowerCase().includes(searchTerm.toLowerCase()));
+  const toggle = (id: string) => setSelected((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; });
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-[#DCE9E4] bg-white p-4"><div className="flex items-center justify-between text-xs text-[#647B72]"><span>Diaristas cadastradas</span><Users className="size-4"/></div><p className="mt-2 text-2xl font-bold text-[#103E33]">{loading ? "—" : recipients.length}</p></div>
+        <div className="rounded-2xl border border-[#DCE9E4] bg-white p-4"><div className="flex items-center justify-between text-xs text-[#647B72]"><span>Com e-mail</span><Mail className="size-4 text-[#0F6B6B]"/></div><p className="mt-2 text-2xl font-bold text-[#0F6B6B]">{loading ? "—" : eligible.length}</p></div>
+        <div className="rounded-2xl border border-[#DCE9E4] bg-white p-4"><div className="flex items-center justify-between text-xs text-[#647B72]"><span>Sem e-mail</span><UserCheck className="size-4"/></div><p className="mt-2 text-2xl font-bold text-[#103E33]">{loading ? "—" : recipients.length - eligible.length}</p></div>
+      </div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,.8fr)]">
+        <section className="min-w-0 rounded-2xl border border-[#E2EAE4] bg-white p-4 shadow-sm sm:p-6">
+          <div className="mb-5 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-[#E8F3F1]"><Mail className="size-5 text-[#0F6B6B]"/></span><div><h2 className="font-semibold text-[#103E33]">Novo e-mail</h2><p className="text-xs text-[#647B72]">Prepare um comunicado para as diaristas.</p></div></div>
+          <label className="mb-2 block text-xs font-semibold text-[#35584F]">Destinatários</label>
+          <div className="mb-4 grid gap-2 sm:grid-cols-2">
+            <button type="button" onClick={() => setMode("all")} className={`rounded-xl border p-3 text-left text-sm ${mode === "all" ? "border-[#0F6B6B] bg-[#E8F3F1] text-[#103E33]" : "border-[#DCE9E4] text-[#526B61]"}`}><span className="block font-semibold">Todas com e-mail</span><span className="mt-1 block text-xs opacity-75">{eligible.length} destinatárias</span></button>
+            <button type="button" onClick={() => setMode("selected")} className={`rounded-xl border p-3 text-left text-sm ${mode === "selected" ? "border-[#0F6B6B] bg-[#E8F3F1] text-[#103E33]" : "border-[#DCE9E4] text-[#526B61]"}`}><span className="block font-semibold">Selecionar pessoas</span><span className="mt-1 block text-xs opacity-75">{selected.size} selecionadas</span></button>
+          </div>
+          {mode === "selected" && <div className="mb-5 overflow-hidden rounded-xl border border-[#DCE9E4]"><div className="border-b border-[#E2EAE4] bg-[#F7FAF8] p-3"><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#82968D]"/><Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Buscar diarista ou e-mail..." className="pl-9"/></div></div><div className="max-h-64 divide-y divide-[#EEF2EF] overflow-y-auto">{filtered.map((r) => <label key={r.id} className="flex cursor-pointer items-center gap-3 px-3 py-3 hover:bg-[#F7FAF8]"><input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} className="size-4 accent-[#0F6B6B]"/><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-[#253D34]">{r.full_name || "Diarista"}</span><span className="block truncate text-xs text-[#647B72]">{r.email}</span></span></label>)}{!filtered.length && <p className="p-4 text-center text-sm text-[#647B72]">Nenhuma diarista com e-mail encontrada.</p>}</div></div>}
+          <label className="mb-1 block text-xs font-semibold text-[#35584F]">Assunto do e-mail</label><Input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={180} placeholder="Ex.: Comunicado importante — GERSEPA" className="mb-4 rounded-xl border-[#DCE9E4]"/>
+          <label className="mb-1 block text-xs font-semibold text-[#35584F]">Mensagem</label><textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={9} placeholder="Escreva aqui o comunicado que será enviado..." className="w-full resize-y rounded-xl border border-[#DCE9E4] bg-white px-3.5 py-3 text-sm text-[#103E33] outline-none focus:border-[#0F6B6B] focus:ring-2 focus:ring-[#0F6B6B]/10"/>
+          <div className="mt-5 rounded-xl border border-[#E8DDBF] bg-[#FBF8F1] p-3 text-xs leading-relaxed text-[#756744]"><strong>Configuração necessária:</strong> o painel já identifica os e-mails cadastrados, mas o disparo real depende da integração e validação de um serviço de envio (por exemplo, Resend) e da configuração do domínio remetente.</div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EFEB] pt-4"><span className="text-sm text-[#647B72]"><strong className="text-[#103E33]">{targets.length}</strong> destinatária(s) com e-mail</span><Button disabled className="rounded-xl bg-[#0F6B6B] text-white"><Send className="mr-2 size-4"/>Enviar e-mails</Button></div>
+        </section>
+        <aside className="space-y-4">
+          <section className="overflow-hidden rounded-2xl border border-[#DCE9E4] bg-white shadow-sm"><div className="border-b border-[#E8EFEB] px-4 py-3"><h3 className="font-semibold text-[#103E33]">Prévia do e-mail</h3><p className="mt-1 text-xs text-[#647B72]">Visualização aproximada para a destinatária.</p></div><div className="bg-[#F5F8F6] p-4"><div className="rounded-xl border border-[#E2EAE4] bg-white p-4 shadow-sm"><div className="mb-3 flex items-center gap-2 border-b border-[#E8EFEB] pb-3"><span className="grid size-8 place-items-center rounded-lg bg-[#103E33]"><Mail className="size-4 text-white"/></span><span className="font-bold tracking-wide text-[#103E33]">GERSEPA</span></div><p className="mb-3 text-xs text-[#82968D]">Comunicado para você</p><h4 className="mb-3 break-words font-bold text-[#103E33]">{subject || "Assunto do e-mail"}</h4><p className="min-h-24 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#526B61]">{message || "O conteúdo da sua mensagem aparecerá aqui."}</p><div className="mt-4 border-t border-[#E8EFEB] pt-3 text-xs text-[#647B72]">Equipe GERSEPA</div></div></div></section>
+          <section className="rounded-2xl border border-[#DCE9E4] bg-white p-4"><button type="button" onClick={() => setShowHistory(!showHistory)} className="flex w-full items-center justify-between text-left"><span className="flex items-center gap-2 font-semibold text-[#103E33]"><History className="size-4"/> Histórico de envios</span><span className="text-xs text-[#647B72]">{showHistory ? "Fechar" : "Consultar"}</span></button>{showHistory && <p className="mt-3 rounded-lg bg-[#F7FAF8] p-3 text-xs leading-relaxed text-[#647B72]">O histórico será habilitado junto com a integração do serviço de envio. Nenhum disparo foi realizado por esta prévia.</p>}</section>
+        </aside>
+      </div>
+    </div>
   );
 }
