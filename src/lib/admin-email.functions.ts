@@ -16,6 +16,9 @@ const sendSchema = z.object({
   emails: z.array(z.string().trim().toLowerCase().max(254)).min(1).max(MAX_RECIPIENTS),
   subject: z.string().trim().min(1).max(180),
   message: z.string().trim().min(1).max(5000),
+  // Botão opcional no e-mail (ex.: "Refazer meu cadastro"). Só aceita links https.
+  buttonText: z.string().trim().max(40).optional(),
+  buttonUrl: z.string().trim().url().max(500).refine((u) => u.startsWith("https://"), "O link do botão deve começar com https://").optional().or(z.literal("")),
 });
 
 function escapeHtml(value: string) {
@@ -29,15 +32,37 @@ function messageToHtml(message: string) {
     .replace(/\r?\n/g, "<br>");
 }
 
-function buildHtml(subject: string, message: string) {
-  return `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f5f8f6;font-family:Arial,Helvetica,sans-serif">
-<div style="max-width:560px;margin:0 auto;padding:24px 16px">
-<div style="background:#ffffff;border:1px solid #e2eae4;border-radius:14px;padding:24px">
-<div style="border-bottom:1px solid #e8efeb;padding-bottom:12px;margin-bottom:16px;font-weight:bold;letter-spacing:.5px;color:#103E33">GERSEPA</div>
-<h1 style="font-size:20px;line-height:1.3;color:#103E33;margin:0 0 14px">${escapeHtml(subject)}</h1>
-<div style="font-size:15px;line-height:1.6;color:#35584F">${messageToHtml(message)}</div>
-<div style="margin-top:22px;border-top:1px solid #e8efeb;padding-top:12px;font-size:12px;color:#647B72">Equipe ${SITE_NAME}</div>
-</div></div></body></html>`;
+const SITE_URL = "https://gersepa.com.br";
+const LOGO_URL = `${SITE_URL}/icons/icon-192.png`;
+
+/** E-mail com layout de tabelas e estilos inline (compatível com Gmail, Outlook e celular). */
+function buildHtml(subject: string, message: string, button?: { text: string; url: string }) {
+  const cta = button
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 4px"><tr><td style="background:#F07A1A;border-radius:12px"><a href="${escapeHtml(button.url)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:12px">${escapeHtml(button.text)}</a></td></tr></table>`
+    : "";
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;padding:0;background:#EEF3F0;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3F0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #DCE9E4">
+<tr><td style="background:#103E33;padding:26px 28px">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="padding-right:14px"><img src="${LOGO_URL}" width="48" height="48" alt="Gersepa" style="display:block;border-radius:12px;border:0"></td>
+<td style="color:#ffffff;font-size:20px;font-weight:bold;letter-spacing:.3px">Gersepa <span style="color:#F9B26B;font-weight:normal">Solutions</span></td>
+</tr></table></td></tr>
+<tr><td style="background:#F07A1A;height:4px;line-height:4px;font-size:0">&nbsp;</td></tr>
+<tr><td style="padding:32px 28px 12px">
+<h1 style="margin:0 0 18px;font-size:24px;line-height:1.3;color:#103E33">${escapeHtml(subject)}</h1>
+<div style="font-size:16px;line-height:1.7;color:#35584F">${messageToHtml(message)}</div>
+${cta}
+</td></tr>
+<tr><td style="padding:20px 28px 28px">
+<div style="border-top:1px solid #E2EAE4;padding-top:18px;font-size:14px;line-height:1.6;color:#35584F">Um abraço,<br><strong style="color:#103E33">Equipe ${SITE_NAME}</strong></div>
+</td></tr>
+<tr><td style="background:#F7FAF8;border-top:1px solid #E2EAE4;padding:18px 28px;text-align:center;font-size:12px;line-height:1.6;color:#647B72">
+<a href="${SITE_URL}" style="color:#0F6B6B;font-weight:bold;text-decoration:none">gersepa.com.br</a> · Limpeza profissional em Joinville<br>
+Você recebeu este e-mail porque tem uma conta ou cadastro na Gersepa Solutions.
+</td></tr>
+</table></td></tr></table></body></html>`;
 }
 
 async function requireAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
@@ -60,8 +85,9 @@ export const sendAdminEmailBroadcast = createServerFn({ method: "POST" })
     const invalid = data.emails.filter((e) => !EMAIL_RE.test(e));
     const { sendLovableEmail } = await import("@lovable.dev/email-js");
 
-    const html = buildHtml(data.subject, data.message);
-    const text = `${data.subject}\n\n${data.message}\n\nEquipe ${SITE_NAME}`;
+    const button = data.buttonText && data.buttonUrl ? { text: data.buttonText, url: data.buttonUrl } : undefined;
+    const html = buildHtml(data.subject, data.message, button);
+    const text = `${data.subject}\n\n${data.message}${button ? `\n\n${button.text}: ${button.url}` : ""}\n\nEquipe ${SITE_NAME}\n${SITE_URL}`;
     const batchId = crypto.randomUUID();
     const results: EmailSendResult[] = invalid.map((email) => ({ email, ok: false, error: "E-mail inválido" }));
 

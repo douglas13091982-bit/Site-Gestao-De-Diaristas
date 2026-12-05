@@ -360,6 +360,52 @@ function AdminNotifications() {
   );
 }
 
+type EmailModel = { id: string; label: string; subject: string; message: string; buttonText: string; buttonUrl: string };
+
+// Modelos prontos: ao escolher, preenchem assunto, mensagem e botão (tudo continua editável).
+const EMAIL_MODELS: EmailModel[] = [
+  {
+    id: "diarista-refazer",
+    label: "Diarista: refazer cadastro",
+    subject: "Refaça seu cadastro de diarista na Gersepa",
+    message: "Olá!\n\nSeu cadastro de diarista na Gersepa Solutions não pôde ser concluído, pois o número de WhatsApp informado estava incorreto.\n\nPara aparecer para os clientes e receber pedidos de limpeza, é só refazer o cadastro com o número certo. Leva poucos minutos.\n\nQualquer dúvida, responda este e-mail.",
+    buttonText: "Refazer meu cadastro",
+    buttonUrl: "https://gersepa.com.br/cadastro?tipo=professional",
+  },
+  {
+    id: "cliente-refazer",
+    label: "Cliente: refazer cadastro",
+    subject: "Refaça seu cadastro na Gersepa",
+    message: "Olá!\n\nSeu cadastro na Gersepa Solutions não foi concluído e, por isso, ainda não conseguimos liberar o agendamento da sua limpeza.\n\nÉ só refazer o cadastro, de forma rápida e segura, e escolher a profissional ideal para a sua casa ou empresa.\n\nQualquer dúvida, responda este e-mail.",
+    buttonText: "Refazer meu cadastro",
+    buttonUrl: "https://gersepa.com.br/cadastro?tipo=client",
+  },
+  {
+    id: "diarista-concluir",
+    label: "Diarista: concluir perfil",
+    subject: "Falta pouco para você aparecer na Gersepa",
+    message: "Olá!\n\nVimos que seu cadastro de diarista ainda está incompleto. Para aparecer para os clientes, confirme seu WhatsApp e complete seu perfil com foto, regiões atendidas e chave Pix.\n\nÉ rápido, e logo depois nossa equipe libera seu perfil.",
+    buttonText: "Completar meu perfil",
+    buttonUrl: "https://gersepa.com.br/pro/profile",
+  },
+  {
+    id: "diarista-aprovada",
+    label: "Diarista: perfil aprovado",
+    subject: "Seu perfil foi aprovado na Gersepa!",
+    message: "Olá!\n\nBoas notícias: seu perfil de diarista foi verificado e já aparece para os clientes na Gersepa Solutions.\n\nMantenha sua agenda atualizada para receber mais pedidos. Bem-vinda!",
+    buttonText: "Acessar minha área",
+    buttonUrl: "https://gersepa.com.br/pro",
+  },
+  {
+    id: "comunicado",
+    label: "Comunicado geral",
+    subject: "Comunicado importante da Gersepa",
+    message: "Olá!\n\nEscreva aqui o seu comunicado.",
+    buttonText: "",
+    buttonUrl: "",
+  },
+];
+
 type EmailRecipient = { id: string; full_name: string | null; email: string | null; is_professional: boolean; devices: number };
 
 function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; loading: boolean }) {
@@ -370,6 +416,8 @@ function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; 
   const [searchTerm, setSearchTerm] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [buttonText, setButtonText] = useState("");
+  const [buttonUrl, setButtonUrl] = useState("");
   const [showHistory, setShowHistory] = useState(false);
   const eligible = recipients.filter((r) => !!r.email?.trim());
   // Lista colada: aceita e-mails separados por espaço, vírgula, ponto e vírgula ou linha.
@@ -384,7 +432,8 @@ function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; 
       if (!subject.trim() || !message.trim()) throw new Error("Preencha o assunto e a mensagem.");
       if (!targetEmails.length) throw new Error("Nenhum destinatário com e-mail válido.");
       if (!window.confirm(`Enviar este e-mail para ${targetEmails.length} destinatária(s)?`)) return null;
-      return sendAdminEmailBroadcast({ data: { emails: targetEmails, subject, message } });
+      if (buttonText.trim() && !/^https:\/\//i.test(buttonUrl.trim())) throw new Error("O link do botão deve começar com https://");
+      return sendAdminEmailBroadcast({ data: { emails: targetEmails, subject, message, buttonText: buttonText.trim(), buttonUrl: buttonUrl.trim() } });
     },
     onSuccess: (r) => {
       if (!r) return;
@@ -415,14 +464,16 @@ function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; 
           </div>
           {mode === "selected" && <div className="mb-5 overflow-hidden rounded-xl border border-[#DCE9E4]"><div className="border-b border-[#E2EAE4] bg-[#F7FAF8] p-3"><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#82968D]"/><Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Buscar diarista ou e-mail..." className="pl-9"/></div></div><div className="max-h-64 divide-y divide-[#EEF2EF] overflow-y-auto">{filtered.map((r) => <label key={r.id} className="flex cursor-pointer items-center gap-3 px-3 py-3 hover:bg-[#F7FAF8]"><input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} className="size-4 accent-[#0F6B6B]"/><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-[#253D34]">{r.full_name || "Diarista"}</span><span className="block truncate text-xs text-[#647B72]">{r.email}</span></span></label>)}{!filtered.length && <p className="p-4 text-center text-sm text-[#647B72]">Nenhuma diarista com e-mail encontrada.</p>}</div></div>}
           {mode === "paste" && <div className="mb-5"><label className="mb-1 block text-xs font-semibold text-[#35584F]">E-mails (um por linha, ou separados por vírgula)</label><textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={5} placeholder="maria@gmail.com, joana@gmail.com" className="w-full resize-y rounded-xl border border-[#DCE9E4] bg-white px-3.5 py-3 font-mono text-xs text-[#103E33] outline-none focus:border-[#0F6B6B] focus:ring-2 focus:ring-[#0F6B6B]/10"/><p className="mt-1 text-xs text-[#647B72]">{pastedEmails.length} e-mail(s) válido(s) reconhecido(s). Cada pessoa recebe o e-mail individualmente.</p></div>}
+          <div className="mb-4"><label className="mb-2 block text-xs font-semibold text-[#35584F]">Modelos prontos</label><div className="flex flex-wrap gap-2">{EMAIL_MODELS.map((m) => <button key={m.id} type="button" onClick={() => { setSubject(m.subject); setMessage(m.message); setButtonText(m.buttonText); setButtonUrl(m.buttonUrl); }} className="rounded-full border border-[#DCE9E4] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F6B6B] hover:bg-[#E8F3F1]">{m.label}</button>)}</div><p className="mt-1.5 text-xs text-[#647B72]">Clique em um modelo para preencher o e-mail. Você pode editar tudo antes de enviar.</p></div>
           <label className="mb-1 block text-xs font-semibold text-[#35584F]">Assunto do e-mail</label><Input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={180} placeholder="Ex.: Comunicado importante — GERSEPA" className="mb-4 rounded-xl border-[#DCE9E4]"/>
           <label className="mb-1 block text-xs font-semibold text-[#35584F]">Mensagem</label><textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={9} placeholder="Escreva aqui o comunicado que será enviado..." className="w-full resize-y rounded-xl border border-[#DCE9E4] bg-white px-3.5 py-3 text-sm text-[#103E33] outline-none focus:border-[#0F6B6B] focus:ring-2 focus:ring-[#0F6B6B]/10"/>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-xs font-semibold text-[#35584F]">Texto do botão (opcional)</label><Input value={buttonText} onChange={(e) => setButtonText(e.target.value)} maxLength={40} placeholder="Ex.: Refazer meu cadastro" className="rounded-xl border-[#DCE9E4]"/></div><div><label className="mb-1 block text-xs font-semibold text-[#35584F]">Link do botão</label><Input value={buttonUrl} onChange={(e) => setButtonUrl(e.target.value)} placeholder="https://gersepa.com.br/cadastro" className="rounded-xl border-[#DCE9E4]"/></div></div>
           <div className="mt-5 rounded-xl border border-[#DCE9E4] bg-[#F7FAF8] p-3 text-xs leading-relaxed text-[#526B61]">Os e-mails saem de <strong>noreply@gersepa.com.br</strong>, um por destinatária. Quem pediu para não receber e-mails não será incluída.</div>
           {lastSend && <div role="status" className="mt-3 rounded-xl border border-[#DCE9E4] bg-white p-3 text-xs text-[#35584F]"><strong>Último envio:</strong> {lastSend.sent} enviado(s), {lastSend.failed} com falha.{lastSend.errors.length > 0 && <ul className="mt-2 list-disc space-y-0.5 pl-5 text-rose-700">{lastSend.errors.map((x) => <li key={x.email}>{x.email}: {x.error}</li>)}</ul>}</div>}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EFEB] pt-4"><span className="text-sm text-[#647B72]"><strong className="text-[#103E33]">{targets.length}</strong> destinatária(s) com e-mail</span><Button onClick={() => sendEmails.mutate()} disabled={sendEmails.isPending || !targetEmails.length || !subject.trim() || !message.trim()} className="rounded-xl bg-[#0F6B6B] text-white">{sendEmails.isPending ? <Loader2 className="mr-2 size-4 animate-spin"/> : <Send className="mr-2 size-4"/>}Enviar e-mails</Button></div>
         </section>
         <aside className="space-y-4">
-          <section className="overflow-hidden rounded-2xl border border-[#DCE9E4] bg-white shadow-sm"><div className="border-b border-[#E8EFEB] px-4 py-3"><h3 className="font-semibold text-[#103E33]">Prévia do e-mail</h3><p className="mt-1 text-xs text-[#647B72]">Visualização aproximada para a destinatária.</p></div><div className="bg-[#F5F8F6] p-4"><div className="rounded-xl border border-[#E2EAE4] bg-white p-4 shadow-sm"><div className="mb-3 flex items-center gap-2 border-b border-[#E8EFEB] pb-3"><span className="grid size-8 place-items-center rounded-lg bg-[#103E33]"><Mail className="size-4 text-white"/></span><span className="font-bold tracking-wide text-[#103E33]">GERSEPA</span></div><p className="mb-3 text-xs text-[#82968D]">Comunicado para você</p><h4 className="mb-3 break-words font-bold text-[#103E33]">{subject || "Assunto do e-mail"}</h4><p className="min-h-24 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#526B61]">{message || "O conteúdo da sua mensagem aparecerá aqui."}</p><div className="mt-4 border-t border-[#E8EFEB] pt-3 text-xs text-[#647B72]">Equipe GERSEPA</div></div></div></section>
+          <section className="overflow-hidden rounded-2xl border border-[#DCE9E4] bg-white shadow-sm"><div className="border-b border-[#E8EFEB] px-4 py-3"><h3 className="font-semibold text-[#103E33]">Prévia do e-mail</h3><p className="mt-1 text-xs text-[#647B72]">Visualização aproximada para a destinatária.</p></div><div className="bg-[#EEF3F0] p-3"><div className="overflow-hidden rounded-xl border border-[#DCE9E4] bg-white shadow-sm"><div className="flex items-center gap-3 bg-[#103E33] px-4 py-4"><img src="/icons/icon-192.png" alt="" className="size-10 rounded-lg"/><span className="font-bold text-white">Gersepa <span className="font-normal text-[#F9B26B]">Solutions</span></span></div><div className="h-1 bg-[#F07A1A]"/><div className="px-4 pb-2 pt-5"><h4 className="mb-3 break-words text-lg font-bold text-[#103E33]">{subject || "Assunto do e-mail"}</h4><p className="min-h-20 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#35584F]">{message || "O conteúdo da sua mensagem aparecerá aqui."}</p>{buttonText.trim() && <span className="mt-4 inline-block rounded-xl bg-[#F07A1A] px-5 py-3 text-sm font-bold text-white">{buttonText.trim()}</span>}</div><div className="px-4 pb-4 pt-3 text-xs text-[#35584F]"><div className="border-t border-[#E2EAE4] pt-3">Um abraço,<br/><strong className="text-[#103E33]">Equipe Gersepa Solutions</strong></div></div><div className="border-t border-[#E2EAE4] bg-[#F7FAF8] px-4 py-3 text-center text-[11px] text-[#647B72]"><strong className="text-[#0F6B6B]">gersepa.com.br</strong> · Limpeza profissional em Joinville</div></div></div></section>
           <section className="rounded-2xl border border-[#DCE9E4] bg-white p-4"><button type="button" onClick={() => setShowHistory(!showHistory)} className="flex w-full items-center justify-between text-left"><span className="flex items-center gap-2 font-semibold text-[#103E33]"><History className="size-4"/> Histórico de envios</span><span className="text-xs text-[#647B72]">{showHistory ? "Fechar" : "Consultar"}</span></button>{showHistory && <div className="mt-3 rounded-lg bg-[#F7FAF8] p-3 text-xs text-[#647B72]">{history.isLoading ? "Carregando…" : history.isError ? "Não foi possível carregar o histórico." : !history.data?.length ? "Nenhum envio registrado ainda." : <ul className="max-h-64 space-y-1.5 overflow-y-auto">{history.data.map((h, i) => <li key={i} className="flex items-start justify-between gap-2"><span className="min-w-0 truncate text-[#35584F]">{h.recipient}</span><span className="shrink-0">{h.event}{h.status ? ` · ${h.status}` : ""} · {new Date(h.timestamp).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span></li>)}</ul>}</div>}</section>
         </aside>
       </div>
