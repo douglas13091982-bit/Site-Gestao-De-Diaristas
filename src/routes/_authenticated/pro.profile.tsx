@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Upload, Loader2, Pencil, UserRound, Phone, MapPin, BriefcaseBusiness, Clock, Wallet, Check, ShieldCheck, Radio, Mail, KeyRound, IdCard, Lock } from "lucide-react";
+import { Camera, Upload, Loader2, Pencil, UserRound, Phone, MapPin, BriefcaseBusiness, Clock, Wallet, Check, ShieldCheck, Mail, KeyRound, IdCard, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useCategoriesQuery, useCategorySpecialtiesQuery } from "@/features/auth/signup/queries";
 import { ChipToggle, toggleInArray } from "@/features/auth/signup/components/ChipToggle";
@@ -149,21 +149,6 @@ function ProfilePage() {
   const specialties = useCategorySpecialtiesQuery(category?.id);
   const officialSpecialties = Array.from(new Set((specialties.data ?? []).map(s => s.name)));
   const selectedSpecialties = (f.specialties ?? "").split(",").map(s => s.trim()).filter(s => officialSpecialties.includes(s));
-  const isAvailable = profile.data?.is_available ?? false;
-  const availability = useMutation({
-    mutationFn: async (next: boolean) => {
-      if (!user) throw new Error("Faça login.");
-      const { error } = await supabase.from("profiles").update({is_available:next}).eq("id",user.id).select("id").single();
-      if (error) throw new Error(error.message);
-      return next;
-    },
-    onSuccess: (next) => {
-      qc.setQueryData(["me-full",user?.id], (old: typeof profile.data) => old ? {...old,is_available:next} : old);
-      void qc.invalidateQueries({queryKey:["me-profile",user?.id]});
-      toast.success(next?"Online — recebendo serviços":"Offline — recebimento pausado");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -326,7 +311,6 @@ function ProfilePage() {
         {editing && <div className="mt-4 grid grid-cols-2 gap-2"><input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={e=>e.target.files?.[0]&&uploadPhoto(e.target.files[0])}/><input ref={cameraInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={e=>e.target.files?.[0]&&uploadPhoto(e.target.files[0])}/><button type="button" disabled={uploading} onClick={()=>fileInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-lg border border-white/30 p-2 text-xs"><Upload className="size-4"/>{uploading?"Enviando…":"Enviar foto"}</button><button type="button" disabled={uploading} onClick={()=>cameraInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-lg border border-white/30 p-2 text-xs"><Camera className="size-4"/>Tirar foto</button><p className="col-span-2 text-xs text-[#d4e6dc]">JPG ou PNG, até 10 MB.</p></div>}
         {whatsapp.data==="verified"&&<p className="mt-4 flex items-center gap-2 border-t border-white/20 pt-3 text-xs text-[#d4e6dc]"><ShieldCheck className="size-4 text-[#9de2b6]"/>WhatsApp confirmado</p>}
       </section>
-      <section className="flex items-center gap-3 rounded-xl border border-[#e1e6df] bg-white p-3"><span className={`grid size-9 shrink-0 place-items-center rounded-lg ${isAvailable?"bg-[#e5efe4] text-[#32825c]":"bg-[#f5e9e7] text-[#b85a50]"}`}><Radio className="size-5"/></span><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[#173b33]">Status de atendimento</p><p className={`text-xs ${isAvailable?"text-[#32825c]":"text-[#b85a50]"}`}>{isAvailable?"Online · Recebendo serviços":"Offline · Serviços pausados"}</p></div><button type="button" role="switch" aria-checked={isAvailable} aria-label="Receber serviços" disabled={availability.isPending} onClick={()=>availability.mutate(!isAvailable)} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${isAvailable?"bg-[#32825c]":"bg-[#a8b2a9]"}`}><span className={`absolute left-1 top-1 size-5 rounded-full bg-white transition-transform ${isAvailable?"translate-x-5":""}`}/></button></section>
       {!editing ? (
         <section className="grid gap-4 md:grid-cols-2">
           <div className="hidden">
