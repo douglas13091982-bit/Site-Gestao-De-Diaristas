@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useMemo, useState } from "react";
 import { Bell, Send, Users, Briefcase, UserCheck, CheckSquare, Square, Loader2, Upload, X, Zap, Mail, History, Search } from "lucide-react";
 import { listAdminPushRecipients, sendPushToUsers } from "@/lib/push.functions";
+import { listAdminEmailHistory, sendAdminEmailBroadcast, type EmailSendResult } from "@/lib/admin-email.functions";
 import { PushNotificationButton } from "@/components/PushNotificationButton";
 
 type Audience = "all" | "professionals" | "clients" | "select";
@@ -362,14 +363,38 @@ function AdminNotifications() {
 type EmailRecipient = { id: string; full_name: string | null; email: string | null; is_professional: boolean; devices: number };
 
 function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; loading: boolean }) {
-  const [mode, setMode] = useState<"all" | "selected">("all");
+  const [mode, setMode] = useState<"all" | "selected" | "paste">("all");
+  const [pasted, setPasted] = useState("");
+  const [lastSend, setLastSend] = useState<{ sent: number; failed: number; errors: EmailSendResult[] } | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [searchTerm, setSearchTerm] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [showHistory, setShowHistory] = useState(false);
   const eligible = recipients.filter((r) => !!r.email?.trim());
-  const targets = mode === "all" ? eligible : eligible.filter((r) => selected.has(r.id));
+  // Lista colada: aceita e-mails separados por espaço, vírgula, ponto e vírgula ou linha.
+  const pastedEmails = Array.from(new Set(pasted.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter((e) => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e))));
+  const targetEmails = mode === "paste"
+    ? pastedEmails
+    : Array.from(new Set((mode === "all" ? eligible : eligible.filter((r) => selected.has(r.id))).map((r) => r.email!.trim().toLowerCase())));
+  const targets = targetEmails;
+  const history = useQuery({ queryKey: ["admin-email-history"], enabled: showHistory, queryFn: () => listAdminEmailHistory() });
+  const sendEmails = useMutation({
+    mutationFn: async () => {
+      if (!subject.trim() || !message.trim()) throw new Error("Preencha o assunto e a mensagem.");
+      if (!targetEmails.length) throw new Error("Nenhum destinatário com e-mail válido.");
+      if (!window.confirm(`Enviar este e-mail para ${targetEmails.length} destinatária(s)?`)) return null;
+      return sendAdminEmailBroadcast({ data: { emails: targetEmails, subject, message } });
+    },
+    onSuccess: (r) => {
+      if (!r) return;
+      setLastSend({ sent: r.sent, failed: r.failed, errors: r.results.filter((x) => !x.ok) });
+      if (r.failed === 0) toast.success(`${r.sent} e-mail(s) enviado(s).`);
+      else toast.warning(`${r.sent} enviado(s), ${r.failed} com falha.`);
+      void history.refetch();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
   const filtered = eligible.filter((r) => (r.full_name ?? "").toLowerCase().includes(searchTerm.toLowerCase()) || (r.email ?? "").toLowerCase().includes(searchTerm.toLowerCase()));
   const toggle = (id: string) => setSelected((prev) => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; });
   return (
@@ -383,19 +408,22 @@ function EmailComposer({ recipients, loading }: { recipients: EmailRecipient[]; 
         <section className="min-w-0 rounded-2xl border border-[#E2EAE4] bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-5 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-[#E8F3F1]"><Mail className="size-5 text-[#0F6B6B]"/></span><div><h2 className="font-semibold text-[#103E33]">Novo e-mail</h2><p className="text-xs text-[#647B72]">Prepare um comunicado para as diaristas.</p></div></div>
           <label className="mb-2 block text-xs font-semibold text-[#35584F]">Destinatários</label>
-          <div className="mb-4 grid gap-2 sm:grid-cols-2">
+          <div className="mb-4 grid gap-2 sm:grid-cols-3">
             <button type="button" onClick={() => setMode("all")} className={`rounded-xl border p-3 text-left text-sm ${mode === "all" ? "border-[#0F6B6B] bg-[#E8F3F1] text-[#103E33]" : "border-[#DCE9E4] text-[#526B61]"}`}><span className="block font-semibold">Todas com e-mail</span><span className="mt-1 block text-xs opacity-75">{eligible.length} destinatárias</span></button>
             <button type="button" onClick={() => setMode("selected")} className={`rounded-xl border p-3 text-left text-sm ${mode === "selected" ? "border-[#0F6B6B] bg-[#E8F3F1] text-[#103E33]" : "border-[#DCE9E4] text-[#526B61]"}`}><span className="block font-semibold">Selecionar pessoas</span><span className="mt-1 block text-xs opacity-75">{selected.size} selecionadas</span></button>
+            <button type="button" onClick={() => setMode("paste")} className={`rounded-xl border p-3 text-left text-sm ${mode === "paste" ? "border-[#0F6B6B] bg-[#E8F3F1] text-[#103E33]" : "border-[#DCE9E4] text-[#526B61]"}`}><span className="block font-semibold">Colar e-mails</span><span className="mt-1 block text-xs opacity-75">{pastedEmails.length} válidos</span></button>
           </div>
           {mode === "selected" && <div className="mb-5 overflow-hidden rounded-xl border border-[#DCE9E4]"><div className="border-b border-[#E2EAE4] bg-[#F7FAF8] p-3"><div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#82968D]"/><Input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Buscar diarista ou e-mail..." className="pl-9"/></div></div><div className="max-h-64 divide-y divide-[#EEF2EF] overflow-y-auto">{filtered.map((r) => <label key={r.id} className="flex cursor-pointer items-center gap-3 px-3 py-3 hover:bg-[#F7FAF8]"><input type="checkbox" checked={selected.has(r.id)} onChange={() => toggle(r.id)} className="size-4 accent-[#0F6B6B]"/><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-[#253D34]">{r.full_name || "Diarista"}</span><span className="block truncate text-xs text-[#647B72]">{r.email}</span></span></label>)}{!filtered.length && <p className="p-4 text-center text-sm text-[#647B72]">Nenhuma diarista com e-mail encontrada.</p>}</div></div>}
+          {mode === "paste" && <div className="mb-5"><label className="mb-1 block text-xs font-semibold text-[#35584F]">E-mails (um por linha, ou separados por vírgula)</label><textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={5} placeholder="maria@gmail.com, joana@gmail.com" className="w-full resize-y rounded-xl border border-[#DCE9E4] bg-white px-3.5 py-3 font-mono text-xs text-[#103E33] outline-none focus:border-[#0F6B6B] focus:ring-2 focus:ring-[#0F6B6B]/10"/><p className="mt-1 text-xs text-[#647B72]">{pastedEmails.length} e-mail(s) válido(s) reconhecido(s). Cada pessoa recebe o e-mail individualmente.</p></div>}
           <label className="mb-1 block text-xs font-semibold text-[#35584F]">Assunto do e-mail</label><Input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={180} placeholder="Ex.: Comunicado importante — GERSEPA" className="mb-4 rounded-xl border-[#DCE9E4]"/>
           <label className="mb-1 block text-xs font-semibold text-[#35584F]">Mensagem</label><textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={9} placeholder="Escreva aqui o comunicado que será enviado..." className="w-full resize-y rounded-xl border border-[#DCE9E4] bg-white px-3.5 py-3 text-sm text-[#103E33] outline-none focus:border-[#0F6B6B] focus:ring-2 focus:ring-[#0F6B6B]/10"/>
-          <div className="mt-5 rounded-xl border border-[#E8DDBF] bg-[#FBF8F1] p-3 text-xs leading-relaxed text-[#756744]"><strong>Configuração necessária:</strong> o painel já identifica os e-mails cadastrados, mas o disparo real depende da integração e validação de um serviço de envio (por exemplo, Resend) e da configuração do domínio remetente.</div>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EFEB] pt-4"><span className="text-sm text-[#647B72]"><strong className="text-[#103E33]">{targets.length}</strong> destinatária(s) com e-mail</span><Button disabled className="rounded-xl bg-[#0F6B6B] text-white"><Send className="mr-2 size-4"/>Enviar e-mails</Button></div>
+          <div className="mt-5 rounded-xl border border-[#DCE9E4] bg-[#F7FAF8] p-3 text-xs leading-relaxed text-[#526B61]">Os e-mails saem de <strong>noreply@gersepa.com.br</strong>, um por destinatária. Quem pediu para não receber e-mails não será incluída.</div>
+          {lastSend && <div role="status" className="mt-3 rounded-xl border border-[#DCE9E4] bg-white p-3 text-xs text-[#35584F]"><strong>Último envio:</strong> {lastSend.sent} enviado(s), {lastSend.failed} com falha.{lastSend.errors.length > 0 && <ul className="mt-2 list-disc space-y-0.5 pl-5 text-rose-700">{lastSend.errors.map((x) => <li key={x.email}>{x.email}: {x.error}</li>)}</ul>}</div>}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EFEB] pt-4"><span className="text-sm text-[#647B72]"><strong className="text-[#103E33]">{targets.length}</strong> destinatária(s) com e-mail</span><Button onClick={() => sendEmails.mutate()} disabled={sendEmails.isPending || !targetEmails.length || !subject.trim() || !message.trim()} className="rounded-xl bg-[#0F6B6B] text-white">{sendEmails.isPending ? <Loader2 className="mr-2 size-4 animate-spin"/> : <Send className="mr-2 size-4"/>}Enviar e-mails</Button></div>
         </section>
         <aside className="space-y-4">
           <section className="overflow-hidden rounded-2xl border border-[#DCE9E4] bg-white shadow-sm"><div className="border-b border-[#E8EFEB] px-4 py-3"><h3 className="font-semibold text-[#103E33]">Prévia do e-mail</h3><p className="mt-1 text-xs text-[#647B72]">Visualização aproximada para a destinatária.</p></div><div className="bg-[#F5F8F6] p-4"><div className="rounded-xl border border-[#E2EAE4] bg-white p-4 shadow-sm"><div className="mb-3 flex items-center gap-2 border-b border-[#E8EFEB] pb-3"><span className="grid size-8 place-items-center rounded-lg bg-[#103E33]"><Mail className="size-4 text-white"/></span><span className="font-bold tracking-wide text-[#103E33]">GERSEPA</span></div><p className="mb-3 text-xs text-[#82968D]">Comunicado para você</p><h4 className="mb-3 break-words font-bold text-[#103E33]">{subject || "Assunto do e-mail"}</h4><p className="min-h-24 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#526B61]">{message || "O conteúdo da sua mensagem aparecerá aqui."}</p><div className="mt-4 border-t border-[#E8EFEB] pt-3 text-xs text-[#647B72]">Equipe GERSEPA</div></div></div></section>
-          <section className="rounded-2xl border border-[#DCE9E4] bg-white p-4"><button type="button" onClick={() => setShowHistory(!showHistory)} className="flex w-full items-center justify-between text-left"><span className="flex items-center gap-2 font-semibold text-[#103E33]"><History className="size-4"/> Histórico de envios</span><span className="text-xs text-[#647B72]">{showHistory ? "Fechar" : "Consultar"}</span></button>{showHistory && <p className="mt-3 rounded-lg bg-[#F7FAF8] p-3 text-xs leading-relaxed text-[#647B72]">O histórico será habilitado junto com a integração do serviço de envio. Nenhum disparo foi realizado por esta prévia.</p>}</section>
+          <section className="rounded-2xl border border-[#DCE9E4] bg-white p-4"><button type="button" onClick={() => setShowHistory(!showHistory)} className="flex w-full items-center justify-between text-left"><span className="flex items-center gap-2 font-semibold text-[#103E33]"><History className="size-4"/> Histórico de envios</span><span className="text-xs text-[#647B72]">{showHistory ? "Fechar" : "Consultar"}</span></button>{showHistory && <div className="mt-3 rounded-lg bg-[#F7FAF8] p-3 text-xs text-[#647B72]">{history.isLoading ? "Carregando…" : history.isError ? "Não foi possível carregar o histórico." : !history.data?.length ? "Nenhum envio registrado ainda." : <ul className="max-h-64 space-y-1.5 overflow-y-auto">{history.data.map((h, i) => <li key={i} className="flex items-start justify-between gap-2"><span className="min-w-0 truncate text-[#35584F]">{h.recipient}</span><span className="shrink-0">{h.event}{h.status ? ` · ${h.status}` : ""} · {new Date(h.timestamp).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span></li>)}</ul>}</div>}</section>
         </aside>
       </div>
     </div>
