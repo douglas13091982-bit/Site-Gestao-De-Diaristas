@@ -131,23 +131,6 @@ function ProLayout() {
       <Header dashboardHome={isHome} />
       <main className={`mx-auto max-w-6xl px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-8 ${isHome ? "" : "sm:px-6"}`}>
         {steps && <ProfileProgress compact steps={steps} profileLink={loc.pathname.replace(/\/$/, "") === "/pro/profile" ? undefined : "/pro/profile"} />}
-        {!isHome && loc.pathname.replace(/\/$/, "") !== "/pro/agenda" && loc.pathname.replace(/\/$/, "") !== "/pro/profile" && <div className="flex items-center gap-3 sm:gap-4">
-          <Link to="/pro/profile" className="shrink-0">
-            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden bg-muted border-2 border-primary/20">
-              {profile.data?.profile_photo ? (
-                <img src={profile.data.profile_photo} alt="Foto" className="h-full w-full object-cover" />
-              ) : (
-                <div className="h-full w-full flex items-center justify-center text-lg sm:text-xl font-semibold text-muted-foreground">
-                  {(profile.data?.full_name || "?").charAt(0).toUpperCase()}
-                </div>
-              )}
-            </div>
-          </Link>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-xl sm:text-3xl font-bold">Olá, {profile.data?.full_name?.split(" ")[0] ?? "diarista"}</h1>
-            <p className="text-muted-foreground text-xs sm:text-sm mt-0.5 sm:mt-1">Painel profissional Gersepa</p>
-          </div>
-        </div>}
         {isHome && (
           <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr] lg:gap-8">
             <div className="space-y-3">
