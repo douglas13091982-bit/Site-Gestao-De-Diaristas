@@ -123,7 +123,7 @@ function HeroSection({ city }: { city: string }) {
               ))}
             </div>
             <Link to={mode === "choose" ? "/professionals" : "/agendamento-rapido"} search={{ type: propertyType } as never}
-              className="mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[14px] bg-[#FF9A45] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] transition-all duration-200 hover:bg-[#FFAB63] motion-safe:hover:-translate-y-0.5 active:scale-[.98]">
+              className="mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[14px] bg-[#C9A45A] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(201,164,90,.42)] transition-all duration-200 hover:bg-[#D8B66F] motion-safe:hover:-translate-y-0.5 active:scale-[.98]">
               Continuar <ArrowRight className="h-[18px] w-[18px]" />
             </Link>
           </div>
@@ -207,7 +207,7 @@ function ServicesSection() {
           <span className="absolute left-7 top-7 grid h-[52px] w-[52px] place-items-center rounded-2xl bg-white/15"><Store className="h-[26px] w-[26px]" /></span>
           <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-7"><span><span className="block font-display text-[26px] font-extrabold tracking-tight">Comercial</span><span className="mt-1.5 block font-semibold text-[var(--bc-mist)]">Empresas e escritórios</span></span>{arrow}</span>
         </Link>
-        <Link to="/agendamento-rapido" search={{ type: "cond" } as never} className={`${base} bg-[#FF9A45] !text-[var(--bc-navy)]`}>
+        <Link to="/agendamento-rapido" search={{ type: "cond" } as never} className={`${base} bg-[#C9A45A] !text-[var(--bc-navy)]`}>
           <span aria-hidden className="absolute -right-8 -top-8 h-48 w-48 rounded-full bg-white/30" />
           <span className="absolute left-7 top-7 grid h-[52px] w-[52px] place-items-center rounded-2xl bg-[rgba(10,69,69,.12)]"><Building className="h-[26px] w-[26px]" /></span>
           <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-7"><span><span className="block font-display text-[26px] font-extrabold tracking-tight">Condomínios</span><span className="mt-1.5 block font-bold">Áreas comuns</span></span>{arrow}</span>
@@ -328,7 +328,7 @@ function WhySection() {
 function ProCta() {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-16 pb-8 sm:px-8 lg:px-10 lg:pt-28">
-      <div className="flex flex-col items-start justify-between gap-6 rounded-[28px] bg-[#FF9A45] p-7 sm:flex-row sm:items-center sm:p-12 lg:rounded-[36px]">
+      <div className="flex flex-col items-start justify-between gap-6 rounded-[28px] bg-[#C9A45A] p-7 sm:flex-row sm:items-center sm:p-12 lg:rounded-[36px]">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[.16em]">Para profissionais</p>
           <h2 className="mt-2.5 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.025em] sm:text-4xl">Seu talento abre novas portas.</h2>
@@ -352,7 +352,7 @@ function FooterSection() {
             <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#edbc86]">Mais tempo para você</p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">Seu próximo ambiente impecável começa aqui.</h2>
           </div>
-          <a href="#agendar" className="group inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-md bg-[#f3a45e] px-5 py-3 text-sm font-bold text-[#092e28] transition-colors hover:bg-[#ffc18b] sm:w-auto">Agendar uma limpeza <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" /></a>
+          <a href="#agendar" className="group inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-md bg-[#C9A45A] px-5 py-3 text-sm font-bold text-[#092e28] transition-colors hover:bg-[#D8B66F] sm:w-auto">Agendar uma limpeza <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" /></a>
         </div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 py-9 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-10 lg:py-12">
           <div className="col-span-2 lg:col-span-1">
