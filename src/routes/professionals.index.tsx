@@ -127,14 +127,13 @@ function ProfessionalsPage() {
   const clearAll = () => nav({ search: { name: s.name || undefined } });
 
   return (
-    <div className="min-h-screen bg-[#f7f8f4] overflow-x-hidden">
+    <div className="min-h-screen bg-[var(--bc-paper)] overflow-x-hidden">
       <Header />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#092e26] to-[#24614e] p-5 text-white sm:p-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 -z-10 size-80 rounded-full border border-white/10 ring-[24px] ring-white/5"/>
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-[#e6ca97]"><MapPin className="size-4"/>{cityName || "ENCONTRE NA SUA REGIÃO"}</p>
-          <h1 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Encontre o profissional ideal.</h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#d2e3d8]">Mais praticidade para sua rotina. Escolha sua diarista e agende seu serviço.</p>
+        <section className="relative isolate overflow-hidden rounded-[28px] bg-[var(--bc-navy)] before:pointer-events-none before:absolute before:-right-28 before:-top-36 before:-z-10 before:size-[420px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)] p-6 text-white sm:p-10">
+          <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.16em] text-[#FFB977]"><MapPin className="size-4"/>{cityName || "ENCONTRE NA SUA REGIÃO"}</p>
+          <h1 className="mt-3 max-w-2xl font-display text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">Encontre o profissional ideal.</h1>
+          <p className="mt-3 max-w-xl text-[15px] font-semibold leading-relaxed text-[#D3E6E1]">Mais praticidade para sua rotina. Escolha sua diarista e agende seu serviço.</p>
         <div className="mt-6 flex max-w-2xl gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
@@ -149,13 +148,13 @@ function ProfessionalsPage() {
                   nav({ search: (prev: typeof s) => ({ ...prev, name: value || undefined }) });
                 }, 300);
               }}
-              className="pl-10 h-12 rounded-xl bg-white text-[#173b33] shadow-sm"
+              className="h-[52px] rounded-2xl border-0 bg-white pl-10 text-[15px] font-semibold text-[var(--bc-navy)]"
             />
           </div>
           <button
             type="button"
             onClick={openFilters}
-            className="relative flex shrink-0 items-center gap-2 h-12 px-3 sm:px-5 rounded-xl bg-[#e6ca97] text-[#173b33] font-semibold hover:brightness-105 transition"
+            className="relative flex shrink-0 items-center gap-2 h-[52px] px-4 sm:px-5 rounded-2xl bg-[#FF9A45] font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] hover:bg-[#FFAB63] transition-all motion-safe:hover:-translate-y-0.5"
           >
             <SlidersHorizontal className="h-5 w-5" />
             <span className="font-medium">Filtros</span>
@@ -170,14 +169,14 @@ function ProfessionalsPage() {
         </section>
         {/* Count + sort */}
         <div className="flex flex-wrap items-center justify-between gap-3 mt-7 mb-4">
-          <div className="text-sm sm:text-base"><h2 className="text-xl font-bold text-[#173b33]">Nossas profissionais</h2>
-            <span className="font-bold text-xl sm:text-2xl">{q.data?.length ?? 0}</span>{" "}
-            <span className="text-muted-foreground">profissionais encontrados</span>
+          <div className="text-sm sm:text-base"><h2 className="font-display text-2xl font-extrabold text-[var(--bc-navy)]">Nossas profissionais</h2>
+            <span className="font-display text-lg font-extrabold">{q.data?.length ?? 0}</span>{" "}
+            <span className="font-bold text-[#4A6B6B]">profissionais encontradas</span>
           </div>
           <select
             value={s.sort ?? "best"}
             onChange={(e) => nav({ search: (prev: typeof s) => ({ ...prev, sort: e.target.value === "best" ? undefined : e.target.value }) })}
-            className="h-10 max-w-full rounded-xl border border-[#dce5da] bg-white px-3 text-xs sm:text-sm font-medium text-[#173b33] shadow-sm"
+            className="h-11 max-w-full rounded-2xl border-[1.5px] border-[rgba(10,69,69,.16)] bg-white px-3.5 text-xs font-bold text-[var(--bc-navy)] sm:text-sm"
           >
             <option value="best">Melhor avaliados</option>
             <option value="reviews">Mais avaliações</option>
@@ -244,12 +243,12 @@ function ProfessionalsPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-[18px]">
           {q.data?.map((p) => <CatalogCard key={p.id} p={p} />)}
         </div>
       </div>
 
-      <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6"><div className="flex flex-col gap-4 rounded-2xl bg-[#103d33] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7"><div><CalendarCheck className="mb-2 size-6 text-[#e6ca97]"/><h2 className="text-xl font-bold">Precisa de uma faxina?</h2><p className="mt-1 text-sm text-[#c6ddd0]">Agende seu serviço de forma rápida e prática.</p></div><Link to="/agendamento-rapido" className="flex items-center justify-center gap-2 rounded-xl bg-[#e6ca97] px-5 py-3 text-sm font-bold text-[#103d33]">Agendamento rápido <ArrowUpRight className="size-4"/></Link></div></section>
+      <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6"><div className="flex flex-col gap-4 rounded-[28px] bg-[var(--bc-navy)] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7"><div><CalendarCheck className="mb-2 size-6 text-[#FFB977]"/><h2 className="font-display text-2xl font-extrabold">Precisa de uma faxina?</h2><p className="mt-1 text-sm font-semibold text-[#D3E6E1]">Agende seu serviço de forma rápida e prática.</p></div><Link to="/agendamento-rapido" className="flex items-center justify-center gap-2 rounded-[14px] bg-[#FF9A45] px-5 py-3.5 text-sm font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#FFAB63]">Agendamento rápido <ArrowUpRight className="size-4"/></Link></div></section>
       {/* Filters modal/drawer */}
       {filtersOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
@@ -258,8 +257,8 @@ function ProfessionalsPage() {
             onClick={() => setFiltersOpen(false)}
           />
           <div className="relative w-full sm:max-w-md bg-card rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto motion-safe:animate-in motion-safe:slide-in-from-bottom-4">
-            <div className="sticky top-0 flex items-center justify-between p-5 border-b border-white/10 bg-[#103d33] text-white">
-              <h2 className="text-lg font-bold">Filtros</h2>
+            <div className="sticky top-0 flex items-center justify-between p-5 border-b border-white/10 bg-[var(--bc-navy)] text-white">
+              <h2 className="font-display text-lg font-extrabold">Filtros</h2>
               <button
                 onClick={() => setFiltersOpen(false)}
                 className="h-9 w-9 rounded-full hover:bg-accent flex items-center justify-center"
@@ -419,19 +418,23 @@ function ProfessionalsPage() {
 function CatalogCard({p}:{p:ProCardData}) {
   const [failed,setFailed]=useState(false);
   const initials=(p.full_name||"D").trim().split(/\s+/).slice(0,2).map(n=>n[0]?.toUpperCase()).join("");
-  return <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#dce5da] bg-white shadow-sm transition-shadow hover:shadow-md motion-safe:transition-transform motion-safe:hover:-translate-y-1">
-    <Link to="/professionals/$id" params={{id:p.id}} className="flex flex-col items-center gap-2 bg-gradient-to-br from-[#e3eee2] to-[#f1f5ed] p-3 sm:p-5" aria-label={`Ver perfil de ${p.full_name||"diarista"}`}>
-      <div className="flex min-h-5 w-full justify-end">{p.is_verified&&<span className="inline-flex items-center gap-1 rounded-full bg-white px-1.5 py-1 text-[9px] font-semibold text-[#24614e]"><BadgeCheck className="size-3"/>Verificada</span>}</div>
-      <div className="grid size-20 place-items-center overflow-hidden rounded-full border-[3px] border-white bg-[#c9ddce] text-2xl font-bold text-[#24614e] sm:size-28">{p.profile_photo&&!failed?<img src={p.profile_photo} alt={p.full_name||"Diarista"} loading="lazy" onError={()=>setFailed(true)} className="size-full object-cover"/>:initials}</div>
+  const bookingSearch={pro:p.id,city:p.city_slug??"",dur:4,type:"residential",rooms:2,baths:1};
+  return <article className="group flex min-w-0 flex-col rounded-[26px] bg-white p-2.5 shadow-[0_0_0_1px_rgba(10,69,69,.08)] transition-all duration-300 hover:shadow-[0_26px_44px_-28px_rgba(10,69,69,.4),0_0_0_1px_rgba(15,107,107,.3)] motion-safe:hover:-translate-y-1.5">
+    <Link to="/professionals/$id" params={{id:p.id}} className="relative grid aspect-[4/4.2] place-items-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#0F6B6B] to-[#3FB8B8] font-display text-5xl font-extrabold text-white sm:text-6xl" aria-label={`Ver perfil de ${p.full_name||"diarista"}`}>
+      {p.profile_photo&&!failed?<img src={p.profile_photo} alt={p.full_name||"Diarista"} loading="lazy" onError={()=>setFailed(true)} className="absolute inset-0 size-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.04]"/>:initials}
+      {p.is_verified&&<span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[var(--bc-navy)]/80 px-2.5 py-1 font-body text-[11px] font-extrabold text-white backdrop-blur"><BadgeCheck className="size-3.5"/>Verificada</span>}
+      <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 font-body text-[13px] font-extrabold text-[var(--bc-navy)]"><Star className="size-3.5 fill-[#E6A23C] text-[#E6A23C]"/>{p.total_reviews?Number(p.rating??0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}):"Nova"}</span>
     </Link>
-    <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-      <h3 className="min-h-10 break-words text-sm font-bold leading-tight text-[#173b33] sm:text-base">{p.full_name||"Diarista"}</h3>
-      <p className="text-xs font-semibold text-[#88682f]">Diarista</p>
-      {p.city&&<p className="flex items-start gap-1 text-xs text-[#536b5f]"><MapPin className="size-3.5 shrink-0"/><span className="break-words">{p.city}</span></p>}
-      <p className="flex flex-wrap items-center gap-1 text-xs font-bold text-[#173b33]"><Star className="size-4 fill-[#d5b276] text-[#b58a45]"/>{p.total_reviews?Number(p.rating??0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}):"Sem avaliações"}{!!p.total_reviews&&<span className="font-normal text-[#536b5f]">({p.total_reviews})</span>}</p>
-      {p.experience&&<p className="flex items-start gap-1 border-t border-[#e6ebe4] pt-2 text-xs text-[#536b5f]"><BriefcaseBusiness className="size-3.5 shrink-0"/><span className="break-words">{p.experience}</span></p>}
-      <div className="flex flex-wrap gap-1">{(p.specialties??[]).filter(Boolean).slice(0,2).map((sp,i)=><span key={i} className="max-w-full break-words rounded-md bg-[#f0f4ed] px-1.5 py-1 text-[10px] text-[#536b5f]">{sp}</span>)}</div>
-      <Link to="/professionals/$id" params={{id:p.id}} className="mt-auto flex min-h-10 items-center justify-center gap-1 rounded-lg bg-[#17604b] px-2 text-xs font-semibold text-white hover:bg-[#103d33]">Ver perfil <ArrowUpRight className="size-3.5"/></Link>
+    <div className="flex flex-1 flex-col gap-2 px-1.5 pb-1 pt-3.5 sm:px-2">
+      <h3 className="break-words font-display text-base font-extrabold leading-tight text-[var(--bc-navy)] sm:text-[17px]">{p.full_name||"Diarista"}</h3>
+      {p.city&&<p className="flex items-start gap-1 text-[13px] font-semibold text-[#4A6B6B]"><MapPin className="mt-0.5 size-3.5 shrink-0"/><span className="break-words">{p.city}</span></p>}
+      {!!p.total_reviews&&<p className="text-xs font-semibold text-[#4A6B6B]">{p.total_reviews} avaliações</p>}
+      {p.experience&&<p className="flex items-start gap-1 text-xs font-semibold text-[#4A6B6B]"><BriefcaseBusiness className="mt-0.5 size-3.5 shrink-0"/><span className="break-words">{p.experience}</span></p>}
+      <div className="flex flex-wrap gap-1.5">{(p.specialties??[]).filter(Boolean).slice(0,2).map((sp,i)=><span key={i} className="max-w-full break-words rounded-full bg-[var(--bc-mist)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--bc-navy)]">{sp}</span>)}</div>
+      <div className="mt-auto grid grid-cols-2 gap-2 pt-2.5">
+        <Link to="/professionals/$id" params={{id:p.id}} className="flex min-h-11 items-center justify-center rounded-[14px] bg-[var(--bc-mist)] px-2 text-[13px] font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#d5e9e5]">Ver perfil</Link>
+        <Link to="/agendamento" search={bookingSearch as never} className="flex min-h-11 items-center justify-center rounded-[14px] bg-[#FF9A45] px-2 text-[13px] font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#FFAB63]">Agendar</Link>
+      </div>
     </div>
   </article>;
 }
