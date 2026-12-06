@@ -138,41 +138,41 @@ function ClientePerfil() {
 
   return (
     <form onSubmit={save} className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-5">
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white lg:row-span-2 lg:self-start sm:p-6">
-        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full border border-white/15 ring-[24px] ring-white/5" />
-        <p className="relative text-[10px] font-bold uppercase tracking-widest text-[#D8B66F]">Minha conta</p>
-        <h2 className="relative mt-1 text-2xl font-bold">Meu perfil</h2>
-        <p className="relative mt-1 text-sm text-[#d4e6dc]">Gerencie seus dados e personalize sua conta.</p>
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[var(--bc-navy)] before:pointer-events-none before:absolute before:-right-28 before:-top-36 before:-z-10 before:size-[380px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)] p-5 text-white lg:row-span-2 lg:self-start sm:p-6">
+        
+        <p className="relative text-[11px] font-extrabold uppercase tracking-[.16em] text-[#D8B66F]">Minha conta</p>
+        <h2 className="relative mt-1.5 font-display text-[28px] font-extrabold tracking-tight">Meu perfil</h2>
+        <p className="relative mt-1 text-sm font-semibold text-[#D3E6E1]">Gerencie seus dados e personalize sua conta.</p>
         <div className="relative mt-6 flex flex-col items-start gap-4">
-          <div className="relative size-20 rounded-full overflow-hidden bg-[#e8dfcc] border-2 border-white/60 shrink-0">
+          <div className="relative size-20 rounded-full overflow-hidden bg-gradient-to-br from-[#9ADCDC] to-[#3FB8B8] border-2 border-white/60 shrink-0">
             {photo ? (
               <img src={photo} alt="Foto" className="h-full w-full object-cover" />
             ) : (
-              <div className="h-full w-full flex items-center justify-center text-2xl font-semibold text-[#225645]">
+              <div className="h-full w-full flex items-center justify-center font-display text-2xl font-extrabold text-[var(--bc-navy)]">
                 {(form.full_name || user?.email || "?").charAt(0).toUpperCase()}
               </div>
             )}
             {uploading && <div className="absolute inset-0 bg-black/40 flex items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white" /></div>}
           </div>
           <div className="w-full min-w-0">
-            <h3 className="mb-3 break-words text-lg font-semibold">{form.full_name || "Seu nome"}</h3>
+            <h3 className="mb-3 break-words font-display text-xl font-extrabold">{form.full_name || "Seu nome"}</h3>
             <div className="flex flex-wrap gap-2">
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
               <input ref={camRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
-              <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg border border-white/30 bg-white/10 text-xs font-semibold transition-colors hover:bg-white/20 disabled:opacity-50">
+              <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/10 text-[13px] font-bold transition-colors hover:bg-white/20 disabled:opacity-50">
                 <Upload className="h-4 w-4" /> Enviar foto
               </button>
-              <button type="button" disabled={uploading} onClick={() => camRef.current?.click()} className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg border border-white/30 bg-white/10 text-xs font-semibold transition-colors hover:bg-white/20 disabled:opacity-50">
+              <button type="button" disabled={uploading} onClick={() => camRef.current?.click()} className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/10 text-[13px] font-bold transition-colors hover:bg-white/20 disabled:opacity-50">
                 <Camera className="h-4 w-4" /> Tirar foto
               </button>
             </div>
-            <p className="text-xs text-[#d4e6dc] mt-3">Imagens de até 10 MB.</p>
+            <p className="text-xs font-semibold text-[#D3E6E1] mt-3">Imagens de até 10 MB.</p>
           </div>
         </div>
       </section>
 
-      <section className="min-w-0 rounded-2xl border border-[#e1e6df] bg-white p-4 sm:p-6 space-y-4">
-        <div className="flex items-center gap-3 border-b border-[#e8eee6] pb-4"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#edf2eb] text-[#24614e]"><UserRound className="size-5" /></span><div><h2 className="font-bold text-lg text-[#173b33]">Dados pessoais</h2><p className="text-xs text-[#536b5f]">Informações de identificação e contato.</p></div></div>
+      <section className="min-w-0 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-4 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3 border-b border-[#e8eee6] pb-4"><span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><UserRound className="size-5" /></span><div><h2 className="font-bold text-lg text-[var(--bc-navy)]">Dados pessoais</h2><p className="text-xs text-[#4A6B6B]">Informações de identificação e contato.</p></div></div>
         <Field label="Nome completo" value={form.full_name} onChange={set("full_name")} required />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="WhatsApp de contato" value={form.phone} onChange={set("phone")} placeholder="(47) 99999-9999" />
@@ -180,17 +180,17 @@ function ClientePerfil() {
         </div>
         <Field label="E-mail para agendamentos" type="email" autoComplete="email" maxLength={255}
           value={accountEmail || paymentEmail} onChange={setEmailDraft} readOnly={!!accountEmail} placeholder="voce@email.com" />
-        <div className="space-y-2 rounded-xl bg-[#f4f7f2] p-3 break-words"><div className="flex items-center gap-2 text-xs font-semibold text-[#24614e]"><ShieldCheck className="size-4" /> Dados de acesso</div>{user?.phone && <div className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</div>}
+        <div className="space-y-2 rounded-2xl bg-[var(--bc-mist)] p-3.5 break-words"><div className="flex items-center gap-2 text-xs font-semibold text-[var(--bc-teal)]"><ShieldCheck className="size-4" /> Dados de acesso</div>{user?.phone && <div className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</div>}
         </div>
       </section>
 
-      <section className="min-w-0 rounded-2xl border border-[#e1e6df] bg-white p-4 sm:p-6 space-y-4">
-        <div className="flex items-center gap-3 border-b border-[#e8eee6] pb-4"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#edf2eb] text-[#24614e]"><MapPin className="size-5" /></span><div><h2 className="font-bold text-lg text-[#173b33]">Endereço padrão</h2><p className="text-xs text-[#536b5f]">Local utilizado nos seus agendamentos.</p></div></div>
+      <section className="min-w-0 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-4 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3 border-b border-[#e8eee6] pb-4"><span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><MapPin className="size-5" /></span><div><h2 className="font-bold text-lg text-[var(--bc-navy)]">Endereço padrão</h2><p className="text-xs text-[#4A6B6B]">Local utilizado nos seus agendamentos.</p></div></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Cidade" value={form.city} onChange={set("city")} />
           <div>
-            <label className="text-sm font-medium text-[#173b33]">Tipo de imóvel</label>
-            <select value={form.property_type} onChange={(e) => set("property_type")(e.target.value)} className="mt-1.5 w-full min-w-0 h-11 rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-3 text-sm text-[#173b33] outline-none transition-colors focus:border-[#397b61] focus:ring-2 focus:ring-[#397b61]/20">
+            <label className="text-sm font-extrabold text-[var(--bc-navy)]">Tipo de imóvel</label>
+            <select value={form.property_type} onChange={(e) => set("property_type")(e.target.value)} className="mt-1.5 w-full min-w-0 h-11 rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-3 text-sm text-[var(--bc-navy)] outline-none transition-colors focus:border-[var(--bc-teal)] focus:ring-2 focus:ring-[#397b61]/20">
               <option value="">Selecione</option>
               <option value="apartamento">Apartamento</option>
               <option value="casa">Casa</option>
@@ -209,11 +209,11 @@ function ClientePerfil() {
         </div>
       </section>
 
-      <div className="grid grid-cols-2 items-center gap-2 rounded-xl border border-[#e1e6df] bg-white p-3 sm:flex sm:justify-end lg:col-span-2">
-        <button type="submit" disabled={saving} className="inline-flex min-w-0 whitespace-nowrap items-center justify-center gap-2 h-11 px-2 sm:px-5 rounded-lg bg-[#17604b] text-white font-semibold transition-colors hover:bg-[#104b3c] disabled:opacity-60 sm:flex-none">
+      <div className="grid grid-cols-2 items-center gap-2 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-3 sm:flex sm:justify-end lg:col-span-2">
+        <button type="submit" disabled={saving} className="inline-flex min-w-0 whitespace-nowrap items-center justify-center gap-2 h-[52px] px-2 sm:px-6 rounded-[14px] text-base disabled:opacity-60 sm:flex-none transition-all bg-[#FF9A45] font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] hover:bg-[#FFAB63]">
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{saving ? "Salvando…" : "Salvar"}
         </button>
-        <button type="button" onClick={signOut} className="inline-flex min-w-0 whitespace-nowrap items-center justify-center gap-2 h-11 px-2 sm:px-4 rounded-lg border border-[#e5d5d5] text-sm font-semibold text-[#9b3535] transition-colors hover:bg-[#fff5f5]">
+        <button type="button" onClick={signOut} className="inline-flex min-w-0 whitespace-nowrap items-center justify-center gap-2 h-[52px] px-2 sm:px-4 rounded-[14px] border-[1.5px] border-[#e5d5d5] text-sm font-semibold text-[#9b3535] transition-colors hover:bg-[#fff5f5]">
           <LogOut className="size-4" /> Sair da conta
         </button>
       </div>
@@ -226,8 +226,8 @@ function Field({ id, label, value, onChange, ...rest }: FieldProps) {
   const fieldId = useId();
   return (
     <div>
-      <label htmlFor={id ?? fieldId} className="text-sm font-medium text-[#173b33]">{label}</label>
-      <input {...rest} id={id ?? fieldId} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1.5 w-full min-w-0 h-11 rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-3 text-sm text-[#173b33] outline-none transition-colors focus:border-[#397b61] focus:ring-2 focus:ring-[#397b61]/20" />
+      <label htmlFor={id ?? fieldId} className="text-sm font-extrabold text-[var(--bc-navy)]">{label}</label>
+      <input {...rest} id={id ?? fieldId} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1.5 w-full min-w-0 h-11 rounded-lg border border-[#dce5dc] bg-[#fafbf9] px-3 text-sm text-[var(--bc-navy)] outline-none transition-colors focus:border-[var(--bc-teal)] focus:ring-2 focus:ring-[#397b61]/20" />
     </div>
   );
 }
