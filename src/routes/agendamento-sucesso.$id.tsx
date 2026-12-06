@@ -7,7 +7,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Clock, MapPin, Copy, Home as HomeIcon, MessageCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { getGuestBooking } from "@/lib/guest-booking.functions";
+import { getGuestBooking, syncGuestBookingPayment } from "@/lib/guest-booking.functions";
 
 const searchSchema = z.object({
   t: fallback(z.string(), "").default(""),
@@ -41,6 +41,20 @@ function SuccessPage() {
       if (booking?.payment_status === "paid" && booking.professional_id) return false;
       return 5000;
     },
+    retry: false,
+  });
+  // Confere o Pix direto no Mercado Pago enquanto o pagamento não aparece como pago.
+  const awaitingPix =
+    guest.data?.booking.payment_method === "pix" && guest.data.booking.payment_status !== "paid";
+  useQuery({
+    queryKey: ["guest-booking-sync", id, t],
+    queryFn: async () => {
+      const result = await syncGuestBookingPayment({ data: { id: Number(id), token: t } });
+      if (result.paid) void guest.refetch();
+      return result;
+    },
+    enabled: awaitingPix,
+    refetchInterval: 10000,
     retry: false,
   });
   const booking = { data: guest.data?.booking, isLoading: guest.isLoading, error: guest.error };

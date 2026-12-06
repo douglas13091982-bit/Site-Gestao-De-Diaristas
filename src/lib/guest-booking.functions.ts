@@ -81,3 +81,31 @@ export const getGuestBooking = createServerFn({ method: "POST" })
 
     return { booking: safeBooking, professional };
   });
+
+/**
+ * Caminho de retorno do Pix: a tela do cliente pede a conferência do pagamento
+ * direto no Mercado Pago, para o agendamento ser confirmado mesmo que o aviso
+ * automático (webhook) se perca.
+ */
+export const syncGuestBookingPayment = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => inputSchema.parse(data))
+  .handler(async ({ data }): Promise<{ paid: boolean }> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: booking, error } = await supabaseAdmin
+      .from("bookings")
+      .select("id, guest_token, payment_status, payment_provider_id")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error || !booking) throw new Error("Agendamento não encontrado.");
+    if (!booking.guest_token || booking.guest_token !== data.token) throw new Error("Token inválido.");
+    if (booking.payment_status === "paid") return { paid: true };
+    if (!booking.payment_provider_id) return { paid: false };
+    try {
+      const { confirmMercadoPagoPayment } = await import("./mercadopago-confirm.server");
+      const outcome = await confirmMercadoPagoPayment(String(booking.payment_provider_id));
+      return { paid: outcome.result === "paid" || outcome.result === "already_paid" };
+    } catch (e) {
+      console.error("[pix-sync] falha ao conferir pagamento:", e instanceof Error ? e.message : e);
+      return { paid: false };
+    }
+  });

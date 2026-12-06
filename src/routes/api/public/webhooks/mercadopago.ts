@@ -1,176 +1,146 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createHmac, timingSafeEqual } from "crypto";
+import { verifyMercadoPagoSignature } from "@/lib/mercadopago-webhook";
+
+type EventRow = {
+  event_type: string | null;
+  status: string;
+  http_status: number;
+  error: string | null;
+};
+
+const json = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+const message = (e: unknown) => (e instanceof Error ? e.message : "unknown error");
 
 export const Route = createFileRoute("/api/public/webhooks/mercadopago")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const rawBody = await request.text();
-        const headers: Record<string, string> = {};
-        request.headers.forEach((v, k) => { headers[k] = v; });
-
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-        // Read webhook secret + access token from app_settings
-        const { data: settingsRows } = await supabaseAdmin
-          .from("app_settings")
-          .select("setting_key, setting_value")
-          .in("setting_key", ["mp_webhook_secret", "mp_access_token"]);
-        const cfg = Object.fromEntries((settingsRows ?? []).map((r) => [r.setting_key, r.setting_value ?? ""]));
-        const secret = cfg.mp_webhook_secret ?? "";
-        const accessToken = cfg.mp_access_token ?? "";
-
-        // Mercado Pago sends x-signature: "ts=...,v1=<hmac>" and x-request-id
-        // Manifest: id:<data.id>;request-id:<x-request-id>;ts:<ts>;
-        let signatureValid = false;
-        let payload: unknown = null;
-        try { payload = rawBody ? JSON.parse(rawBody) : null; } catch { /* keep raw */ }
-
-        if (secret) {
-          try {
-            const sigHeader = request.headers.get("x-signature") ?? "";
-            const requestId = request.headers.get("x-request-id") ?? "";
-            const parts = Object.fromEntries(
-              sigHeader.split(",").map((p) => {
-                const [k, ...rest] = p.trim().split("=");
-                return [k, rest.join("=")];
-              })
-            );
-            const ts = parts.ts ?? "";
-            const v1 = parts.v1 ?? "";
-            const url = new URL(request.url);
-            const dataId = url.searchParams.get("data.id") ??
-              (payload as { data?: { id?: string | number } } | null)?.data?.id?.toString() ?? "";
-            const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`;
-            const expected = createHmac("sha256", secret).update(manifest).digest("hex");
-            const a = Buffer.from(v1, "hex");
-            const b = Buffer.from(expected, "hex");
-            signatureValid = a.length === b.length && a.length > 0 && timingSafeEqual(a, b);
-          } catch { signatureValid = false; }
-        }
-
-        const eventType = (payload as { type?: string; action?: string } | null)?.type
-          ?? (payload as { action?: string } | null)?.action ?? null;
-        const externalId = (payload as { data?: { id?: string | number } } | null)?.data?.id?.toString() ?? null;
-        const httpStatus = !secret ? 503 : signatureValid ? 200 : 401;
-
-        await supabaseAdmin.from("webhook_events").insert({
-          provider: "mercadopago",
-          event_type: eventType,
-          external_id: externalId,
-          signature_valid: signatureValid,
-          status: !secret ? "no_secret_configured" : signatureValid ? "verified" : "invalid_signature",
-          http_status: httpStatus,
-          payload: (payload ?? null) as never,
-          headers: headers as never,
-          error: !secret ? "Webhook secret not configured" : signatureValid ? null : "Invalid signature",
-        });
-
-        if (httpStatus !== 200) return new Response(httpStatus === 503 ? "Webhook secret not configured" : "Invalid signature", { status: httpStatus });
-
-        // Handle payment events: fetch payment from MP and mark booking as paid
+        // Qualquer falha inesperada responde 500 para o Mercado Pago reenviar.
         try {
-          const isPayment = (eventType ?? "").toString().includes("payment");
-          if (isPayment && externalId && accessToken) {
-            const res = await fetch(`https://api.mercadopago.com/v1/payments/${externalId}`, {
-              headers: { Authorization: `Bearer ${accessToken}` },
-            });
-            if (res.ok) {
-              const pay = (await res.json()) as {
-                status?: string;
-                external_reference?: string;
-                date_approved?: string;
-                transaction_amount?: number;
-                currency_id?: string;
-              };
-              const ref = pay.external_reference ?? "";
-              const match = /^booking:(\d+)$/.exec(ref);
-              if (match && pay.status === "approved") {
-                const bookingId = Number(match[1]);
-                const { data: booking, error: bookingLookupError } = await supabaseAdmin
-                  .from("bookings")
-                  .select("id, total_price, payment_provider_id, payment_status, professional_id, booking_type")
-                  .eq("id", bookingId)
-                  .maybeSingle();
+          const rawBody = await request.text();
+          const url = new URL(request.url);
+          const headers: Record<string, string> = {};
+          request.headers.forEach((v, k) => {
+            // Não guardar credenciais nos registros de diagnóstico.
+            if (k !== "authorization" && k !== "cookie") headers[k] = v;
+          });
 
-                const amountMatches =
-                  !!booking &&
-                  Number.isFinite(Number(pay.transaction_amount)) &&
-                  Math.round(Number(pay.transaction_amount) * 100) === Math.round(Number(booking.total_price) * 100);
-                const currencyMatches = pay.currency_id === "BRL";
-                const paymentIdMatches =
-                  !booking?.payment_provider_id || String(booking.payment_provider_id) === String(externalId);
+          let payload: { type?: string; action?: string; data?: { id?: string | number } } | null = null;
+          try {
+            payload = rawBody ? JSON.parse(rawBody) : null;
+          } catch {
+            payload = null;
+          }
 
-                if (bookingLookupError || !booking || !amountMatches || !currencyMatches || !paymentIdMatches) {
-                  await supabaseAdmin.from("webhook_events").insert({
-                    provider: "mercadopago",
-                    event_type: "payment_validation_failed",
-                    external_id: externalId,
-                    signature_valid: signatureValid,
-                    status: "payment_validation_failed",
-                    http_status: 200,
-                    payload: (payload ?? null) as never,
-                    headers: headers as never,
-                    error: bookingLookupError?.message ?? (!booking ? "Booking not found" : !amountMatches ? "Payment amount does not match booking total" : !currencyMatches ? "Unexpected payment currency" : "Payment ID does not match booking"),
-                  });
-                } else {
-                  const { data: upd } = await supabaseAdmin
-                    .from("bookings")
-                    .update({
-                      payment_provider_id: String(externalId),
-                      payment_status: "paid",
-                      paid_at: pay.date_approved ?? new Date().toISOString(),
-                      status: "pending",
-                    })
-                    .eq("id", bookingId)
-                    .neq("payment_status", "paid")
-                    .select("id, professional_id, booking_type")
-                    .maybeSingle();
-                  if (upd?.professional_id) {
-                    try {
-                      const { notifyProfessionalBookingConfirmed } = await import("@/lib/booking-push.server");
-                      await notifyProfessionalBookingConfirmed(bookingId);
-                    } catch (e) {
-                      console.warn("[push] falha ao notificar profissional (pix)", e);
-                    }
-                  } else if (upd && upd.booking_type === "quick") {
-                    try {
-                      const { broadcastNewBookingPush } = await import("@/lib/booking-push.server");
-                      await broadcastNewBookingPush(bookingId);
-                    } catch (e) {
-                      console.warn("[push] falha ao broadcast quick booking (pix)", e);
-                    }
-                  }
-                  if (upd) {
-                    try {
-                      const { notifyAdminsBookingPaid } = await import("@/lib/booking-push.server");
-                      await notifyAdminsBookingPaid(bookingId);
-                    } catch (e) {
-                      console.warn("[push] falha ao notificar admins (pix)", e);
-                    }
-                  }
-                }
-              }
+          const eventType =
+            payload?.type ?? payload?.action ?? url.searchParams.get("type") ?? url.searchParams.get("topic");
+          const dataId =
+            url.searchParams.get("data.id") ?? payload?.data?.id?.toString() ?? url.searchParams.get("id") ?? "";
+          const externalId = dataId || null;
+
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+          const logEvent = async (signatureValid: boolean, row: EventRow) => {
+            try {
+              const { error } = await supabaseAdmin.from("webhook_events").insert({
+                provider: "mercadopago",
+                external_id: externalId,
+                signature_valid: signatureValid,
+                payload: (payload ?? null) as never,
+                headers: headers as never,
+                ...row,
+              });
+              if (error) console.error("[mp-webhook] falha ao gravar evento:", error.message);
+            } catch (e) {
+              console.error("[mp-webhook] falha ao gravar evento:", message(e));
             }
+          };
+
+          const { data: secretRow, error: secretError } = await supabaseAdmin
+            .from("app_settings")
+            .select("setting_value")
+            .eq("setting_key", "mp_webhook_secret")
+            .maybeSingle();
+          if (secretError) {
+            console.error("[mp-webhook] falha ao ler configuração:", secretError.message);
+            await logEvent(false, {
+              event_type: eventType,
+              status: "config_error",
+              http_status: 500,
+              error: `Settings read failed: ${secretError.message}`,
+            });
+            return json({ error: "configuration unavailable" }, 500);
+          }
+          const secret = (secretRow?.setting_value ?? "").trim();
+          if (!secret) {
+            console.error("[mp-webhook] assinatura secreta não configurada");
+            await logEvent(false, {
+              event_type: eventType,
+              status: "no_secret_configured",
+              http_status: 503,
+              error: "Webhook secret not configured",
+            });
+            return new Response("Webhook secret not configured", { status: 503 });
+          }
+
+          const signatureValid = verifyMercadoPagoSignature({
+            secret,
+            signatureHeader: request.headers.get("x-signature") ?? "",
+            requestId: request.headers.get("x-request-id") ?? "",
+            dataId,
+          });
+          if (!signatureValid) {
+            console.warn("[mp-webhook] assinatura inválida", { eventType, externalId });
+            await logEvent(false, {
+              event_type: eventType,
+              status: "invalid_signature",
+              http_status: 401,
+              error: "Invalid signature",
+            });
+            return new Response("Invalid signature", { status: 401 });
+          }
+
+          await logEvent(true, { event_type: eventType, status: "verified", http_status: 200, error: null });
+
+          const isPayment = (eventType ?? "").includes("payment");
+          if (!isPayment || !externalId) return json({ received: true }, 200);
+
+          try {
+            const { confirmMercadoPagoPayment } = await import("@/lib/mercadopago-confirm.server");
+            const outcome = await confirmMercadoPagoPayment(externalId);
+            console.log("[mp-webhook] resultado", { externalId, result: outcome.result });
+            if (outcome.result === "paid") {
+              await logEvent(true, {
+                event_type: "payment_confirmed",
+                status: "payment_confirmed",
+                http_status: 200,
+                error: null,
+              });
+            } else if (outcome.result === "validation_failed") {
+              await logEvent(true, {
+                event_type: "payment_validation_failed",
+                status: "payment_validation_failed",
+                http_status: 200,
+                error: outcome.reason,
+              });
+            }
+            return json({ received: true, result: outcome.result }, 200);
+          } catch (e) {
+            console.error("[mp-webhook] falha ao processar pagamento:", message(e));
+            await logEvent(true, {
+              event_type: "processing_error",
+              status: "processing_error",
+              http_status: 500,
+              error: message(e),
+            });
+            return json({ error: "processing failed" }, 500);
           }
         } catch (e) {
-          await supabaseAdmin.from("webhook_events").insert({
-            provider: "mercadopago",
-            event_type: "processing_error",
-            external_id: externalId,
-            signature_valid: signatureValid,
-            status: "processing_error",
-            http_status: 200,
-            payload: (payload ?? null) as never,
-            headers: headers as never,
-            error: e instanceof Error ? e.message : "unknown",
-          });
+          console.error("[mp-webhook] erro inesperado:", message(e));
+          return json({ error: "unexpected error" }, 500);
         }
-
-        return new Response(JSON.stringify({ received: true }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
       },
     },
   },

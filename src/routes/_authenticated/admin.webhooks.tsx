@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { MERCADOPAGO_WEBHOOK_URL } from "@/lib/mercadopago-webhook-url";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminPageHeader } from "./admin";
@@ -46,7 +47,7 @@ function WebhooksPage() {
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const urls = {
-    mercadopago: `${origin}/api/public/webhooks/mercadopago`,
+    mercadopago: MERCADOPAGO_WEBHOOK_URL,
     pagseguro: `${origin}/api/public/webhooks/pagseguro`,
   };
   const copy = (v: string) => { navigator.clipboard.writeText(v); toast.success("URL copiada"); };

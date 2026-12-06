@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { MERCADOPAGO_WEBHOOK_URL } from "./mercadopago-webhook-url";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { BOOKING_SHIFT_HOURS, BOOKING_SHIFT_STARTS, bookingEndMinute } from "@/shared/lib/booking-shifts";
@@ -294,7 +295,7 @@ export const createPayment = createServerFn({ method: "POST" })
         transaction_amount: Number(trustedPrice.toFixed(2)),
         description: `Agendamento Gersepa #${booking.id}`,
         external_reference: `booking:${booking.id}`,
-        notification_url: "https://gersepas.lovable.app/api/public/webhooks/mercadopago",
+        notification_url: MERCADOPAGO_WEBHOOK_URL,
         statement_descriptor: "GERSEPA",
         payer: {
           email: clean.client_email,
