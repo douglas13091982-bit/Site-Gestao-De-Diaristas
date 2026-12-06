@@ -60,7 +60,7 @@ function ProLayout() {
 
   // Ao abrir Serviços, considera visualizadas as notificações de novos agendamentos.
   useEffect(() => {
-    if (!user?.id || loc.pathname.replace(/\\/$/, "") !== "/pro/leads") return;
+    if (!user?.id || loc.pathname.replace(/\/$/, "") !== "/pro/leads") return;
     void (async () => {
       const { error } = await supabase.from("notifications")
         .update({ is_read: true })
