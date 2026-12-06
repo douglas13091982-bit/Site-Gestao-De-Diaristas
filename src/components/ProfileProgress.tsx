@@ -7,15 +7,26 @@ export function ProfileProgress({
   steps,
   profileLink,
   compact = false,
+  inHero = false,
 }: {
   steps: readonly ProgressStep[];
   compact?: boolean;
+  /** Versão para ficar dentro do cartão verde de boas-vindas. */
+  inHero?: boolean;
   profileLink?: "/cliente/perfil" | "/pro/profile";
 }) {
   const missing = steps.filter((step) => !step.done);
   const percent = Math.round((1 - missing.length / steps.length) * 100);
 
   if (compact && (!steps.length || !missing.length)) return null;
+  if (compact && inHero) return (
+    <div className="relative mt-5 space-y-2.5 rounded-2xl bg-white/10 p-4 text-white">
+      <div className="flex items-center justify-between gap-3 text-[13.5px] font-bold"><span>Complete seu perfil</span><span className="font-display text-base font-extrabold tabular-nums text-[#D8B66F]">{percent}%</span></div>
+      <div role="progressbar" aria-label="Conclusão do perfil" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="h-2 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-[#FF9A45] transition-[width] duration-700 ease-out motion-reduce:transition-none" style={{width: `${percent}%`}}/></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-semibold"><span className="text-[#D3E6E1]">{percent>=80?"Falta pouco!":"Ainda faltam algumas informações."}</span>{profileLink && <Link to={profileLink} className="inline-flex items-center gap-1 font-extrabold text-[#D8B66F]">Completar <ChevronRight className="size-3.5"/></Link>}</div>
+      <p className="text-xs font-semibold text-[#D3E6E1]">Falta preencher: {missing.map(step=>step.label).join(", ")}.</p>
+    </div>
+  );
   if (compact) return (
     <section className="mb-4 space-y-2.5 rounded-3xl bg-white p-4 shadow-[0_0_0_1px_rgba(10,69,69,.08)]">
       <div className="flex items-center gap-2.5"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#FFE9D4] text-[#B8500A]"><UserRound className="size-[18px]"/></span><h2 className="flex-1 text-[15px] font-bold text-[var(--bc-navy)]">Complete seu perfil</h2><span className="font-display text-base font-extrabold tabular-nums text-[var(--bc-teal)]">{percent}%</span></div>

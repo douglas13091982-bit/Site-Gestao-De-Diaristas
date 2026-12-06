@@ -130,7 +130,7 @@ function ProLayout() {
     <div className="min-h-screen bg-background">
       <Header dashboardHome={isHome} />
       <main className={`mx-auto max-w-6xl px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-8 ${isHome ? "" : "sm:px-6"}`}>
-        {steps && <ProfileProgress compact steps={steps} profileLink={loc.pathname.replace(/\/$/, "") === "/pro/profile" ? undefined : "/pro/profile"} />}
+        {steps && !isHome && <ProfileProgress compact steps={steps} profileLink={loc.pathname.replace(/\/$/, "") === "/pro/profile" ? undefined : "/pro/profile"} />}
         {isHome && (
           <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr] lg:gap-8">
             <div className="space-y-3">
@@ -150,6 +150,7 @@ function ProLayout() {
                   <span className={`size-2 rounded-full ${verification.data === true ? "bg-[#9ee4b1]" : "bg-amber-300"}`} />
                   {verification.data === true ? "WhatsApp confirmado" : "WhatsApp pendente"}
                 </div>)}
+                {steps && <ProfileProgress compact inHero steps={steps} profileLink="/pro/profile" />}
               </section>
               <div className="grid grid-cols-2 gap-3.5">
                 <Stat label="Minha avaliação" value={Number(profile.data?.rating ?? 0).toFixed(1)} icon={Star} />
