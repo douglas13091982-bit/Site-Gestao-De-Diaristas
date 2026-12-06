@@ -51,7 +51,6 @@ function ProLayout() {
     { label: "nome completo", done: !!saved.full_name?.trim() },
     { label: "foto de perfil", done: !!saved.profile_photo },
     { label: "cidade de atendimento", done: !!saved.city?.trim() },
-    { label: "categoria profissional", done: !!saved.profession_category?.trim() },
     { label: "experiência", done: !!saved.experience?.trim() },
     { label: "especialidades", done: !!saved.specialties?.some((value) => value.trim()) },
     { label: "chave Pix para recebimento", done: !!saved.pix_key?.trim() },

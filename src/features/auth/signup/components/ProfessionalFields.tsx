@@ -8,7 +8,7 @@ import {
 } from "@/shared/components/AvailabilityGrid";
 import { ChipToggle, toggleInArray } from "./ChipToggle";
 import { PhotoPicker } from "./PhotoPicker";
-import { PROFESSIONAL_REGIONS, type ProfessionalFieldsState } from "../types";
+import { DEFAULT_PROFESSION_CATEGORY, PROFESSIONAL_REGIONS, type ProfessionalFieldsState } from "../types";
 import {
   useCategoriesQuery,
   useCategorySpecialtiesQuery,
@@ -20,7 +20,6 @@ type TopProps = {
 };
 
 export function ProfessionalFieldsTop({ value, onChange }: TopProps) {
-  const categories = useCategoriesQuery();
   return (
     <>
       <div className="space-y-1.5">
@@ -38,22 +37,6 @@ export function ProfessionalFieldsTop({ value, onChange }: TopProps) {
           required
         />
         <p className="text-xs text-muted-foreground">Usada para receber pagamentos dos clientes</p>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="category">Categoria Profissional</Label>
-        <select
-          id="category"
-          value={value.category}
-          onChange={(e) => onChange({ category: e.target.value, specialties: [] })}
-          required
-          className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
-        >
-          <option value="">Selecione uma categoria</option>
-          {categories.data?.map((c) => (
-            <option key={c.id} value={c.name}>{c.name}</option>
-          ))}
-        </select>
       </div>
     </>
   );
@@ -79,7 +62,7 @@ export function ProfessionalFieldsBottom({
   onAvailabilityChange,
 }: BottomProps) {
   const categories = useCategoriesQuery();
-  const selectedCat = categories.data?.find((c) => c.name === value.category);
+  const selectedCat = categories.data?.find((c) => c.name.trim().toLocaleLowerCase("pt-BR") === DEFAULT_PROFESSION_CATEGORY);
   const specialties = useCategorySpecialtiesQuery(selectedCat?.id);
 
   return (

@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Upload, Loader2, Pencil, UserRound, Phone, MapPin, BriefcaseBusiness, Clock, Wallet, Check, ShieldCheck, Mail, KeyRound, IdCard, Lock, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useCategoriesQuery, useCategorySpecialtiesQuery } from "@/features/auth/signup/queries";
+import { DEFAULT_PROFESSION_CATEGORY } from "@/features/auth/signup/types";
 import { ChipToggle, toggleInArray } from "@/features/auth/signup/components/ChipToggle";
 import { compressImage } from "@/lib/image-utils";
 import {
@@ -151,14 +152,14 @@ function ProfilePage() {
 
   const [editMode, setEditMode] = useState<boolean | null>(null);
   const p = profile.data;
-  const incomplete = !p?.full_name || !p?.phone || !p?.profile_photo || !p?.experience || !p?.profession_category || !p?.specialties?.length || !p?.city || !p?.pix_key;
+  const incomplete = !p?.full_name || !p?.phone || !p?.profile_photo || !p?.experience || !p?.specialties?.length || !p?.city || !p?.pix_key;
   const editing = editMode ?? incomplete;
   const [f, setF] = useState<Record<string, string>>({});
   const categories = useCategoriesQuery();
   const categoryKey = (name: string) => name.trim().toLocaleLowerCase("pt-BR");
-  const category = categories.data?.find(c => c.name === f.profession_category)
-    ?? categories.data?.find(c => categoryKey(c.name) === categoryKey(f.profession_category ?? ""));
-  const categoryValue = category?.name ?? f.profession_category ?? "";
+  // Só trabalhamos com diaristas por enquanto: a categoria é automática e não aparece para a profissional.
+  const category = categories.data?.find(c => categoryKey(c.name) === DEFAULT_PROFESSION_CATEGORY);
+  const categoryValue = DEFAULT_PROFESSION_CATEGORY;
   const specialties = useCategorySpecialtiesQuery(category?.id);
   const officialSpecialties = Array.from(new Set((specialties.data ?? []).map(s => s.name)));
   const selectedSpecialties = (f.specialties ?? "").split(",").map(s => s.trim()).filter(s => officialSpecialties.includes(s));
@@ -395,17 +396,8 @@ function ProfilePage() {
         </section><section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={BriefcaseBusiness} title="Dados profissionais" subtitle="Apresente seu trabalho aos clientes."/>
         <Row label="Bio"><Textarea rows={3} value={f.bio ?? ""} onChange={upd("bio")} /></Row>
         <Row label="Experiência"><Input placeholder="Ex.: 3 anos" value={f.experience ?? ""} onChange={upd("experience")} /></Row>
-        <Row label="Categoria profissional">
-          <select className="w-full h-10 rounded-md border bg-background px-3 text-sm" value={categoryValue} disabled={categories.isLoading || save.isPending} onChange={e=>setF(p=>({...p,profession_category:e.target.value,specialties:""}))}>
-            <option value="">Selecione uma categoria</option>
-            {f.profession_category && !category && <option value={f.profession_category}>{f.profession_category}</option>}
-            {categories.data?.map(c=><option key={c.id} value={c.name}>{c.name}</option>)}
-          </select>
-          {categories.isError && <p className="text-sm text-destructive">Não foi possível carregar as categorias.</p>}
-        </Row>
         <Row label="Especialidades">
           <p className="text-xs text-muted-foreground">Toque nas especialidades que você oferece. Pode selecionar várias.</p>
-          {!category && <p className="text-sm text-muted-foreground">Selecione sua categoria profissional.</p>}
           {category && specialties.isLoading && <p className="text-sm">Carregando especialidades…</p>}
           {specialties.isError && <p className="text-sm text-destructive">Não foi possível carregar as especialidades.</p>}
           <div className="flex flex-wrap gap-2">
