@@ -11,6 +11,12 @@ import { Clock3 } from "lucide-react";
 
 import { getPaidBookingWhatsApp } from "@/features/booking/utils/booking-contact";
 
+function getBookingStartDateTime(date: string, time: string | null) {
+  if (!time) return null;
+  const parsed = new Date(date + "T" + time.slice(0, 5) + ":00");
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 const BOOKING_STATUS: Record<string, string> = {
   pending: "Aguardando confirmação",
   awaiting_payment: "Aguardando pagamento",
@@ -117,6 +123,8 @@ export function ProfessionalBookings() {
               const isPaid = b.payment_status === "paid";
               const clientPhone = getPaidBookingWhatsApp(b.payment_status, b.client_phone);
               const canCancel = isPaid && (b.status === "confirmed" || b.status === "in_progress");
+              const scheduledStart = getBookingStartDateTime(b.booking_date, b.start_time);
+              const canStartNow = !!scheduledStart && Date.now() >= scheduledStart.getTime();
               return (
                 <li key={b.id} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="min-w-0 flex-1">
@@ -144,7 +152,16 @@ export function ProfessionalBookings() {
                   {canCancel && (
                     <div className="flex flex-col gap-2 shrink-0">
                       {b.status === "confirmed" && (
-                        <Button size="sm" variant="outline" className="flex-1 sm:flex-none min-h-10" disabled={updateStatus.isPending} onClick={() => updateStatus.mutate({ id: b.id, status: "in_progress" })}>Iniciar</Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="flex-1 sm:flex-none min-h-10"
+                          disabled={updateStatus.isPending || !canStartNow}
+                          title={!canStartNow && scheduledStart ? ("Disponível em " + formatDateBR(b.booking_date) + " às " + formatTimeHM(b.start_time)) : undefined}
+                          onClick={() => updateStatus.mutate({ id: b.id, status: "in_progress" })}
+                        >
+                          {canStartNow ? "Iniciar" : scheduledStart ? ("Disponível às " + formatTimeHM(b.start_time)) : "Horário não informado"}
+                        </Button>
                       )}
                       {b.status === "in_progress" && (
                         <Button
