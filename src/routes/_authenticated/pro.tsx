@@ -6,7 +6,8 @@ import { AccountHomeCards, type AccountCard } from "@/components/AccountHomeCard
 import { ProfileProgress } from "@/components/ProfileProgress";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/hooks/use-auth";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/pro")({
@@ -25,6 +26,54 @@ const PRO_MODULES = [
 function ProLayout() {
   const { user } = useAuth();
   const loc = useLocation();
+  const queryClient = useQueryClient();
+  const serviceUnread = useQuery({
+    queryKey: ["pro-service-unread", user?.id],
+    enabled: !!user,
+    refetchInterval: 30000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("id")
+        .eq("user_id", user!.id)
+        .eq("is_read", false)
+        .eq("link", "/pro/leads");
+      if (error) throw error;
+      return data?.length ?? 0;
+    },
+  });
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const channel = supabase.channel(`pro-service-badge-${user.id}`)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "notifications",
+        filter: `user_id=eq.${user.id}`,
+      }, () => {
+        void queryClient.invalidateQueries({ queryKey: ["pro-service-unread", user.id] });
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [queryClient, user?.id]);
+
+  // Ao abrir Serviços, considera visualizadas as notificações de novos agendamentos.
+  useEffect(() => {
+    if (!user?.id || loc.pathname.replace(/\\/$/, "") !== "/pro/leads") return;
+    void (async () => {
+      const { error } = await supabase.from("notifications")
+        .update({ is_read: true })
+        .eq("user_id", user.id)
+        .eq("is_read", false)
+        .eq("link", "/pro/leads");
+      if (!error) {
+        await queryClient.invalidateQueries({ queryKey: ["pro-service-unread", user.id] });
+        await queryClient.invalidateQueries({ queryKey: ["my-notifications", user.id] });
+      }
+    })();
+  }, [loc.pathname, queryClient, user?.id]);
+
   const rpc = supabase.rpc.bind(supabase) as unknown as (name: string, args?: Record<string, unknown>) => Promise<{data: unknown; error: {message: string} | null}>;
   const profile = useQuery({
     queryKey: ["me-profile", user?.id],
@@ -126,7 +175,7 @@ function ProLayout() {
             </div>
             <div className="min-w-0 space-y-4">
               <div className="flex items-center justify-between"><h2 className="font-display text-xl font-extrabold text-[var(--bc-navy)]">Meu espaço</h2><span className="text-[13px] font-semibold text-[#4A6B6B]">Acesso rápido</span></div>
-              <AccountHomeCards cards={PRO_MODULES} />
+              <AccountHomeCards cards={PRO_MODULES.map((card) => card.to === "/pro/leads" ? { ...card, badge: serviceUnread.data ?? 0 } : card)} />
               <SupportCard professional />
 
             </div>
