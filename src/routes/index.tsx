@@ -89,9 +89,9 @@ function HeroSection({ city }: { city: string }) {
           <p className="gs-fade flex items-center gap-3 text-xs font-extrabold uppercase tracking-[.16em] text-[#B8500A]" style={{ animationDelay: ".05s" }}>
             <span className="h-0.5 w-7 bg-[#B8500A]" />Limpeza profissional em {city}
           </p>
-          <h1 aria-label={HEADLINE.join(" ")} className="mt-5 font-display text-[40px] font-extrabold leading-[1.04] tracking-[-0.025em] sm:text-6xl lg:text-[clamp(40px,4.7vw,66px)]">
+          <h1 aria-label={HEADLINE.join(" ")} className="mt-5 flex flex-wrap gap-x-[0.18em] gap-y-[0.04em] font-display text-[40px] font-extrabold leading-[1.08] tracking-[-0.025em] sm:text-6xl lg:text-[clamp(40px,4.7vw,66px)]">
             {HEADLINE.map((w, i) => (
-              <span key={i} aria-hidden className={`gs-word ${i >= 8 ? "text-[var(--bc-teal)]" : ""}`} style={{ animationDelay: `${0.1 + i * 0.06}s` }}>{w}{" "}</span>
+              <span key={i} aria-hidden className={`gs-word ${i >= 8 ? "text-[var(--bc-teal)]" : ""}`} style={{ animationDelay: `${0.1 + i * 0.06}s` }}>{w}</span>
             ))}
           </h1>
           <p className="gs-fade mt-5 max-w-lg text-base leading-relaxed text-[#2F5757] sm:text-lg" style={{ animationDelay: ".8s" }}>
