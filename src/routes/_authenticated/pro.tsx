@@ -109,7 +109,7 @@ function ProLayout() {
                     {profile.data?.profile_photo ? <img src={profile.data.profile_photo} alt="Foto de perfil" className="size-full object-cover" /> : (profile.data?.full_name || "?").charAt(0).toUpperCase()}
                   </Link>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#FFB977]">Painel profissional</p>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#D8B66F]">Painel profissional</p>
                     <h1 className="mt-1.5 truncate font-display text-[26px] font-extrabold tracking-tight">Olá, {profile.data?.full_name?.split(" ")[0] ?? "diarista"}!</h1>
                     <p className="mt-1 text-sm font-semibold text-[#D3E6E1]">Bem-vinda ao seu espaço de trabalho.</p>
                   </div>
