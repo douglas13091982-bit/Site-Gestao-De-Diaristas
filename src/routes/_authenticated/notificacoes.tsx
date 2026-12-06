@@ -110,20 +110,20 @@ function NotificationsCenter() {
   });
 
   return (
-    <div className="min-h-screen bg-secondary/30">
+    <div className="min-h-screen bg-[var(--bc-paper)]">
       <Header />
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Notificações</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="font-display text-[28px] font-extrabold tracking-tight text-[var(--bc-navy)] sm:text-3xl">Notificações</h1>
+            <p className={`text-sm font-bold ${unread > 0 ? "text-[#B8500A]" : "text-[#4A6B6B]"}`}>
               {unread > 0 ? `${unread} não lida(s)` : "Você está em dia"}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Link
               to="/diagnostico-push"
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+              className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[rgba(10,69,69,.16)] bg-white px-3 py-2.5 text-sm font-bold text-[var(--bc-navy)] hover:bg-[var(--bc-mist)]"
               title="Diagnóstico de notificações"
             >
               <Stethoscope className="h-4 w-4" />
@@ -132,22 +132,22 @@ function NotificationsCenter() {
             <button
               onClick={() => markAll.mutate()}
               disabled={markAll.isPending || unread === 0}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground disabled:opacity-50 hover:bg-muted"
+              className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[rgba(10,69,69,.16)] bg-white px-4 py-2.5 text-sm font-extrabold text-[var(--bc-navy)] transition-colors disabled:opacity-50 hover:bg-[var(--bc-mist)]"
             >
               <CheckCheck className="h-4 w-4" /> Marcar todas
             </button>
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-3">
           {q.isLoading && (
-            <div className="rounded-2xl border border-border bg-card p-10 text-center text-sm text-muted-foreground">
+            <div className="rounded-3xl bg-white p-10 text-center shadow-[0_0_0_1px_rgba(10,69,69,.08)] text-sm text-muted-foreground">
               Carregando…
             </div>
           )}
 
           {!q.isLoading && items.length === 0 && (
-            <div className="rounded-2xl border border-border bg-card p-10 text-center">
+            <div className="rounded-3xl bg-white p-10 text-center shadow-[0_0_0_1px_rgba(10,69,69,.08)]">
               <BellOff className="h-8 w-8 mx-auto text-muted-foreground mb-3" />
               <div className="text-sm text-muted-foreground">Nenhuma notificação por aqui ainda.</div>
             </div>
@@ -156,23 +156,23 @@ function NotificationsCenter() {
           {items.map((n) => (
             <article
               key={n.id}
-              className={`rounded-2xl border p-4 flex gap-3 items-start transition ${
-                n.is_read ? "bg-card border-border" : "bg-emerald-50/60 border-emerald-200"
+              className={`flex items-start gap-3.5 rounded-3xl p-4 transition-transform duration-300 motion-safe:hover:-translate-y-0.5 sm:p-[18px] ${
+                n.is_read ? "bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)]" : "bg-[var(--bc-mist)] shadow-[0_0_0_1.5px_rgba(15,107,107,.35)]"
               }`}
             >
               <div
-                className={`shrink-0 h-9 w-9 rounded-full flex items-center justify-center ${
-                  n.is_read ? "bg-muted text-muted-foreground" : "bg-emerald-500 text-white"
+                className={`shrink-0 h-10 w-10 rounded-full flex items-center justify-center ${
+                  n.is_read ? "bg-[#E4EAE8] text-[#4A6B6B]" : "bg-[var(--bc-teal)] text-white"
                 }`}
               >
                 <Bell className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-sm font-semibold text-foreground truncate">{n.title}</h3>
-                  <span className="text-[11px] text-muted-foreground whitespace-nowrap">{formatWhen(n.created_at)}</span>
+                  <h3 className="text-[15px] font-bold text-[var(--bc-navy)] truncate">{n.title}</h3>
+                  <span className="text-xs font-bold text-[#4A6B6B] whitespace-nowrap">{formatWhen(n.created_at)}</span>
                 </div>
-                {n.body && <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line">{n.body}</p>}
+                {n.body && <p className="mt-1 text-sm leading-relaxed text-[#3F6060] whitespace-pre-line">{n.body}</p>}
                 {n.image_url && (
                   <img
                     src={n.image_url}
@@ -186,7 +186,7 @@ function NotificationsCenter() {
                     <Link
                       to={n.link.startsWith("/") ? (n.link as never) : "/notificacoes"}
                       onClick={() => !n.is_read && markOne.mutate(n.id)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+                      className="inline-flex items-center gap-1 text-[13px] font-extrabold text-[var(--bc-teal)] hover:underline"
                     >
                       <ExternalLink className="h-3 w-3" /> Abrir
                     </Link>
@@ -194,14 +194,14 @@ function NotificationsCenter() {
                   {!n.is_read && (
                     <button
                       onClick={() => markOne.mutate(n.id)}
-                      className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                      className="text-[13px] font-bold text-[#4A6B6B] hover:text-[var(--bc-navy)]"
                     >
                       Marcar como lida
                     </button>
                   )}
                   <button
                     onClick={() => remove.mutate(n.id)}
-                    className="ml-auto inline-flex items-center gap-1 text-xs text-destructive hover:underline"
+                    className="ml-auto inline-flex items-center gap-1 text-[13px] font-bold text-destructive hover:underline"
                   >
                     <Trash2 className="h-3 w-3" /> Excluir
                   </button>
