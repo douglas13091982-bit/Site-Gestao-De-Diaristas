@@ -53,41 +53,41 @@ function ClienteHome() {
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-8">
       <div className="min-w-0 space-y-4">
-      <div className="flex items-center gap-2 rounded-xl border border-[#dce5dc] bg-[#edf2eb] px-4 py-3 text-sm text-[#24614e]"><MapPin className="size-4 shrink-0"/><span className="min-w-0 wrap-anywhere">Serviços em <strong>{cityLabel}</strong></span></div>
-      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold text-[#173b33]">Meu espaço</h2><span className="text-xs text-muted-foreground">Acesso rápido</span></div>
+      <div className="flex items-center gap-2 rounded-2xl bg-[var(--bc-mist)] px-4 py-3.5 text-sm font-semibold text-[var(--bc-navy)]"><MapPin className="size-[18px] shrink-0 text-[var(--bc-teal)]"/><span className="min-w-0 wrap-anywhere">Serviços em <strong>{cityLabel}</strong></span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-xl font-extrabold text-[var(--bc-navy)]">Meu espaço</h2><span className="text-[13px] font-semibold text-[#4A6B6B]">Acesso rápido</span></div>
       <AccountHomeCards cards={CLIENT_MODULES} />
               <SupportCard />
       </div>
 
       <section className="min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h2 className="font-bold text-lg">Últimos agendamentos</h2>
-          <Link to="/cliente/agendamentos" className="text-sm font-semibold text-primary">Ver todos</Link>
+          <h2 className="font-display text-xl font-extrabold">Últimos agendamentos</h2>
+          <Link to="/cliente/agendamentos" className="text-sm font-extrabold text-[var(--bc-teal)]">Ver todos</Link>
         </div>
         {q.isLoading && <div className="text-muted-foreground text-sm">Carregando…</div>}
         {!q.isLoading && !q.data?.length && (
-          <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-3xl border border-dashed border-[var(--bc-navy)]/20 bg-white p-8 text-center text-sm font-semibold text-[#4A6B6B]">
             Você ainda não tem agendamentos.
           </div>
         )}
-        <ul className="space-y-2">
+        <ul className="space-y-3.5">
           {q.data?.map((b) => {
             const s = STATUS[String(b.status).toLowerCase()] ?? { label: "Status em atualização", color: "bg-slate-100 text-slate-700" };
             return (
-              <li key={b.id} className="rounded-xl border border-[#e1e6df] bg-white p-3.5 shadow-sm">
+              <li key={b.id} className="rounded-3xl bg-white p-4 shadow-[0_0_0_1px_rgba(10,69,69,.08)] transition-transform duration-300 motion-safe:hover:-translate-y-0.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#edf2eb] text-[#24614e]"><CalendarCheck className="size-5"/></span>
-                    <span className="min-w-0 font-semibold capitalize text-[#173b33]">{b.service_type ?? "Serviço"}</span>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><CalendarCheck className="size-5"/></span>
+                    <span className="min-w-0 text-base font-bold capitalize text-[var(--bc-navy)]">{b.service_type ?? "Serviço"}</span>
                   </div>
-                  <span className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ${s.color}`}><span className="size-1.5 shrink-0 rounded-full bg-current"/>{s.label}</span>
+                  <span className={`inline-flex max-w-full items-center gap-1 rounded-full px-3 py-1.5 text-xs font-extrabold ${s.color}`}><span className="size-1.5 shrink-0 rounded-full bg-current"/>{s.label}</span>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#536b5f]">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-semibold text-[#4A6B6B]">
                   <span className="flex items-center gap-1.5"><Calendar className="size-3.5 shrink-0"/>{b.booking_date?.split("-").reverse().join("/") || "Data a definir"}</span>
                   <span className="flex items-center gap-1.5"><Clock className="size-3.5 shrink-0"/>{b.start_time?.slice(0,5) || "A definir"}{b.duration_hours != null && ` · ${b.duration_hours}h`}</span>
                 </div>
-                <div className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-[#536b5f]"><MapPin className="mt-0.5 size-3.5 shrink-0"/><span className="min-w-0 wrap-anywhere">{[b.city, b.address].filter(Boolean).join(" — ") || "Endereço a definir"}</span></div>
-                {b.total_price != null && <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#edf0eb] pt-2.5"><span className="text-xs text-[#536b5f]">Valor do serviço</span><strong className="text-base text-[#17604b]">{Number(b.total_price).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></div>}
+                <div className="mt-2 flex items-start gap-1.5 text-[13px] font-semibold leading-relaxed text-[#4A6B6B]"><MapPin className="mt-0.5 size-3.5 shrink-0"/><span className="min-w-0 wrap-anywhere">{[b.city, b.address].filter(Boolean).join(" — ") || "Endereço a definir"}</span></div>
+                {b.total_price != null && <div className="mt-3 flex items-center justify-between gap-2 border-t border-[rgba(10,69,69,.1)] pt-3"><span className="text-[13px] font-semibold text-[#4A6B6B]">Valor do serviço</span><strong className="font-display text-lg text-[var(--bc-teal)]">{Number(b.total_price).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</strong></div>}
               </li>
             );
           })}

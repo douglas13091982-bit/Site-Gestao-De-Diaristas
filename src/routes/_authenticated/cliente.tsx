@@ -41,22 +41,22 @@ function ClienteLayout() {
       <main className={`mx-auto max-w-5xl px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:py-8 ${isHome ? "" : "sm:px-6"}`}>
         {steps && <ProfileProgress compact steps={steps} profileLink={isProfile ? undefined : "/cliente/perfil"} />}
         {!isProfile && (
-        <div className={isHome ? "relative overflow-hidden flex items-center gap-3 rounded-xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white" : "flex items-center gap-3 sm:gap-4"}>
+        <div className={isHome ? "relative isolate overflow-hidden flex items-center gap-4 rounded-[28px] bg-[var(--bc-navy)] p-6 text-white before:pointer-events-none before:absolute before:-right-28 before:-top-36 before:-z-10 before:size-[420px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)]" : "flex items-center gap-3 sm:gap-4"}>
           <Link to="/cliente/perfil" className="shrink-0">
-            <div className={`h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden border-2 ${isHome ? "bg-[#e8dfcc] border-white/60" : "bg-muted border-primary/20"}`}>
+            <div className={`h-12 w-12 sm:h-16 sm:w-16 rounded-full overflow-hidden border-2 ${isHome ? "bg-gradient-to-br from-[#9ADCDC] to-[#3FB8B8] border-white/60" : "bg-muted border-primary/20"}`}>
               {profile.data?.profile_photo ? (
                 <img src={profile.data.profile_photo} alt="Foto" className="h-full w-full object-cover" />
               ) : (
-                <div className="h-full w-full flex items-center justify-center text-lg sm:text-xl font-semibold text-[#24614e]">
+                <div className="h-full w-full flex items-center justify-center text-lg sm:text-xl font-extrabold text-[var(--bc-navy)]">
                   {(profile.data?.full_name || user?.email || "?").charAt(0).toUpperCase()}
                 </div>
               )}
             </div>
           </Link>
           <div className="min-w-0 flex-1">
-            {isHome && <p className="text-[10px] font-bold uppercase tracking-widest text-[#edc39a]">Minha conta</p>}
+            {isHome && <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#FFB977]">Minha conta</p>}
             <h1 className="truncate text-xl sm:text-3xl font-bold">Olá, {profile.data?.full_name?.split(" ")[0] ?? "cliente"}</h1>
-            <p className={`text-xs sm:text-sm mt-1 ${isHome?"text-[#d4e6dc]":"text-muted-foreground"}`}>{isHome?"Sua casa merece esse cuidado.":"Minha conta Gersepa"}</p>
+            <p className={`text-xs sm:text-sm mt-1 ${isHome?"text-[#D3E6E1] font-semibold":"text-muted-foreground"}`}>{isHome?"Sua casa merece esse cuidado.":"Minha conta Gersepa"}</p>
           </div>
         </div>
         )}

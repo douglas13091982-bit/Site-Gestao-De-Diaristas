@@ -102,30 +102,30 @@ function ProLayout() {
         {isHome && (
           <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr] lg:gap-8">
             <div className="space-y-3">
-              <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white sm:p-7">
-                <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full border border-white/15 ring-[24px] ring-white/5" />
+              <section className="relative isolate overflow-hidden rounded-[28px] bg-[var(--bc-navy)] p-6 text-white sm:p-7">
+                <div aria-hidden className="pointer-events-none absolute -right-28 -top-36 -z-10 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)]" />
                 <div className="relative flex items-center gap-3">
-                  <Link to="/pro/profile" aria-label="Meu perfil" className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white/60 bg-[#e8dfcc] font-bold text-[#225645]">
+                  <Link to="/pro/profile" aria-label="Meu perfil" className="grid size-[60px] shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white/60 bg-gradient-to-br from-[#9ADCDC] to-[#3FB8B8] font-display text-xl font-extrabold text-[var(--bc-navy)]">
                     {profile.data?.profile_photo ? <img src={profile.data.profile_photo} alt="Foto de perfil" className="size-full object-cover" /> : (profile.data?.full_name || "?").charAt(0).toUpperCase()}
                   </Link>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#edc39a]">Painel profissional</p>
-                    <h1 className="mt-1 truncate text-2xl font-bold tracking-tight">Olá, {profile.data?.full_name?.split(" ")[0] ?? "diarista"}!</h1>
-                    <p className="mt-1 text-xs text-[#d4e6dc]">Bem-vinda ao seu espaço de trabalho.</p>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#FFB977]">Painel profissional</p>
+                    <h1 className="mt-1.5 truncate font-display text-[26px] font-extrabold tracking-tight">Olá, {profile.data?.full_name?.split(" ")[0] ?? "diarista"}!</h1>
+                    <p className="mt-1 text-sm font-semibold text-[#D3E6E1]">Bem-vinda ao seu espaço de trabalho.</p>
                   </div>
                 </div>
-                {(requiresVerification || verification.data === true) && (<div className="relative mt-5 flex items-center gap-2 border-t border-white/20 pt-3 text-xs text-[#e5f3e9]">
+                {(requiresVerification || verification.data === true) && (<div className="relative mt-5 flex items-center gap-2 border-t border-white/20 pt-3.5 text-[13px] font-bold text-[#D3E6E1]">
                   <span className={`size-2 rounded-full ${verification.data === true ? "bg-[#9ee4b1]" : "bg-amber-300"}`} />
                   {verification.data === true ? "WhatsApp confirmado" : "WhatsApp pendente"}
                 </div>)}
               </section>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3.5">
                 <Stat label="Minha avaliação" value={Number(profile.data?.rating ?? 0).toFixed(1)} icon={Star} />
                 <Stat label="Serviços realizados" value={String(profile.data?.total_bookings ?? 0)} icon={ClipboardCheck} />
               </div>
             </div>
             <div className="min-w-0 space-y-4">
-              <div className="flex items-center justify-between"><h2 className="text-lg font-bold text-[#173b33]">Meu espaço</h2><span className="text-xs text-muted-foreground">Acesso rápido</span></div>
+              <div className="flex items-center justify-between"><h2 className="font-display text-xl font-extrabold text-[var(--bc-navy)]">Meu espaço</h2><span className="text-[13px] font-semibold text-[#4A6B6B]">Acesso rápido</span></div>
               <AccountHomeCards cards={PRO_MODULES} />
               <SupportCard professional />
 
@@ -140,10 +140,10 @@ function ProLayout() {
 
 function Stat({ label, value, icon: Icon }: { label: string; value: string; icon: typeof Star }) {
   return (
-    <div className="min-w-0 rounded-xl border border-[#e2e7de] bg-white p-4">
-      <Icon className="size-5 text-[#ac783f]" />
-      <div className="mt-2 text-xs text-[#536b5f]">{label}</div>
-      <div className="mt-1 truncate text-2xl font-bold tracking-tight text-[#173b33]">{value}</div>
+    <div className="min-w-0 rounded-3xl bg-white p-4 shadow-[0_0_0_1px_rgba(10,69,69,.08)] sm:p-5">
+      <span className="grid size-11 place-items-center rounded-2xl bg-[#FFE9D4] text-[#B8500A]"><Icon className="size-[22px]" /></span>
+      <div className="mt-3 text-[13px] font-bold text-[#4A6B6B]">{label}</div>
+      <div className="mt-0.5 truncate font-display text-3xl font-extrabold tracking-tight text-[var(--bc-navy)]">{value}</div>
     </div>
   );
 }

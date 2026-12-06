@@ -1,7 +1,7 @@
 import { useAppInstall } from "@/components/AppInstallProvider";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Download, LogOut, type LucideIcon } from "lucide-react";
+import { ArrowRight, Download, LogOut, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -13,8 +13,9 @@ export type AccountCard = {
   primary?: boolean;
 };
 
-const CARD = "min-w-0 rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-const DEFAULT_CARD = "border-[#e1e6df] bg-white hover:border-[#59937d]";
+const CARD = "group min-w-0 rounded-3xl p-4 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-1 sm:p-5";
+const DEFAULT_CARD = "bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] hover:shadow-[0_26px_44px_-28px_rgba(10,69,69,.4),0_0_0_1px_rgba(15,107,107,.3)]";
+const PRIMARY_CARD = "col-span-2 bg-[#FF9A45] shadow-[0_18px_36px_-20px_rgba(255,154,69,.9)] hover:bg-[#FFAB63]";
 
 export function AccountHomeCards({ cards }: { cards: readonly AccountCard[] }) {
   const { canInstall, requestInstall } = useAppInstall();
@@ -36,12 +37,12 @@ export function AccountHomeCards({ cards }: { cards: readonly AccountCard[] }) {
   return (
     <nav aria-label="Meu espaço" className="grid grid-cols-2 gap-3">
       {cards.map(({ to, label, description, icon, primary }) => (
-        <Link key={to} to={to} className={`${CARD} ${primary ? "border-[#c4d9c9] bg-[#e7efe6]" : DEFAULT_CARD}`}>
+        <Link key={to} to={to} className={`${CARD} ${primary ? PRIMARY_CARD : DEFAULT_CARD}`}>
           <CardContent icon={icon} label={label} description={description} primary={primary} />
         </Link>
       ))}
       {canInstall && (
-        <button type="button" className={`${CARD} border-[#c4d9c9] bg-[#e7efe6] hover:border-[#59937d]`} onClick={requestInstall}>
+        <button type="button" className={`${CARD} bg-[var(--bc-mist)] shadow-[0_0_0_1px_rgba(15,107,107,.2)]`} onClick={requestInstall}>
           <CardContent icon={Download} label="Instalar aplicativo" description="Abrir pela tela inicial" />
         </button>
       )}
@@ -53,16 +54,23 @@ export function AccountHomeCards({ cards }: { cards: readonly AccountCard[] }) {
 }
 
 function CardContent({ icon: Icon, label, description, primary }: Omit<AccountCard, "to" | "description"> & { description?: string }) {
+  if (primary) {
+    return (
+      <span className="flex items-center gap-4">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[rgba(10,69,69,.12)] text-[var(--bc-navy)]"><Icon className="size-[22px]" aria-hidden="true" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block wrap-anywhere text-base font-bold text-[var(--bc-navy)] sm:text-[17px]">{label}</span>
+          {description && <span className="mt-0.5 block wrap-anywhere text-[13.5px] font-semibold text-[var(--bc-navy)]">{description}</span>}
+        </span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--bc-navy)] text-white transition-transform duration-300 group-hover:translate-x-1"><ArrowRight className="size-[18px]" aria-hidden="true" /></span>
+      </span>
+    );
+  }
   return (
     <>
-      <span className="flex items-center justify-between gap-2">
-        <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${primary ? "bg-[#1d604b] text-white" : "bg-[#edf2eb] text-[#24614e]"}`}>
-          <Icon className="size-5" aria-hidden="true" />
-        </span>
-        {description && <ArrowUpRight className="size-4 shrink-0 text-[#64786c]" aria-hidden="true" />}
-      </span>
-      <span className="mt-3 block wrap-anywhere text-sm font-bold text-[#173b33]">{label}</span>
-      {description && <span className="mt-1 block wrap-anywhere text-xs leading-relaxed text-[#536b5f]">{description}</span>}
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><Icon className="size-[22px]" aria-hidden="true" /></span>
+      <span className="mt-3.5 block wrap-anywhere text-base font-bold text-[var(--bc-navy)]">{label}</span>
+      {description && <span className="mt-0.5 block wrap-anywhere text-[13.5px] font-semibold leading-snug text-[#4A6B6B]">{description}</span>}
     </>
   );
 }
