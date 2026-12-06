@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCommissionPct, computePayout } from "@/hooks/use-commission";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { ArrowUpRight, ChevronDown, Clock3, ReceiptText } from "lucide-react";
+import { ArrowUpRight, Clock3, ReceiptText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -116,6 +116,7 @@ function CarteiraPage() {
 
   const history = [
     ...released.map((booking) => ({ booking, date: booking.booking_date ?? "", status: "Confirmada", prefix: "+ " })),
+    ...paidPending.map((booking) => ({ booking, date: booking.booking_date ?? "", status: "A liberar", prefix: "" })),
     ...upcoming.map((booking) => ({
       booking,
       date: booking.booking_date ?? "",
@@ -130,40 +131,33 @@ function CarteiraPage() {
       <div><h1 className="font-display text-[28px] font-extrabold tracking-tight">Minha carteira</h1><p className="mt-1 text-sm font-semibold text-[#4A6B6B]">Acompanhe seus recebimentos.</p></div>
       <WithdrawSection available={available} pixKey={profileQ.data?.pix_key ?? null} pixKeyType={profileQ.data?.pix_key_type ?? null} />
 
-      <section className="divide-y divide-[rgba(10,69,69,.08)] rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)]" aria-label="Detalhes da carteira">
-        <details className="group">
-          <summary className="flex min-h-14 list-none items-center gap-3 px-3 py-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFE9D4] text-[#B8500A]"><Clock3 className="size-4" aria-hidden="true" /></span>
-            <span className="flex-1 text-[15px] font-bold">A liberar</span>
-            <strong className="whitespace-nowrap text-sm tabular-nums">{brl(sum(paidPending))}</strong>
-            <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <div className="px-3 pb-3">
-            <p className="pb-2 text-xs text-muted-foreground">O saldo fica disponível após o cliente confirmar a conclusão.</p>
-            {paidPending.length ? (
-              <ul className="divide-y border-t">
-                {paidPending.map((booking) => <BookingEntry key={booking.id} booking={booking} pct={pct} />)}
-              </ul>
-            ) : <p className="text-sm text-muted-foreground">Nenhum serviço aguardando liberação.</p>}
-          </div>
-        </details>
-        <details className="group">
-          <summary className="flex min-h-14 list-none items-center gap-3 px-3 py-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><ReceiptText className="size-4" aria-hidden="true" /></span>
-            <span className="flex-1 text-[15px] font-bold">Histórico</span>
-            <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <div className="px-3 pb-3">
-            {history.length ? (
-              <ul className="divide-y border-t">
-                {history.map((entry) => "withdrawal" in entry
-                  ? <WithdrawalEntry key={`withdrawal-${entry.withdrawal.id}`} withdrawal={entry.withdrawal} />
-                  : <BookingEntry key={`booking-${entry.booking.id}`} booking={entry.booking} pct={pct} status={entry.status} prefix={entry.prefix} />)}
-              </ul>
-            ) : <p className="text-sm text-muted-foreground">Nenhuma movimentação por enquanto.</p>}
-            <p className="pt-2 text-xs text-muted-foreground">Valores líquidos após a taxa da plataforma ({pct}%).</p>
-          </div>
-        </details>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="min-w-0 rounded-3xl bg-white p-4 shadow-[0_0_0_1px_rgba(10,69,69,.08)]">
+          <span className="grid size-10 place-items-center rounded-xl bg-[#FFE9D4] text-[#B8500A]"><Clock3 className="size-5" aria-hidden="true" /></span>
+          <p className="mt-2.5 text-[13px] font-bold text-[#4A6B6B]">A liberar</p>
+          <p className="mt-0.5 truncate font-display text-[22px] font-extrabold tabular-nums">{brl(sum(paidPending))}</p>
+        </div>
+        <div className="min-w-0 rounded-3xl bg-white p-4 shadow-[0_0_0_1px_rgba(10,69,69,.08)]">
+          <span className="grid size-10 place-items-center rounded-xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><ReceiptText className="size-5" aria-hidden="true" /></span>
+          <p className="mt-2.5 text-[13px] font-bold text-[#4A6B6B]">Já recebido</p>
+          <p className="mt-0.5 truncate font-display text-[22px] font-extrabold tabular-nums">{brl(paidWithdrawals)}</p>
+        </div>
+      </div>
+      <p className="-mt-1 px-1 text-xs font-semibold text-[#4A6B6B]">O saldo “a liberar” fica disponível após o cliente confirmar a conclusão.</p>
+
+      <section aria-label="Histórico" className="rounded-3xl bg-white p-5 shadow-[0_0_0_1px_rgba(10,69,69,.08)]">
+        <div className="flex items-center gap-3 pb-1">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><ReceiptText className="size-[22px]" aria-hidden="true" /></span>
+          <div><h2 className="font-display text-lg font-extrabold">Histórico</h2><p className="text-[13px] font-semibold text-[#4A6B6B]">Saques e serviços</p></div>
+        </div>
+        {history.length ? (
+          <ul className="mt-2 divide-y divide-[rgba(10,69,69,.08)]">
+            {history.map((entry) => "withdrawal" in entry
+              ? <WithdrawalEntry key={`withdrawal-${entry.withdrawal.id}`} withdrawal={entry.withdrawal} />
+              : <BookingEntry key={`booking-${entry.booking.id}`} booking={entry.booking} pct={pct} status={entry.status} prefix={entry.prefix} />)}
+          </ul>
+        ) : <p className="pt-3 text-sm font-semibold text-[#4A6B6B]">Nenhuma movimentação por enquanto.</p>}
+        <p className="pt-3 text-xs font-semibold text-[#4A6B6B]">Valores líquidos após a taxa da plataforma ({pct}%).</p>
       </section>
     </div>
   );
