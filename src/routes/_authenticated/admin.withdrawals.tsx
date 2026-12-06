@@ -33,13 +33,27 @@ function AdminWithdrawals() {
   const q = useQuery({
     queryKey: ["admin-withdrawals"],
     queryFn: async () => {
-      const query = supabase
+      // A tabela withdrawal_requests não declara relacionamento FK com profiles
+      // no schema TypeScript. Buscar os registros separadamente evita que um JOIN
+      // inexistente faça a consulta inteira falhar e esconda todos os saques.
+      const { data, error } = await supabase
         .from("withdrawal_requests")
-        .select("id,professional_id,amount,pix_key,pix_key_type,status,notes,admin_notes,created_at,processed_at, professional:profiles!withdrawal_requests_professional_id_fkey(full_name,profile_photo,email)")
+        .select("id,professional_id,amount,pix_key,pix_key_type,status,notes,admin_notes,created_at,processed_at")
         .order("created_at", { ascending: false });
-      const { data, error } = await query;
       if (error) throw error;
-      return (data ?? []) as unknown as WR[];
+
+      const requests = data ?? [];
+      const professionalIds = [...new Set(requests.map((r) => r.professional_id).filter(Boolean))];
+      const { data: profiles, error: profilesError } = professionalIds.length
+        ? await supabase.from("profiles").select("id,full_name,profile_photo,email").in("id", professionalIds)
+        : { data: [], error: null };
+      if (profilesError) throw profilesError;
+
+      const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
+      return requests.map((r) => ({
+        ...r,
+        professional: profileById.get(r.professional_id) ?? null,
+      })) as unknown as WR[];
     },
   });
 
