@@ -15,7 +15,7 @@ export type AccountCard = {
 
 const CARD = "group min-w-0 rounded-3xl p-4 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-1 sm:p-5";
 const DEFAULT_CARD = "bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] hover:shadow-[0_26px_44px_-28px_rgba(10,69,69,.4),0_0_0_1px_rgba(15,107,107,.3)]";
-const PRIMARY_CARD = "col-span-2 bg-[#FF9A45] shadow-[0_18px_36px_-20px_rgba(255,154,69,.9)] hover:bg-[#FFAB63]";
+const PRIMARY_CARD = "col-span-2 bg-[#D8B66F] shadow-[0_18px_36px_-20px_rgba(201,164,90,.45)] hover:bg-[#C9A45A]";
 
 export function AccountHomeCards({ cards }: { cards: readonly AccountCard[] }) {
   const { canInstall, requestInstall } = useAppInstall();
