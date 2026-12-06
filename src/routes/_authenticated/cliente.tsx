@@ -54,7 +54,7 @@ function ClienteLayout() {
             </div>
           </Link>
           <div className="min-w-0 flex-1">
-            {isHome && <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#FFB977]">Minha conta</p>}
+            {isHome && <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#D8B66F]">Minha conta</p>}
             <h1 className="truncate text-xl sm:text-3xl font-bold">Olá, {profile.data?.full_name?.split(" ")[0] ?? "cliente"}</h1>
             <p className={`text-xs sm:text-sm mt-1 ${isHome?"text-[#D3E6E1] font-semibold":"text-muted-foreground"}`}>{isHome?"Sua casa merece esse cuidado.":"Minha conta Gersepa"}</p>
           </div>
