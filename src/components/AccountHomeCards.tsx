@@ -11,6 +11,7 @@ export type AccountCard = {
   description: string;
   icon: LucideIcon;
   primary?: boolean;
+  badge?: number;
 };
 
 const CARD = "group min-w-0 rounded-3xl p-4 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-1 sm:p-5";
@@ -36,9 +37,17 @@ export function AccountHomeCards({ cards }: { cards: readonly AccountCard[] }) {
 
   return (
     <nav aria-label="Meu espaço" className="grid grid-cols-2 gap-3">
-      {cards.map(({ to, label, description, icon, primary }) => (
-        <Link key={to} to={to} className={`${CARD} ${primary ? PRIMARY_CARD : DEFAULT_CARD}`}>
+      {cards.map(({ to, label, description, icon, primary, badge }) => (
+        <Link key={to} to={to} className={`${CARD} relative ${primary ? PRIMARY_CARD : DEFAULT_CARD}`}>
           <CardContent icon={icon} label={label} description={description} primary={primary} />
+          {badge != null && badge > 0 && (
+            <span
+              aria-label={`${badge} novidades não visualizadas`}
+              className="absolute -right-1.5 -top-1.5 z-10 grid min-h-7 min-w-7 place-items-center rounded-full border-2 border-white bg-[#C83D35] px-1.5 text-xs font-extrabold leading-none text-white shadow-md"
+            >
+              {badge > 99 ? "99+" : badge}
+            </span>
+          )}
         </Link>
       ))}
       {canInstall && (
