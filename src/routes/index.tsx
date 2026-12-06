@@ -196,18 +196,18 @@ function ServicesSection() {
     <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 lg:px-10 lg:pb-24">
       <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#B8500A]">Soluções para sua rotina</p>
       <h2 className="mt-3.5 font-display text-3xl font-extrabold tracking-[-0.025em] sm:text-4xl lg:text-5xl">Serviços para cada necessidade</h2>
-      <div className="mt-8 grid auto-rows-[220px] gap-5 lg:mt-12 lg:grid-cols-[1.25fr_1fr] lg:grid-rows-[260px_260px]">
+      <div className="mt-8 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-[1.25fr_1fr] lg:grid-rows-[260px_260px]">
         <Link to="/agendamento-rapido" search={{ type: "casa" } as never} className={`${base} min-h-[300px] lg:row-span-2`}>
           <img loading="lazy" alt="" src={cleanHome} className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105" />
           <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[rgba(7,62,57,.92)] via-[rgba(7,62,57,.25)] to-transparent" />
           <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-7"><span><span className="block font-display text-3xl font-extrabold tracking-tight">Residencial</span><span className="mt-1.5 block font-semibold text-[var(--bc-mist)]">Casas e apartamentos</span></span>{arrow}</span>
         </Link>
-        <Link to="/agendamento-rapido" search={{ type: "com" } as never} className={`${base} bg-[var(--bc-teal)]`}>
+        <Link to="/agendamento-rapido" search={{ type: "com" } as never} className={`${base} min-h-[220px] bg-[var(--bc-teal)]`}>
           <span aria-hidden className="absolute -right-8 -top-8 h-48 w-48 rounded-full bg-[rgba(154,220,220,.22)]" />
           <span className="absolute left-7 top-7 grid h-[52px] w-[52px] place-items-center rounded-2xl bg-white/15"><Store className="h-[26px] w-[26px]" /></span>
           <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-7"><span><span className="block font-display text-[26px] font-extrabold tracking-tight">Comercial</span><span className="mt-1.5 block font-semibold text-[var(--bc-mist)]">Empresas e escritórios</span></span>{arrow}</span>
         </Link>
-        <Link to="/agendamento-rapido" search={{ type: "cond" } as never} className={`${base} bg-[#C9A45A] !text-[var(--bc-navy)]`}>
+        <Link to="/agendamento-rapido" search={{ type: "cond" } as never} className={`${base} min-h-[220px] bg-[#C9A45A] !text-[var(--bc-navy)]`}>
           <span aria-hidden className="absolute -right-8 -top-8 h-48 w-48 rounded-full bg-white/30" />
           <span className="absolute left-7 top-7 grid h-[52px] w-[52px] place-items-center rounded-2xl bg-[rgba(10,69,69,.12)]"><Building className="h-[26px] w-[26px]" /></span>
           <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-7"><span><span className="block font-display text-[26px] font-extrabold tracking-tight">Condomínios</span><span className="mt-1.5 block font-bold">Áreas comuns</span></span>{arrow}</span>
