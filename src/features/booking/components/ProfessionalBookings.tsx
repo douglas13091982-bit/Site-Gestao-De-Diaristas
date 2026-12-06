@@ -35,6 +35,7 @@ export function ProfessionalBookings() {
   const bookings = useQuery({
     queryKey: ["pro-bookings", user?.id],
     enabled: !!user,
+    refetchInterval: 30000,
     queryFn: async () => {
       const { data, error } = await supabase.from("bookings")
         .select("id,service_type,booking_date,start_time,address,city,status,payment_status,total_price,commission_pct,client_name,client_phone,client_email")
