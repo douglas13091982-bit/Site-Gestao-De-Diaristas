@@ -26,6 +26,9 @@ export const emptyClientFields = (): ClientFieldsState => ({
   complement: "",
 });
 
+/** Por enquanto a plataforma só trabalha com diaristas: a categoria é automática (mesmo texto do endereço /categorias/diarista). */
+export const DEFAULT_PROFESSION_CATEGORY = "diarista";
+
 export type ProfessionalFieldsState = {
   cpf: string;
   pixKey: string;
@@ -41,7 +44,7 @@ export const emptyProfessionalFields = (): ProfessionalFieldsState => ({
   cpf: "",
   pixKey: "",
   pixKeyType: "cpf",
-  category: "",
+  category: DEFAULT_PROFESSION_CATEGORY,
   experience: "",
   bio: "",
   specialties: [],

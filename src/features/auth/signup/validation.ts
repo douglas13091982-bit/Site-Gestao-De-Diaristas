@@ -36,8 +36,7 @@ export function validateProfessional(
   photoFile: File | null,
   contact?: { email?: string; phone?: string },
 ): ValidationError | null {
-  if (!f.category || f.regions.length === 0)
-    return "Selecione a categoria e ao menos uma região atendida.";
+  if (f.regions.length === 0) return "Selecione ao menos uma região atendida.";
   if (onlyDigits(f.cpf).length !== 11) return "Informe um CPF válido (11 dígitos).";
   if (!f.pixKey || f.pixKey.trim().length < 4) return "Informe uma chave PIX válida para recebimentos.";
   if (contact) {

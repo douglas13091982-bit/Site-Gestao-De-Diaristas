@@ -8,10 +8,11 @@ import {
   sanitizeStringArray,
 } from "@/shared/lib/sanitize";
 import type { AvailabilityMap } from "@/shared/components/AvailabilityGrid";
-import type {
-  ClientFieldsState,
-  ProfessionalFieldsState,
-  SignupTipo,
+import {
+  DEFAULT_PROFESSION_CATEGORY,
+  type ClientFieldsState,
+  type ProfessionalFieldsState,
+  type SignupTipo,
 } from "./types";
 
 export type CommonProfile = {
@@ -143,7 +144,7 @@ export async function submitSignup(payload: SignupPayload) {
     cpf: sanitizeDigits(f.cpf, 11),
     pix_key: sanitizeText(f.pixKey, { maxLength: 120, collapseWhitespace: true }),
     pix_key_type: detectPixKeyType(f.pixKey),
-    profession_category: sanitizeText(f.category, { maxLength: 60 }),
+    profession_category: DEFAULT_PROFESSION_CATEGORY,
     specialties: sanitizeStringArray(f.specialties, { maxLength: 60, maxItems: 30 }),
     regions: sanitizeStringArray(f.regions, { maxLength: 60, maxItems: 30 }).join(","),
     experience: sanitizeText(f.experience, { maxLength: 60 }),
