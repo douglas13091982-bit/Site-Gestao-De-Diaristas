@@ -61,11 +61,11 @@ function SuccessPage() {
   const pro = { data: guest.data?.professional ?? null };
 
   if (booking.isLoading) {
-    return <div className="min-h-screen bg-secondary/40"><Header /><div className="max-w-2xl mx-auto p-10 text-center text-muted-foreground">Carregando…</div></div>;
+    return <div className="min-h-screen bg-[var(--bc-paper)]"><Header /><div className="max-w-2xl mx-auto p-10 text-center text-muted-foreground">Carregando…</div></div>;
   }
   if (booking.error || !booking.data) {
     return (
-      <div className="min-h-screen bg-secondary/40">
+      <div className="min-h-screen bg-[var(--bc-paper)]">
         <Header />
         <div className="max-w-2xl mx-auto p-10 text-center space-y-4">
           <h1 className="text-2xl font-bold">Agendamento não encontrado</h1>
@@ -82,22 +82,22 @@ function SuccessPage() {
   const contactUrl = getPaidBookingWhatsApp(b.payment_status, pro.data?.phone);
 
   return (
-    <div className="min-h-screen bg-secondary/40">
+    <div className="min-h-screen bg-[var(--bc-paper)]">
       <Header />
       <div className="max-w-3xl mx-auto px-6 py-10">
         <div className="text-center mb-8">
           <div className="mx-auto h-16 w-16 rounded-full bg-emerald-100 grid place-items-center mb-4">
             <CheckCircle2 className="h-9 w-9 text-emerald-600" />
           </div>
-          <h1 className="text-3xl font-extrabold">Agendamento criado!</h1>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight">Agendamento criado!</h1>
           <p className="text-muted-foreground mt-2">
             Olá {b.client_name?.split(" ")[0] ?? "cliente"}, recebemos sua solicitação #{b.id}.
             {!isPaid && !byCard && " Finalize o pagamento via PIX para confirmar."}
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-6 mb-6 space-y-4">
-          <h2 className="font-bold text-lg">Resumo do serviço</h2>
+        <div className="rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-6 mb-6 space-y-4">
+          <h2 className="font-display text-lg font-extrabold">Resumo do serviço</h2>
           {pro.data && (
             <div className="flex items-center gap-3 pb-3 border-b border-border">
               {pro.data.profile_photo ? (
@@ -115,12 +115,12 @@ function SuccessPage() {
           <Row icon={<MapPin className="h-4 w-4" />} label="Endereço" value={`${b.address}${b.city ? `, ${b.city}` : ""}`} />
           <div className="flex justify-between items-center pt-3 border-t border-border">
             <span className="font-semibold">Total</span>
-            <span className="font-bold text-xl text-primary">R$ {Number(b.total_price ?? b.payment_amount ?? 0).toFixed(2)}</span>
+            <span className="font-display font-extrabold text-xl text-[var(--bc-teal)]">R$ {Number(b.total_price ?? b.payment_amount ?? 0).toFixed(2)}</span>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-2xl p-6 mb-6">
-          <h2 className="font-bold text-lg mb-3">{byCard ? "Pagamento com cartão" : "Pagamento via PIX"}</h2>
+        <div className="rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-6 mb-6">
+          <h2 className="mb-3 font-display text-lg font-extrabold">{byCard ? "Pagamento com cartão" : "Pagamento via PIX"}</h2>
           {isPaid ? (
             <div className="flex items-center gap-3 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-emerald-800">
               <CheckCircle2 className="h-5 w-5" />
@@ -140,7 +140,7 @@ function SuccessPage() {
                   <img
                     src={`data:image/png;base64,${b.payment_qr_base64}`}
                     alt="QR Code PIX"
-                    className="h-56 w-56 rounded-xl border border-border bg-white p-2"
+                    className="h-56 w-56 rounded-2xl border-[1.5px] border-[rgba(10,69,69,.12)] bg-white p-2"
                   />
                 </div>
               )}
