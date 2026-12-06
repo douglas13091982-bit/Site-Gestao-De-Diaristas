@@ -140,7 +140,7 @@ function ClientePerfil() {
     <form onSubmit={save} className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-5">
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-5 text-white lg:row-span-2 lg:self-start sm:p-6">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full border border-white/15 ring-[24px] ring-white/5" />
-        <p className="relative text-[10px] font-bold uppercase tracking-widest text-[#edc39a]">Minha conta</p>
+        <p className="relative text-[10px] font-bold uppercase tracking-widest text-[#D8B66F]">Minha conta</p>
         <h2 className="relative mt-1 text-2xl font-bold">Meu perfil</h2>
         <p className="relative mt-1 text-sm text-[#d4e6dc]">Gerencie seus dados e personalize sua conta.</p>
         <div className="relative mt-6 flex flex-col items-start gap-4">
