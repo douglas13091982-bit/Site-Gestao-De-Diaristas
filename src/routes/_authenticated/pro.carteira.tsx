@@ -127,14 +127,14 @@ function CarteiraPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4">
-      <h2 className="text-2xl font-bold tracking-tight">{"\n"}</h2>
+      <div><h1 className="font-display text-[28px] font-extrabold tracking-tight">Minha carteira</h1><p className="mt-1 text-sm font-semibold text-[#4A6B6B]">Acompanhe seus recebimentos.</p></div>
       <WithdrawSection available={available} pixKey={profileQ.data?.pix_key ?? null} pixKeyType={profileQ.data?.pix_key_type ?? null} />
 
-      <section className="divide-y rounded-2xl border border-border bg-card" aria-label="Detalhes da carteira">
+      <section className="divide-y divide-[rgba(10,69,69,.08)] rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)]" aria-label="Detalhes da carteira">
         <details className="group">
           <summary className="flex min-h-14 list-none items-center gap-3 px-3 py-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200"><Clock3 className="size-4" aria-hidden="true" /></span>
-            <span className="flex-1 text-sm font-semibold">A liberar</span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFE9D4] text-[#B8500A]"><Clock3 className="size-4" aria-hidden="true" /></span>
+            <span className="flex-1 text-[15px] font-bold">A liberar</span>
             <strong className="whitespace-nowrap text-sm tabular-nums">{brl(sum(paidPending))}</strong>
             <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" />
           </summary>
@@ -149,8 +149,8 @@ function CarteiraPage() {
         </details>
         <details className="group">
           <summary className="flex min-h-14 list-none items-center gap-3 px-3 py-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><ReceiptText className="size-4" aria-hidden="true" /></span>
-            <span className="flex-1 text-sm font-semibold">Histórico</span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><ReceiptText className="size-4" aria-hidden="true" /></span>
+            <span className="flex-1 text-[15px] font-bold">Histórico</span>
             <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="px-3 pb-3">
@@ -214,21 +214,21 @@ function WithdrawSection({ available, pixKey, pixKeyType }: { available: number;
 
   return (
     <>
-      <section aria-label="Saldo disponível" className="space-y-2 rounded-2xl bg-primary p-5 text-primary-foreground shadow-sm">
-        <p className="text-sm font-medium">Disponível para saque</p>
-        <p className="text-3xl font-extrabold tracking-tight tabular-nums">{brl(available)}</p>
+      <section aria-label="Saldo disponível" className="space-y-2 relative isolate overflow-hidden rounded-[28px] bg-[var(--bc-navy)] before:pointer-events-none before:absolute before:-right-28 before:-top-36 before:-z-10 before:size-[380px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)] p-6 text-white">
+        <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#FFB977]">Disponível para saque</p>
+        <p className="font-display text-[44px] font-extrabold leading-tight tracking-tight tabular-nums">{brl(available)}</p>
         {pixKey ? (
           <Button
             type="button"
             variant="secondary"
-            className="mt-2 min-h-11"
+            className="mt-3 h-[52px] w-full rounded-[14px] text-base bg-[#FF9A45] font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] hover:bg-[#FFAB63] disabled:opacity-50"
             disabled={available <= 0}
             onClick={() => { setAmount(""); dialog.current?.showModal(); }}
           >
             <ArrowUpRight className="size-4" aria-hidden="true" /> Solicitar saque
           </Button>
         ) : (
-          <Button asChild variant="secondary" className="mt-2 min-h-11">
+          <Button asChild variant="secondary" className="mt-3 h-[52px] w-full rounded-[14px] text-base bg-[#FF9A45] font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] hover:bg-[#FFAB63]">
             <Link to="/pro/profile">Cadastrar chave Pix</Link>
           </Button>
         )}
@@ -237,7 +237,7 @@ function WithdrawSection({ available, pixKey, pixKeyType }: { available: number;
       <dialog
         ref={dialog}
         aria-labelledby="withdraw-title"
-        className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xl backdrop:bg-black/50"
+        className="m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-3xl border-0 bg-white p-6 text-[var(--bc-navy)] shadow-2xl backdrop:bg-[#073e39]/60"
         onCancel={(event) => { if (create.isPending) event.preventDefault(); }}
       >
         <form className="space-y-3" onSubmit={(event) => {
@@ -245,16 +245,16 @@ function WithdrawSection({ available, pixKey, pixKeyType }: { available: number;
           if (!create.isPending) create.mutate();
         }}>
           <div>
-            <h2 id="withdraw-title" className="text-lg font-bold">Solicitar saque</h2>
+            <h2 id="withdraw-title" className="font-display text-xl font-extrabold">Solicitar saque</h2>
             <p className="text-sm text-muted-foreground">Saldo disponível de {brl(available)}</p>
           </div>
           <label htmlFor="withdraw-amount" className="block text-sm font-medium">Valor do saque em reais</label>
           <Input id="withdraw-amount" type="text" inputMode="decimal" placeholder="0,00" value={amount}
-            onChange={(event) => setAmount(event.target.value)} required autoFocus disabled={create.isPending} className="min-h-11 text-base" />
+            onChange={(event) => setAmount(event.target.value)} required autoFocus disabled={create.isPending} className="min-h-12 rounded-[14px] border-[1.5px] text-base font-semibold" />
           {pixKey && <p className="text-xs text-muted-foreground">Pix cadastrado · •••• {pixKey.slice(-4)}</p>}
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" disabled={create.isPending} onClick={() => dialog.current?.close()}>Voltar</Button>
-            <Button type="submit" disabled={!pixKey || create.isPending || !amount.trim()}>
+            <Button type="submit" className="bg-[#FF9A45] font-extrabold text-[var(--bc-navy)] hover:bg-[#FFAB63]" disabled={!pixKey || create.isPending || !amount.trim()}>
               {create.isPending ? "Enviando…" : "Confirmar saque"}
             </Button>
           </div>
@@ -279,12 +279,12 @@ function formatDate(date: string | null) {
 
 function BookingEntry({ booking, pct, status, prefix = "" }: { booking: Row; pct: number | null; status?: string; prefix?: string }) {
   return (
-    <li className="flex items-start justify-between gap-2 py-2.5 text-sm">
+    <li className="flex items-start justify-between gap-2 py-3 text-sm">
       <div className="min-w-0">
-        <div className="break-words font-medium">{booking.service_type ?? "Serviço"} · {formatDate(booking.booking_date)}</div>
+        <div className="break-words font-bold">{booking.service_type ?? "Serviço"} · {formatDate(booking.booking_date)}</div>
         {status && <div className="text-xs text-muted-foreground">{status}</div>}
       </div>
-      <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">{prefix}{brl(computePayout(booking.total_price, booking.commission_pct ?? pct))}</span>
+      <span className="shrink-0 whitespace-nowrap font-display font-extrabold tabular-nums text-[var(--bc-teal)]">{prefix}{brl(computePayout(booking.total_price, booking.commission_pct ?? pct))}</span>
     </li>
   );
 }
@@ -298,9 +298,9 @@ const withdrawalLabels: Record<string, string> = {
 
 function WithdrawalEntry({ withdrawal }: { withdrawal: Withdrawal }) {
   return (
-    <li className="flex items-start justify-between gap-2 py-2.5 text-sm">
+    <li className="flex items-start justify-between gap-2 py-3 text-sm">
       <div className="min-w-0">
-        <div className="font-medium">Saque Pix · {formatDate(withdrawal.created_at)}</div>
+        <div className="font-bold">Saque Pix · {formatDate(withdrawal.created_at)}</div>
         <div className="break-words text-xs text-muted-foreground">
           {withdrawalLabels[withdrawal.status] ?? "Em análise"}
           {withdrawal.admin_notes && ` · ${withdrawal.admin_notes}`}

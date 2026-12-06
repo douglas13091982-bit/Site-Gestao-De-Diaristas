@@ -340,9 +340,9 @@ function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <section className="rounded-2xl bg-gradient-to-br from-[#0d4036] to-[#246551] p-4 text-white sm:p-6">
-        <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold tracking-widest text-[#D8B66F]">PERFIL PROFISSIONAL</span><button type="button" disabled={save.isPending||uploading} onClick={()=>{save.reset();setEditMode(!editing);}} className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-xs"><Pencil className="size-4"/>{editing?"Fechar":"Editar"}</button></div>
-        <div className="mt-4 flex items-center gap-3"><div className="grid size-[68px] shrink-0 place-items-center overflow-hidden rounded-full bg-[#e6dfce] text-xl font-bold text-[#24614e]">{p.profile_photo?<img src={p.profile_photo} alt="Foto de perfil" className="size-full object-cover"/>:(p.full_name||"?").charAt(0).toUpperCase()}</div><div className="min-w-0"><h1 className="break-words text-xl font-bold">{p.full_name||"Meu perfil"}</h1><p className="text-sm text-[#D8B66F]">{p.profession_category||"Profissional"}</p><p className="flex items-center gap-1 text-xs text-[#d4e6dc]"><MapPin className="size-3 shrink-0"/>{[p.city,savedState].filter(Boolean).join(" - ")||"Local não informado"}</p></div></div>
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[var(--bc-navy)] before:pointer-events-none before:absolute before:-right-28 before:-top-36 before:-z-10 before:size-[380px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)] p-6 text-white">
+        <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#FFB977]">Meu perfil</span><button type="button" disabled={save.isPending||uploading} onClick={()=>{save.reset();setEditMode(!editing);}} className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[13px] font-bold transition-colors hover:bg-white/20"><Pencil className="size-4"/>{editing?"Fechar":"Editar"}</button></div>
+        <div className="mt-4 flex items-center gap-3"><div className="grid size-[72px] shrink-0 place-items-center overflow-hidden rounded-full border-2 border-white/60 bg-gradient-to-br from-[#9ADCDC] to-[#3FB8B8] font-display text-2xl font-extrabold text-[var(--bc-navy)]">{p.profile_photo?<img src={p.profile_photo} alt="Foto de perfil" className="size-full object-cover"/>:(p.full_name||"?").charAt(0).toUpperCase()}</div><div className="min-w-0"><h1 className="break-words font-display text-2xl font-extrabold">{p.full_name||"Meu perfil"}</h1><p className="text-sm font-bold text-[#FFB977]">{p.profession_category||"Profissional"}</p><p className="flex items-center gap-1 text-xs text-[#d4e6dc]"><MapPin className="size-3 shrink-0"/>{[p.city,savedState].filter(Boolean).join(" - ")||"Local não informado"}</p></div></div>
         {editing && <div className="mt-4 grid grid-cols-2 gap-2"><input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={e=>e.target.files?.[0]&&uploadPhoto(e.target.files[0])}/><input ref={cameraInputRef} type="file" accept="image/*" capture="user" className="hidden" onChange={e=>e.target.files?.[0]&&uploadPhoto(e.target.files[0])}/><button type="button" disabled={uploading} onClick={()=>fileInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-lg border border-white/30 p-2 text-xs"><Upload className="size-4"/>{uploading?"Enviando…":"Enviar foto"}</button><button type="button" disabled={uploading} onClick={()=>cameraInputRef.current?.click()} className="flex items-center justify-center gap-2 rounded-lg border border-white/30 p-2 text-xs"><Camera className="size-4"/>Tirar foto</button><p className="col-span-2 text-xs text-[#d4e6dc]">JPG ou PNG, até 10 MB.</p></div>}
         {whatsapp.data==="verified"&&<p className="mt-4 flex items-center gap-2 border-t border-white/20 pt-3 text-xs text-[#d4e6dc]"><ShieldCheck className="size-4 text-[#9de2b6]"/>WhatsApp confirmado</p>}
       </section>
@@ -352,8 +352,8 @@ function ProfilePage() {
             <h2 className="text-xl font-bold tracking-tight">Meu perfil</h2>
             <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-full px-4" onClick={()=>{save.reset();setEditMode(true);}}><Pencil className="mr-1.5 h-4 w-4"/>Editar</Button>
           </div>
-          <div className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4">
-            <h3 className="text-base font-semibold">Dados pessoais</h3>
+          <div className="space-y-3 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5">
+            <h3 className="font-display text-lg font-extrabold">Dados pessoais</h3>
             <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <ProfileDetail icon={UserRound} label="Nome" value={p.full_name} />
               <ProfileDetail icon={Phone} label="WhatsApp de contato" value={p.phone} />
@@ -362,8 +362,8 @@ function ProfilePage() {
               <ProfileDetail icon={MapPin} label="Estado" value={savedState} />
             </dl>
           </div>
-          <div className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4">
-            <h3 className="text-base font-semibold">Informações profissionais</h3>
+          <div className="space-y-3 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5">
+            <h3 className="font-display text-lg font-extrabold">Informações profissionais</h3>
             <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <ProfileDetail icon={BriefcaseBusiness} label="Categoria" value={categoryValue} />
               <ProfileDetail icon={Clock} label="Experiência" value={p.experience} />
@@ -377,8 +377,8 @@ function ProfilePage() {
               <div className="flex flex-wrap gap-2">{selectedSpecialties.length ? selectedSpecialties.map(name=><span key={name} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-2 text-sm font-medium text-foreground"><Check className="h-3.5 w-3.5 shrink-0 text-primary"/><span className="break-words min-w-0">{name}</span></span>) : <span className="text-sm text-muted-foreground">{specialties.isLoading?"Carregando…":"Nenhuma informada"}</span>}</div>
             </div>
           </div>
-          <div className="space-y-3 rounded-xl border border-[#e1e6df] bg-white p-4">
-            <h3 className="text-base font-semibold">Dados para recebimento</h3>
+          <div className="space-y-3 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5">
+            <h3 className="font-display text-lg font-extrabold">Dados para recebimento</h3>
             <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <ProfileDetail icon={Wallet} label="Tipo de chave PIX" value={({"cpf":"CPF","email":"E-mail","phone":"Telefone","random":"Aleatória"} as Record<string,string>)[p.pix_key_type ?? ""]} />
               <ProfileDetail icon={Wallet} label="Chave PIX" value={p.pix_key} />
@@ -387,13 +387,13 @@ function ProfilePage() {
         </section>
       ) : (
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={UserRound} title="Dados pessoais" subtitle="Suas informações de contato."/>
+        <section className="space-y-4 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5"><SectionTitle icon={UserRound} title="Dados pessoais" subtitle="Suas informações de contato."/>
         <Row label="Nome"><Input value={f.full_name ?? ""} onChange={upd("full_name")} /></Row>
         <Row label="WhatsApp de contato">
           <Input type="tel" value={f.phone ?? ""} onChange={upd("phone")} />
           {user?.phone && <p className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</p>}
         </Row>
-        </section><section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={BriefcaseBusiness} title="Dados profissionais" subtitle="Apresente seu trabalho aos clientes."/>
+        </section><section className="space-y-4 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5"><SectionTitle icon={BriefcaseBusiness} title="Dados profissionais" subtitle="Apresente seu trabalho aos clientes."/>
         <Row label="Bio"><Textarea rows={3} value={f.bio ?? ""} onChange={upd("bio")} /></Row>
         <Row label="Experiência"><Input placeholder="Ex.: 3 anos" value={f.experience ?? ""} onChange={upd("experience")} /></Row>
         <Row label="Especialidades">
@@ -404,7 +404,7 @@ function ProfilePage() {
             {officialSpecialties.map(name=><ChipToggle key={name} active={selectedSpecialties.includes(name)} onClick={()=>setF(p=>({...p,specialties:toggleInArray((p.specialties ?? "").split(",").map(s=>s.trim()).filter(s=>officialSpecialties.includes(s)),name).join(", ")}))}>{name}</ChipToggle>)}
           </div>
         </Row>
-        </section><section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={MapPin} title="Área de atendimento" subtitle="Onde você oferece seus serviços."/>
+        </section><section className="space-y-4 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5"><SectionTitle icon={MapPin} title="Área de atendimento" subtitle="Onde você oferece seus serviços."/>
         <Row label="Estado (UF)">
           <select className="w-full h-10 rounded-md border bg-background px-3 text-sm"
             value={selectedState} disabled={save.isPending} onChange={(e) => {
@@ -442,10 +442,10 @@ function ProfilePage() {
           {cityDraft && registeredCity && <Button type="button" variant="ghost" size="sm" disabled={save.isPending} onClick={() => { setCityDraft(null); setCityOpen(false); }}>Manter cidade atual</Button>}
         </Row>
 
-        </section><section className="space-y-4 rounded-xl border border-[#e1e6df] bg-white p-4"><SectionTitle icon={Wallet} title="Recebimentos" subtitle="Seus dados para pagamento."/>
-          <Row label="Tipo de chave Pix"><div role="group" aria-label="Tipo de chave Pix" className="grid grid-cols-4 gap-1.5">{[{id:"cpf",label:"CPF",Icon:IdCard},{id:"email",label:"E-mail",Icon:Mail},{id:"phone",label:"Telefone",Icon:Phone},{id:"random",label:"Aleatória",Icon:KeyRound}].map(({id,label,Icon})=><button type="button" key={id} aria-pressed={f.pix_key_type===id} onClick={()=>setF(old=>({...old,pix_key_type:id}))} className={`flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1 py-3 text-[11px] transition-colors ${f.pix_key_type===id?"border-[#17604b] bg-[#17604b] text-white":"border-[#e1e6df] bg-[#f6f8f4] text-[#24614e]"}`}><Icon className="size-5"/>{label}</button>)}</div></Row>
+        </section><section className="space-y-4 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5"><SectionTitle icon={Wallet} title="Recebimentos" subtitle="Seus dados para pagamento."/>
+          <Row label="Tipo de chave Pix"><div role="group" aria-label="Tipo de chave Pix" className="grid grid-cols-4 gap-1.5">{[{id:"cpf",label:"CPF",Icon:IdCard},{id:"email",label:"E-mail",Icon:Mail},{id:"phone",label:"Telefone",Icon:Phone},{id:"random",label:"Aleatória",Icon:KeyRound}].map(({id,label,Icon})=><button type="button" key={id} aria-pressed={f.pix_key_type===id} onClick={()=>setF(old=>({...old,pix_key_type:id}))} className={`flex min-w-0 flex-col items-center gap-1 rounded-2xl border-[1.5px] px-1 py-3 text-xs font-bold transition-colors ${f.pix_key_type===id?"border-[var(--bc-teal)] bg-[var(--bc-teal)] text-white":"border-[rgba(10,69,69,.12)] bg-[#F6F8F4] text-[#4A6B6B]"}`}><Icon className="size-5"/>{label}</button>)}</div></Row>
           <Row label="Chave Pix"><Input value={f.pix_key??""} onChange={upd("pix_key")}/></Row><p className="flex items-center gap-1 text-xs text-[#536b5f]"><Lock className="size-3"/>Dados utilizados para seus recebimentos.</p>
-        </section><div className="md:col-span-2"><Button className="min-h-11 w-full gap-2 bg-[#17604b] text-white hover:bg-[#104b3c]" onClick={()=>save.mutate()} disabled={save.isPending||uploading}><Check className="size-4"/>{save.isPending?"Salvando…":"Salvar perfil"}</Button></div>
+        </section><div className="md:col-span-2"><Button className="h-[52px] w-full gap-2 rounded-[14px] text-base bg-[#FF9A45] font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] hover:bg-[#FFAB63]" onClick={()=>save.mutate()} disabled={save.isPending||uploading}><Check className="size-4"/>{save.isPending?"Salvando…":"Salvar perfil"}</Button></div>
         {save.isError && <p className="text-sm text-destructive">{(save.error as Error).message}</p>}
       </div>
       )}
@@ -458,10 +458,10 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 function ProfileDetail({icon: Icon,label,value}: {icon: typeof UserRound;label:string;value?:string|null}) {
-  return <div className="min-w-0 rounded-lg bg-[#f6f8f4] px-3 py-3">
+  return <div className="min-w-0 rounded-2xl bg-[#F6F8F4] px-3.5 py-3">
     <dt className="flex items-center gap-1.5 text-xs font-medium text-[#536b5f]"><Icon className="h-4 w-4 shrink-0 text-primary"/><span>{label}</span></dt>
     <dd className="mt-2 text-sm font-semibold leading-snug text-[#173b33] [overflow-wrap:anywhere]">{value || "Não informado"}</dd>
   </div>;
 }
 
-function SectionTitle({icon:Icon,title,subtitle}:{icon:typeof UserRound;title:string;subtitle:string}){return <div className="flex items-center gap-3 border-b border-[#edf0eb] pb-3"><span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#edf2eb] text-[#24614e]"><Icon className="size-5"/></span><div><h2 className="font-bold text-[#173b33]">{title}</h2><p className="text-xs text-[#536b5f]">{subtitle}</p></div></div>}
+function SectionTitle({icon:Icon,title,subtitle}:{icon:typeof UserRound;title:string;subtitle:string}){return <div className="flex items-center gap-3 border-b border-[#edf0eb] pb-3"><span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><Icon className="size-[22px]"/></span><div><h2 className="font-display text-lg font-extrabold">{title}</h2><p className="text-xs text-[#536b5f]">{subtitle}</p></div></div>}
