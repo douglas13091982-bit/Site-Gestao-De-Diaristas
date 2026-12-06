@@ -327,7 +327,7 @@ function WhySection() {
 
 function ProCta() {
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-16 sm:px-8 lg:px-10 lg:pt-28">
+    <section className="mx-auto max-w-7xl px-5 pt-16 pb-8 sm:px-8 lg:px-10 lg:pt-28">
       <div className="flex flex-col items-start justify-between gap-6 rounded-[28px] bg-[#FF9A45] p-7 sm:flex-row sm:items-center sm:p-12 lg:rounded-[36px]">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[.16em]">Para profissionais</p>
