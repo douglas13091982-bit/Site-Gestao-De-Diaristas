@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useRouterState } from "@tanstack/react-router";
 import { ProfileProgress } from "@/components/ProfileProgress";
 import { isValidCPF } from "@/shared/lib/cpf";
 import { paymentEmailSchema } from "@/features/booking/utils/payment-email";
@@ -15,14 +15,15 @@ export const Route = createFileRoute("/_authenticated/cliente")({
 function ClienteLayout() {
   const { user } = useAuth();
   const loc = useLocation();
+  const shown = useRouterState({ select: (s) => s.resolvedLocation?.pathname ?? s.location.pathname });
   const profile = useQuery({
     queryKey: ["me-client-profile", user?.id],
     enabled: !!user,
     queryFn: async () => (await supabase.from("profiles").select("full_name,profile_photo,phone,cpf,city,address,address_number,address_neighborhood,property_type").eq("id", user!.id).maybeSingle()).data,
   });
 
-  const isHome = loc.pathname === "/cliente" || loc.pathname === "/cliente/";
-  const isProfile = loc.pathname.replace(/\/$/, "") === "/cliente/perfil";
+  const isHome = shown === "/cliente" || shown === "/cliente/";
+  const isProfile = shown.replace(/\/$/, "") === "/cliente/perfil";
 
   const saved = profile.data;
   const steps = saved && [

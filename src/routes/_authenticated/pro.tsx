@@ -1,6 +1,6 @@
 import { SupportCard } from "@/components/SupportCard";
 import { requiresWhatsAppOnboarding } from "@/features/auth/whatsapp-onboarding";
-import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, Outlet, useLocation, useRouterState } from "@tanstack/react-router";
 import { Star, ClipboardCheck, Briefcase, Calendar, User, Wallet, Bell } from "lucide-react";
 import { AccountHomeCards, type AccountCard } from "@/components/AccountHomeCards";
 import { ProfileProgress } from "@/components/ProfileProgress";
@@ -26,6 +26,7 @@ const PRO_MODULES = [
 function ProLayout() {
   const { user } = useAuth();
   const loc = useLocation();
+  const shown = useRouterState({ select: (s) => s.resolvedLocation?.pathname ?? s.location.pathname });
   const queryClient = useQueryClient();
   const serviceUnread = useQuery({
     queryKey: ["pro-service-unread", user?.id],
@@ -124,7 +125,7 @@ function ProLayout() {
     if (verification.data !== true || verification.isError) return <Navigate to="/pro/profile" replace />;
   }
 
-  const isHome = loc.pathname === "/pro" || loc.pathname === "/pro/";
+  const isHome = shown === "/pro" || shown === "/pro/";
 
   return (
     <div className="min-h-screen bg-background">
