@@ -57,8 +57,17 @@ export async function signUpAccount(args: {
   role: LoginRole;
   phone: string;
   paymentEmail?: string;
+  isBusiness?: boolean;
+  businessCategory?: "company" | "condominium";
+  companyName?: string;
+  cnpj?: string;
 }) {
-  const phone = normalizeLoginPhone(args.phone);\n  const isBusiness = args.role === "client" && !!args.isBusiness;\n  const companyName = sanitizeText(args.companyName ?? "", { maxLength: 160, collapseWhitespace: true });\n  const cnpj = (args.cnpj ?? "").replace(/\\D/g, "").slice(0, 14);\n  if (isBusiness && !companyName) throw new Error("Informe o nome da empresa ou condomínio.");\n  if (isBusiness && cnpj.length !== 14) throw new Error("Informe um CNPJ válido com 14 dígitos.");
+  const phone = normalizeLoginPhone(args.phone);
+  const isBusiness = args.role === "client" && !!args.isBusiness;
+  const companyName = sanitizeText(args.companyName ?? "", { maxLength: 160, collapseWhitespace: true });
+  const cnpj = (args.cnpj ?? "").replace(/\D/g, "").slice(0, 14);
+  if (isBusiness && !companyName) throw new Error("Informe o nome da empresa ou condomínio.");
+  if (isBusiness && cnpj.length !== 14) throw new Error("Informe um CNPJ válido com 14 dígitos.");
   const fullName = sanitizeText(args.fullName, { maxLength: 120, collapseWhitespace: true });
   if (!fullName) throw new Error("Informe seu nome completo.");
   const passwordError = validatePassword(args.password);
@@ -84,6 +93,15 @@ export async function signUpAccount(args: {
   if (!data.user) throw new Error("Não foi possível criar a conta.");
   if (!data.session) {
     throw new Error("A conta foi criada, mas o acesso imediato está indisponível. Entre em contato com o suporte antes de tentar criar outra conta.");
+  }
+  if (args.role === "client") {
+    const { error: profileError } = await supabase.from("profiles").update({
+      customer_type: isBusiness ? "business" : "individual",
+      business_category: isBusiness ? (args.businessCategory ?? "company") : null,
+      company_name: isBusiness ? companyName : null,
+      cnpj: isBusiness ? cnpj : null,
+    }).eq("id", data.user.id);
+    if (profileError) throw new Error("Conta criada, mas não foi possível salvar os dados da empresa. Entre em contato com o suporte antes de tentar criar outra conta.");
   }
   return { ok: true as const };
 }
