@@ -432,8 +432,8 @@ function CatalogCard({p}:{p:ProCardData}) {
       {p.experience&&<p className="flex items-start gap-1 text-xs font-semibold text-[#4A6B6B]"><BriefcaseBusiness className="mt-0.5 size-3.5 shrink-0"/><span className="break-words">{p.experience}</span></p>}
       <div className="flex flex-wrap gap-1.5">{(p.specialties??[]).filter(Boolean).slice(0,2).map((sp,i)=><span key={i} className="max-w-full break-words rounded-full bg-[var(--bc-mist)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--bc-navy)]">{sp}</span>)}</div>
       <div className="mt-auto grid grid-cols-2 gap-2 pt-2.5">
-        <Link to="/professionals/$id" params={{id:p.id}} className="flex min-h-11 items-center justify-center rounded-[14px] bg-[var(--bc-mist)] px-2 text-[13px] font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#d5e9e5]">Ver perfil</Link>
-        <Link to="/agendamento" search={bookingSearch as never} className="flex min-h-11 items-center justify-center rounded-[14px] bg-[#FF9A45] px-2 text-[13px] font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#FFAB63]">Agendar</Link>
+        <Link to="/professionals/$id" params={{id:p.id}} className="flex h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-[12px] bg-[var(--bc-mist)] px-2 text-xs font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#d5e9e5]">Perfil</Link>
+        <Link to="/agendamento" search={bookingSearch as never} className="flex h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-[12px] bg-[#FF9A45] px-2 text-xs font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#FFAB63]">Agendar</Link>
       </div>
     </div>
   </article>;
