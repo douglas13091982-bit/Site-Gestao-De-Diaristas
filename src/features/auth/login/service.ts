@@ -58,7 +58,7 @@ export async function signUpAccount(args: {
   phone: string;
   paymentEmail?: string;
 }) {
-  const phone = normalizeLoginPhone(args.phone);
+  const phone = normalizeLoginPhone(args.phone);\n  const isBusiness = args.role === "client" && !!args.isBusiness;\n  const companyName = sanitizeText(args.companyName ?? "", { maxLength: 160, collapseWhitespace: true });\n  const cnpj = (args.cnpj ?? "").replace(/\\D/g, "").slice(0, 14);\n  if (isBusiness && !companyName) throw new Error("Informe o nome da empresa ou condomínio.");\n  if (isBusiness && cnpj.length !== 14) throw new Error("Informe um CNPJ válido com 14 dígitos.");
   const fullName = sanitizeText(args.fullName, { maxLength: 120, collapseWhitespace: true });
   if (!fullName) throw new Error("Informe seu nome completo.");
   const passwordError = validatePassword(args.password);
