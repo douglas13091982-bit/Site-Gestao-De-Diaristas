@@ -14,7 +14,7 @@ export const testMetaConnection = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Informe o Código de evento de teste e salve antes de testar. Assim o teste não conta como evento real." };
     }
     const r = await meta.sendMetaServerEvent(
-      { name: "PageView", eventId: `teste-${Date.now()}`, sourceUrl: "https://gersepa.com.br/" },
+      { name: "PageView", eventId: `teste-${Date.now()}`, sourceUrl: "https://gersepa.com.br/", email: "teste@gersepa.com.br" },
       { cfg, useTestCode: true },
     );
     return r.ok ? { ok: true as const } : { ok: false as const, error: r.error };
