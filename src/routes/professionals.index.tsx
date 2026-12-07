@@ -2,7 +2,7 @@ import { createFileRoute, Navigate, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
-import { Search, SlidersHorizontal, X, MapPin, Star, Sparkles, BadgeCheck, ArrowUpRight, CalendarCheck, BriefcaseBusiness } from "lucide-react";
+import { Search, SlidersHorizontal, X, MapPin, Star, Sparkles, BadgeCheck, ArrowUpRight, CalendarCheck, BriefcaseBusiness, MessageSquare, ChevronDown, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Header } from "@/components/Header";
@@ -51,6 +51,7 @@ function ProfessionalsPage() {
   const s = Route.useSearch();
   const nav = Route.useNavigate();
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   const selectedSpecs = (s.specialties ?? "").split(",").map((x: string) => x.trim()).filter(Boolean);
 
   // Draft state for the filters modal (controlled while open)
@@ -173,15 +174,62 @@ function ProfessionalsPage() {
             <span className="font-display text-lg font-extrabold">{q.data?.length ?? 0}</span>{" "}
             <span className="font-bold text-[#4A6B6B]">profissionais encontradas</span>
           </div>
-          <select
-            value={s.sort ?? "best"}
-            onChange={(e) => nav({ search: (prev: typeof s) => ({ ...prev, sort: e.target.value === "best" ? undefined : e.target.value }) })}
-            className="h-11 max-w-full rounded-2xl border-[1.5px] border-[rgba(10,69,69,.16)] bg-white px-3.5 text-xs font-bold text-[var(--bc-navy)] sm:text-sm"
-          >
-            <option value="best">Melhor avaliados</option>
-            <option value="reviews">Mais avaliações</option>
-            <option value="bookings">Mais serviços</option>
-          </select>
+          <div className="relative z-20 w-full sm:w-auto sm:min-w-[220px]">
+            <button
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={sortOpen}
+              onClick={() => setSortOpen((open) => !open)}
+              className="flex h-11 w-full items-center justify-between gap-3 rounded-2xl border-[1.5px] border-[rgba(10,69,69,.16)] bg-white px-4 text-left text-sm font-bold text-[var(--bc-navy)] shadow-[0_4px_14px_-10px_rgba(10,69,69,.35)] transition-colors hover:border-[#C9A45A]"
+            >
+              <span className="min-w-0">
+                <span className="block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#78908A]">Ordenar por</span>
+                <span className="block truncate">{s.sort === "reviews" ? "Mais avaliações" : s.sort === "bookings" ? "Mais serviços" : "Melhor avaliados"}</span>
+              </span>
+              <ChevronDown className={`size-4 shrink-0 text-[#4A6B6B] transition-transform ${sortOpen ? "rotate-180" : ""}`} />
+            </button>
+            {sortOpen && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Fechar opções de ordenação"
+                  className="fixed inset-0 z-[-1] cursor-default"
+                  onClick={() => setSortOpen(false)}
+                />
+                <div role="listbox" aria-label="Ordenar profissionais" className="absolute right-0 top-[calc(100%+8px)] z-30 w-full min-w-[260px] overflow-hidden rounded-2xl border border-[rgba(10,69,69,.10)] bg-white p-2 shadow-[0_18px_48px_-18px_rgba(10,40,40,.35)]">
+                  {[
+                    { value: "best", label: "Melhor avaliados", description: "Profissionais com as melhores notas.", Icon: Star },
+                    { value: "reviews", label: "Mais avaliações", description: "Quem recebeu mais avaliações de clientes.", Icon: MessageSquare },
+                    { value: "bookings", label: "Mais serviços", description: "Quem realizou mais serviços.", Icon: CalendarCheck },
+                  ].map((option) => {
+                    const active = (s.sort ?? "best") === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => {
+                          nav({ search: (prev: typeof s) => ({ ...prev, sort: option.value === "best" ? undefined : option.value }) });
+                          setSortOpen(false);
+                        }}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors ${active ? "bg-[#F8F3E8]" : "hover:bg-[#F4F7F5]"}`}
+                      >
+                        <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${active ? "bg-[#C9A45A]/20 text-[#9A7737]" : "bg-[#EEF3F1] text-[#55716A]"}`}>
+                          <option.Icon className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-extrabold text-[var(--bc-navy)]">{option.label}</span>
+                          <span className="mt-0.5 block text-xs leading-snug text-[#71827D]">{option.description}</span>
+                        </span>
+                        {active && <Check className="size-4 shrink-0 text-[#C9A45A]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Active filter chips */}
