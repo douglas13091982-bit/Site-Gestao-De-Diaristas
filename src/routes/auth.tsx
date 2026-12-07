@@ -12,7 +12,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { Header } from "@/components/Header";
 import { useServerFn } from "@tanstack/react-start";
 import { toMessage } from "@/shared/lib/result";
-import { ArrowLeft, ArrowRight, Briefcase, User as UserIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Briefcase, Check, Sparkles, User as UserIcon } from "lucide-react";
+import { useBranding } from "@/hooks/use-branding";
 import { PasswordSetupCard } from "@/features/auth/login/components/PasswordSetupCard";
 import {
   sendPasswordSetupEmail,
@@ -66,6 +67,7 @@ function AuthPage() {
   const [legacy, setLegacy] = useState(false);
   const [sending, setSending] = useState(false);
   const sendSetup = useServerFn(sendPasswordSetupEmail);
+  const { logoUrl } = useBranding();
 
   useEffect(() => {
     if (loading || !user || busy) return;
@@ -115,6 +117,78 @@ function AuthPage() {
   }
 
   if (isSignup && !search.role) return null;
+
+  if (!isSignup) {
+    const fieldCls = "h-[52px] rounded-[14px] border-[1.5px] border-[rgba(10,69,69,.16)] text-[15px] font-semibold";
+    const lblCls = "text-[13px] font-extrabold text-[var(--bc-navy)]";
+    return (
+      <div className="min-h-screen bg-[var(--bc-paper)] text-[var(--bc-navy)] lg:grid lg:grid-cols-2">
+        <section className="relative isolate overflow-hidden bg-[var(--bc-navy)] px-5 pb-[72px] pt-5 text-white before:pointer-events-none before:absolute before:-right-28 before:-top-40 before:-z-10 before:size-[420px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.42),transparent_68%)] lg:flex lg:flex-col lg:justify-between lg:px-14 lg:py-10">
+          <Link to="/" aria-label="Voltar ao início" className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold">
+            {logoUrl ? (
+              <img src={logoUrl} alt="" className="size-10 shrink-0 rounded-xl object-contain" />
+            ) : (
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10"><Sparkles className="size-5" /></span>
+            )}
+            <span className="flex flex-col leading-[1.05]">Gersepa<small className="mt-[3px] font-sans text-[9.5px] font-extrabold uppercase tracking-[.3em] text-[#D8B66F]">Solutions</small></span>
+          </Link>
+          <div className="mt-8 lg:hidden">
+            <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#D8B66F]">Acesse sua conta</p>
+            <h1 className="mt-2 font-display text-[34px] font-extrabold tracking-tight">Entrar</h1>
+            <p className="mt-2 text-[15px] font-semibold text-[#D3E6E1]">Que bom ter você de volta.</p>
+          </div>
+          <div className="hidden lg:block">
+            <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#D8B66F]">Gersepa Solutions</p>
+            <h2 className="mt-3 max-w-[460px] font-display text-[46px] font-extrabold leading-[1.08] tracking-tight">Sua casa merece esse cuidado.</h2>
+            <ul className="mt-8 space-y-3.5">
+              {["Profissionais verificadas", "Agendamento rápido e simples", "Acompanhe tudo na sua conta"].map((t) => (
+                <li key={t} className="flex items-center gap-3 text-[15px] font-bold">
+                  <span className="grid size-[26px] place-items-center rounded-full bg-[#FF9A45]/20 text-[#FF9A45]"><Check className="size-3.5" strokeWidth={3} /></span>{t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="hidden text-xs font-bold uppercase tracking-[.2em] text-[#D8B66F]/85 lg:block">Cuidado em cada detalhe</p>
+        </section>
+        <section className="relative -mt-12 px-4 pb-8 lg:mt-0 lg:flex lg:items-center lg:justify-center lg:p-10">
+          <div className="mx-auto w-full max-w-md space-y-5 rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(10,69,69,.08),0_24px_48px_-28px_rgba(10,69,69,.45)] lg:max-w-[440px] lg:p-9">
+            <div className="hidden lg:block">
+              <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--bc-teal)]">Acesse sua conta</p>
+              <h1 className="mt-1.5 font-display text-[30px] font-extrabold tracking-tight">Entrar</h1>
+              <p className="mt-1.5 text-[15px] font-semibold text-[#4A6B6B]">Que bom ter você de volta.</p>
+            </div>
+            <form onSubmit={submit} className="space-y-4">
+              {!legacy && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="signup-phone" className={lblCls}>WhatsApp com DDD</Label>
+                  <Input id="signup-phone" className={fieldCls} type="tel" autoComplete="tel" placeholder="(47) 99999-9999" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </div>
+              )}
+              {legacy && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="email" className={lblCls}>E-mail</Label>
+                  <Input id="email" type="email" className={fieldCls} value={email} onChange={(e) => setEmail(e.target.value)} required />
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <Label htmlFor="password" className={lblCls}>Senha</Label>
+                <PasswordInput id="password" className={fieldCls} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+              </div>
+              <Button type="submit" disabled={loading || busy} className="mt-1 h-[54px] w-full gap-2.5 rounded-[14px] bg-[#FF9A45] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] transition-all hover:bg-[#FFAB63] motion-safe:hover:-translate-y-0.5">
+                {busy ? "..." : <>Entrar <ArrowRight className="size-[18px]" /></>}
+              </Button>
+            </form>
+            <button type="button" className="w-full text-center text-[13.5px] font-bold text-[var(--bc-teal)] hover:underline" disabled={busy} onClick={() => setLegacy(!legacy)}>{legacy ? "Entrar com WhatsApp" : "Acesso de contas antigas / administrador"}</button>
+            {legacy && <PasswordSetupCard highlighted={false} sending={sending} onRequest={requestPasswordSetup} />}
+            <p className="text-center text-sm font-semibold text-[#4A6B6B]">
+              Não tem conta?{" "}
+              <button className="font-extrabold text-[var(--bc-teal)] hover:underline" disabled={busy} onClick={() => navigate({ to: "/cadastro", search: { tipo: "" } })}>Cadastre-se</button>
+            </p>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-secondary/40">
