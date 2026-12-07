@@ -24,7 +24,15 @@ ALTER TABLE public.profiles
         is_professional = false
         AND business_category IS NOT NULL
         AND NULLIF(trim(company_name), '') IS NOT NULL
-        AND cnpj ~ '^[0-9]{14}$'
+        AND cnpj IS NOT NULL
+        AND cnpj ~ '^[0-9]{14}
+      )
+    );
+
+CREATE INDEX IF NOT EXISTS profiles_customer_type_idx
+  ON public.profiles (customer_type, business_category)
+  WHERE is_professional = false;
+
       )
     );
 
