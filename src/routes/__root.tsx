@@ -21,7 +21,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Marketplace editorial de diaristas premium em Joinville. Curadoria rigorosa, pagamento seguro e garantia de satisfação." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#103e33" },
+      { name: "theme-color", content: "#0A4545" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "Gersepa" },
@@ -78,22 +78,22 @@ function RootShell({ children }: { children: React.ReactNode }) {
             alignItems: "center",
             justifyContent: "center",
             gap: "0",
-            background: "#103e33",
+            background: "radial-gradient(520px 380px at 50% 40%, rgba(15,107,107,.85), rgba(15,107,107,0) 70%), #0A4545",
             transition: "opacity 200ms ease",
             pointerEvents: "none",
           }}
         >
-          <div className="gersepa-splash-brand" style={{ textAlign: "center", width: "100%", padding: "0 16px", boxSizing: "border-box", fontFamily: "Arial, sans-serif", animation: "gersepaSplashEntry .9s ease both" }}>
-            <div style={{ fontSize: "clamp(30px, 12vw, 39px)", fontWeight: 800, letterSpacing: 1, color: "#fff", lineHeight: 1.15 }}>
-              GERSEPA<span style={{ color: "#e3bd7d" }}>.</span>
+          <div className="gersepa-splash-brand" style={{ textAlign: "center", width: "100%", padding: "0 16px", boxSizing: "border-box", fontFamily: "Sora, Manrope, system-ui, sans-serif", animation: "gersepaSplashEntry .9s ease both" }}>
+            <div style={{ fontSize: "clamp(30px, 12vw, 39px)", fontWeight: 800, letterSpacing: "-.5px", color: "#fff", lineHeight: 1.15 }}>
+              GERSEPA<span style={{ color: "#FF9A45" }}>.</span>
             </div>
-            <div style={{ fontSize: 11, letterSpacing: 7, color: "#dfbd80", marginTop: 8, paddingLeft: 7 }}>SOLUTIONS</div>
-            <div style={{ width: 112, height: 3, background: "rgba(255,255,255,.125)", borderRadius: 8, overflow: "hidden", margin: "36px auto 14px" }}>
-              <div className="gersepa-splash-bar" style={{ width: "35%", height: "100%", background: "linear-gradient(90deg,#bd9655,#f5d69b)", borderRadius: 8, animation: "gersepaSplashBar 1.8s ease-in-out infinite" }} />
+            <div style={{ fontSize: 11, letterSpacing: 7, fontWeight: 600, color: "#D8B66F", marginTop: 8, paddingLeft: 7 }}>SOLUTIONS</div>
+            <div style={{ width: 112, height: 3, background: "rgba(255,255,255,.14)", borderRadius: 8, overflow: "hidden", margin: "36px auto 14px" }}>
+              <div className="gersepa-splash-bar" style={{ width: "35%", height: "100%", background: "#FF9A45", borderRadius: 8, animation: "gersepaSplashBar 1.8s ease-in-out infinite" }} />
             </div>
-            <div id="gersepa-splash-status" style={{ fontSize: 11, color: "#b7cfc3", letterSpacing: ".8px", maxWidth: 300, margin: "0 auto", lineHeight: 1.5 }}>Carregando...</div>
+            <div id="gersepa-splash-status" style={{ fontSize: 12, color: "rgba(255,255,255,.65)", letterSpacing: ".4px", maxWidth: 300, margin: "0 auto", lineHeight: 1.5 }}>Carregando...</div>
           </div>
-          <div style={{ position: "absolute", bottom: "calc(30px + env(safe-area-inset-bottom, 0px))", fontFamily: "Arial, sans-serif", fontSize: 9, letterSpacing: 2, color: "#a2bcb0", textAlign: "center" }}>CUIDADO EM CADA DETALHE</div>
+          <div style={{ position: "absolute", bottom: "calc(30px + env(safe-area-inset-bottom, 0px))", fontFamily: "Manrope, system-ui, sans-serif", fontSize: 9, letterSpacing: 2.5, color: "rgba(216,182,111,.8)", textAlign: "center" }}>CUIDADO EM CADA DETALHE</div>
           <div
             id="gersepa-splash-fallback"
             style={{
@@ -110,7 +110,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
               id="gersepa-splash-retry"
               style={{
                 background: "#fff",
-                color: "#0c2340",
+                color: "#0A4545",
                 border: "none",
                 borderRadius: 999,
                 padding: "10px 22px",
