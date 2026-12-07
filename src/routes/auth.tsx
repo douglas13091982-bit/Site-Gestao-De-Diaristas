@@ -9,7 +9,6 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordChecklist } from "@/shared/components/PasswordChecklist";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
-import { Header } from "@/components/Header";
 import { useServerFn } from "@tanstack/react-start";
 import { toMessage } from "@/shared/lib/result";
 import { ArrowLeft, ArrowRight, Briefcase, Check, Sparkles, User as UserIcon } from "lucide-react";
@@ -190,95 +189,59 @@ function AuthPage() {
     );
   }
 
+  const fieldCls = "h-[52px] rounded-[14px] border-[1.5px] border-[rgba(10,69,69,.16)] text-[15px] font-semibold";
+  const lblCls = "text-[13px] font-extrabold text-[var(--bc-navy)]";
   return (
-    <div className="min-h-screen bg-secondary/40">
-      <Header />
-      <div className={isSignup ? "max-w-lg mx-auto px-4 sm:px-6 py-8 sm:py-12" : "max-w-md mx-auto px-6 py-16"}>
-        {isSignup && (
-          <div className="mb-5 space-y-4">
-            <Link to="/cadastro" search={{ tipo: "" }} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
-              <ArrowLeft className="h-4 w-4" /> Voltar
-            </Link>
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-primary/10 text-primary">1</span>
-              <span>Tipo de conta</span>
-              <span className="h-px w-8 bg-border" />
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">2</span>
-              <span className="text-primary">Seus dados</span>
-            </div>
+    <div className="min-h-screen bg-[var(--bc-paper)] text-[var(--bc-navy)]">
+      <section className="relative isolate overflow-hidden bg-[var(--bc-navy)] px-5 pb-[72px] pt-5 text-white before:pointer-events-none before:absolute before:-right-28 before:-top-40 before:-z-10 before:size-[420px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.42),transparent_68%)] lg:px-14 lg:pt-8">
+        <Link to="/" aria-label="Voltar ao início" className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold">
+          {logoUrl ? <img src={logoUrl} alt="" className="size-10 shrink-0 rounded-xl object-contain" /> : <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10"><Sparkles className="size-5" /></span>}
+          <span className="flex flex-col leading-[1.05]">Gersepa<small className="mt-[3px] font-sans text-[9.5px] font-extrabold uppercase tracking-[.3em] text-[#D8B66F]">Solutions</small></span>
+        </Link>
+        <div className="mx-auto mt-6 max-w-lg lg:max-w-[512px]">
+          <Link to="/cadastro" search={{ tipo: "" }} className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#D8B66F] hover:underline">
+            <ArrowLeft className="size-4" /> Voltar
+          </Link>
+          <div className="mt-3.5 inline-flex items-center gap-2 text-xs font-extrabold text-[#D3E6E1]">
+            <span className="grid size-6 place-items-center rounded-full bg-white/15">1</span>
+            Tipo de conta
+            <span className="h-[1.5px] w-7 bg-white/30" />
+            <span className="grid size-6 place-items-center rounded-full bg-[#FF9A45] text-[var(--bc-navy)]">2</span>
+            Seus dados
           </div>
-        )}
-        <div className={isSignup ? "bg-card border border-border rounded-2xl shadow-sm p-5 sm:p-8 space-y-6" : "bg-card border border-border rounded-2xl shadow-sm p-8 space-y-6"}>
-          {isSignup ? (
-            <div className="space-y-3">
-              <div className={`grid h-12 w-12 place-items-center rounded-xl ${isPro ? "bg-orange-100 text-orange-700" : "bg-primary/10 text-primary"}`}>
-                {isPro ? <Briefcase className="h-6 w-6" /> : <UserIcon className="h-6 w-6" />}
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{isPro ? "Cadastro de profissional" : "Cadastro de cliente"}</h1>
-                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">Preencha seus dados para criar sua conta na Gersepa Solutions.</p>
+          <h1 className="mt-3.5 font-display text-[30px] font-extrabold leading-[1.1] tracking-tight lg:text-[38px]">{isPro ? "Cadastro de profissional" : "Cadastro de cliente"}</h1>
+          <p className="mt-2 text-[15px] font-semibold leading-relaxed text-[#D3E6E1]">Preencha seus dados para criar sua conta na Gersepa Solutions.</p>
+        </div>
+      </section>
+      <div className="relative mx-auto -mt-12 max-w-lg px-4 pb-10">
+        <div className="space-y-4 rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(10,69,69,.08),0_24px_48px_-28px_rgba(10,69,69,.45)] lg:p-8">
+          <form onSubmit={submit} noValidate className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="name" className={lblCls}>Nome completo</Label>
+              <Input id="name" autoComplete="name" placeholder="Digite seu nome completo" className={fieldCls} value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-phone" className={lblCls}>WhatsApp com DDD</Label>
+              <Input id="signup-phone" className={fieldCls} type="tel" autoComplete="tel" placeholder="(47) 99999-9999" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+              {isPro && <p className="text-xs font-semibold text-[#4A6B6B]">Você poderá completar o perfil assim que entrar.</p>}
+            </div>
+            {!isPro && <PaymentEmailField value={paymentEmail} onChange={setPaymentEmail} />}
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className={lblCls}>Senha</Label>
+              <PasswordInput id="password" className={fieldCls} value={password} onChange={(e) => setPassword(e.target.value)} required aria-describedby="signup-password-rules" autoComplete="new-password" />
+              <div id="signup-password-rules" className="mt-2.5 space-y-2 rounded-2xl bg-[var(--bc-mist)] p-3.5">
+                <p className="text-[13px] font-extrabold">Sua senha precisa ter</p>
+                <PasswordChecklist value={password} />
               </div>
             </div>
-          ) : (
-            <div className="text-center">
-              <h1 className="text-2xl font-bold">Entrar</h1>
-              <p className="text-sm text-muted-foreground mt-1">Bem-vinda de volta ao Gersepa Solutions</p>
-            </div>
-          )}
-
-          <form onSubmit={submit} noValidate={mode === "signup"} className={isSignup ? "space-y-5" : "space-y-3"}>
-            {mode === "signup" && (
-              <div className="space-y-1">
-                <Label htmlFor="name">Nome completo</Label>
-                <Input id="name" autoComplete="name" placeholder="Digite seu nome completo" className="h-11 rounded-xl" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
-              </div>
-            )}
-            {(mode === "signup" || !legacy) && (
-              <div className="space-y-1">
-                <Label htmlFor="signup-phone">WhatsApp com DDD</Label>
-                <Input id="signup-phone" className={isSignup ? "h-11 rounded-xl" : undefined} type="tel" autoComplete="tel" placeholder="(47) 99999-9999" required value={phone} onChange={e => setPhone(e.target.value)} />
-                {mode === "signup" && role === "professional" && <p className="text-xs text-muted-foreground">Você poderá completar o perfil assim que entrar.</p>}
-              </div>
-            )}
-            {isSignup && !isPro && <PaymentEmailField value={paymentEmail} onChange={setPaymentEmail} />}
-            {mode === "signin" && legacy && <div className="space-y-1">
-              <Label htmlFor="email">E-mail</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-            </div>}
-            <div className="space-y-1">
-              <Label htmlFor="password">Senha</Label>
-              <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required aria-describedby={mode === "signup" ? "signup-password-rules" : undefined} autoComplete={mode === "signin" ? "current-password" : "new-password"} />
-              {mode === "signup" && (
-                <div id="signup-password-rules" className="space-y-2 rounded-xl border border-border bg-secondary/30 p-3 mt-2">
-                  <p className="text-sm font-medium">Sua senha precisa ter</p>
-                  <PasswordChecklist value={password} />
-                </div>
-              )}
-            </div>
-            {mode === "signup" && signupError && <p role="alert" className="text-sm text-destructive">{signupError}</p>}
-            <Button type="submit" className={isSignup ? "w-full h-12 rounded-xl font-semibold" : "w-full"} disabled={loading || busy}>
-              {busy ? "..." : mode === "signin" ? "Entrar" : "Criar conta"}
-              {isSignup && !busy && <ArrowRight className="ml-2 h-4 w-4" />}
+            {signupError && <p role="alert" className="text-sm font-semibold text-destructive">{signupError}</p>}
+            <Button type="submit" disabled={loading || busy} className="mt-1 h-[54px] w-full gap-2.5 rounded-[14px] bg-[#FF9A45] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] transition-all hover:bg-[#FFAB63] motion-safe:hover:-translate-y-0.5">
+              {busy ? "..." : <>Criar conta <ArrowRight className="size-[18px]" /></>}
             </Button>
           </form>
-
-          {mode === "signin" && <button type="button" className="text-sm text-primary" disabled={busy} onClick={()=>setLegacy(!legacy)}>{legacy ? "Entrar com WhatsApp" : "Acesso de contas antigas / administrador"}</button>}
-          {mode === "signin" && legacy && (
-            <PasswordSetupCard
-              highlighted={false}
-              sending={sending}
-              onRequest={requestPasswordSetup}
-            />
-          )}
-
-          <p className="text-center text-sm text-muted-foreground">
-            {mode === "signin" ? "Não tem conta? " : "Já tem conta? "}
-            <button className="text-primary font-semibold hover:underline" disabled={busy} onClick={() => {
-              if (isSignup) navigate({ to: "/auth", search: { mode: "signin" } });
-              else navigate({ to: "/cadastro", search: { tipo: "" } });
-            }}>
-              {mode === "signin" ? "Cadastre-se" : "Entrar"}
-            </button>
+          <p className="text-center text-sm font-semibold text-[#4A6B6B]">
+            Já tem conta?{" "}
+            <button className="font-extrabold text-[var(--bc-teal)] hover:underline" disabled={busy} onClick={() => navigate({ to: "/auth", search: { mode: "signin" } })}>Entrar</button>
           </p>
         </div>
       </div>

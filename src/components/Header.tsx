@@ -17,8 +17,8 @@ export function Header({ dashboardHome = false }: { dashboardHome?: boolean }) {
     ? [siteName.split(" ")[0], siteName.split(" ").slice(1).join(" ")]
     : [siteName, ""];
   return (
-    <header className={`sticky top-0 z-40 border-b border-border backdrop-blur ${dashboardHome ? "bg-primary text-primary-foreground md:bg-background/85 md:text-foreground" : "bg-background/85"}`}>
-      <div className="max-w-7xl mx-auto h-14 md:h-16 px-4 md:px-6 flex items-center justify-between gap-3">
+    <header className={accountHome ? "sticky top-0 z-40 bg-[var(--bc-navy)] text-white shadow-[0_8px_24px_-14px_rgba(10,69,69,.8)]" : `sticky top-0 z-40 border-b border-border backdrop-blur ${dashboardHome ? "bg-primary text-primary-foreground md:bg-background/85 md:text-foreground" : "bg-background/85"}`}>
+      <div className={`max-w-7xl mx-auto ${accountHome ? "h-[60px]" : "h-14 md:h-16"} px-4 md:px-6 flex items-center justify-between gap-3`}>
         <Link to={accountHome ?? "/"} className="flex min-w-0 items-center gap-2 font-bold md:shrink-0">
           {logoUrl ? (
             <img src={logoUrl} alt={siteName} className="h-8 md:h-9 w-auto max-w-12 shrink-0 object-contain md:max-w-none" />
@@ -27,11 +27,18 @@ export function Header({ dashboardHome = false }: { dashboardHome?: boolean }) {
               <Sparkles className="h-4 w-4 md:h-5 md:w-5" />
             </span>
           )}
-          <span className={`min-w-0 truncate text-base md:text-lg ${dashboardHome ? "text-primary-foreground md:text-foreground" : "text-foreground"}`}>{brand}<span className={dashboardHome ? "md:text-primary" : "text-primary"}> {sub}</span></span>
+          {accountHome ? (
+            <span className="flex min-w-0 flex-col font-display text-lg font-extrabold leading-[1.05] text-white">
+              {brand}
+              {sub && <small className="mt-[3px] font-sans text-[9.5px] font-extrabold uppercase tracking-[.3em] text-[#D8B66F]">{sub}</small>}
+            </span>
+          ) : (
+            <span className={`min-w-0 truncate text-base md:text-lg ${dashboardHome ? "text-primary-foreground md:text-foreground" : "text-foreground"}`}>{brand}<span className={dashboardHome ? "md:text-primary" : "text-primary"}> {sub}</span></span>
+          )}
         </Link>
         {accountHome ? (
           showHomeLink && (
-            <Link to={accountHome} aria-label="Voltar para o início da conta" className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-primary hover:bg-muted">
+            <Link to={accountHome} aria-label="Voltar para o início da conta" className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#FF9A45] pl-3.5 pr-4 text-[14.5px] font-extrabold text-[var(--bc-navy)] shadow-[0_8px_20px_-8px_rgba(255,154,69,.85)] transition-all hover:bg-[#FFAB63] motion-safe:hover:-translate-y-0.5 active:scale-[.97]">
               <Home className="size-4" aria-hidden="true" />
               Início
             </Link>

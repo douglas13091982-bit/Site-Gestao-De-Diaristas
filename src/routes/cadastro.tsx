@@ -4,12 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
-import { ArrowRight, Briefcase, Check, LockKeyhole, User as UserIcon } from "lucide-react";
+import { ArrowRight, Briefcase, Check, LockKeyhole, Sparkles, User as UserIcon } from "lucide-react";
+import { useBranding } from "@/hooks/use-branding";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
-import { Header } from "@/components/Header";
 import { PasswordChecklist } from "@/shared/components/PasswordChecklist";
 import {
   createDefaultAvailability,
@@ -52,6 +52,7 @@ export const Route = createFileRoute("/cadastro")({
 function CadastroPage() {
   const { tipo: tipoParam } = Route.useSearch();
   const nav = useNavigate();
+  const { logoUrl } = useBranding();
   const [tipo] = useState<Tipo>(normalizeTipo(tipoParam));
   const [choice, setChoice] = useState<Tipo>(null);
 
@@ -159,167 +160,59 @@ function CadastroPage() {
 
   if (normalizeTipo(tipoParam)) return null;
 
+  const steps = (
+    <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#D3E6E1]">
+      <span className="grid size-6 place-items-center rounded-full bg-[#FF9A45] text-[var(--bc-navy)]">1</span>
+      Tipo de conta
+      <span className="h-[1.5px] w-7 bg-white/30" />
+      <span className="grid size-6 place-items-center rounded-full bg-white/15">2</span>
+      Seus dados
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-secondary/40">
-      <Header />
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <div className="space-y-6">
-          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">1</span>
-            <span className="text-primary">Tipo de conta</span>
-            <span className="h-px w-8 bg-border" />
-            <span>2 &nbsp; Seus dados</span>
-          </div>
-          <div>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Vamos começar?</h1>
-            <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-              Crie sua conta e encontre novas possibilidades.<br />
-              Escolha como deseja utilizar a plataforma.
-            </p>
-          </div>
-          <div role="group" aria-label="Tipo de conta" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {([
-              { value: "client", title: "Sou Cliente", description: "Encontre profissionais e contrate serviços para sua casa ou empresa.", action: "Quero contratar", Icon: UserIcon },
-              { value: "professional", title: "Sou Profissional", description: "Ofereça seus serviços e encontre novas oportunidades de trabalho.", action: "Quero trabalhar", Icon: Briefcase },
-            ] as const).map(({ value, title, description, action, Icon }) => {
-              const active = choice === value;
-              const pro = value === "professional";
-              return (
-                <button key={value} type="button" aria-pressed={active} onClick={() => setChoice(value)}
-                  className={`group relative grid grid-cols-[52px_1fr] sm:block gap-4 text-left rounded-2xl border bg-card p-4 sm:p-6 min-h-[145px] sm:min-h-[220px] transition-all duration-200 motion-reduce:transition-none motion-safe:hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? pro ? "border-orange-600 ring-2 ring-orange-600" : "border-primary ring-2 ring-primary" : "border-border"}`}>
-                  <span className={`grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-2xl sm:mb-5 motion-safe:group-hover:scale-105 transition-transform motion-reduce:transition-none ${pro ? "bg-orange-100 text-orange-700" : "bg-primary/10 text-primary"}`}><Icon className="h-7 w-7" /></span>
-                  <span className={`absolute top-4 right-4 grid h-5 w-5 place-items-center rounded-full border ${active ? pro ? "bg-orange-600 border-orange-600 text-white" : "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/40"}`}>{active && <Check className="h-3 w-3" />}</span>
-                  <span className="block pr-5 sm:pr-0">
-                    <span className="block text-lg font-bold tracking-tight">{title}</span>
-                    <span className="block text-sm text-muted-foreground leading-relaxed mt-2">{description}</span>
-                    <span className={`flex items-center justify-between gap-2 mt-4 text-sm font-semibold ${pro ? "text-orange-700" : "text-primary"}`}>{action}<ArrowRight className="h-4 w-4 motion-safe:group-hover:translate-x-1 transition-transform motion-reduce:transition-none" /></span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <Button type="button" className="w-full h-12 rounded-xl font-semibold" disabled={!choice} onClick={() => choice && selectTipo(choice)}>
-            Continuar <ArrowRight className="h-4 w-4 ml-2" />
-          </Button>
-
-          {tipo && (
-            <form onSubmit={submit} className="space-y-4 pt-2 border-t border-border">
-              <div className="space-y-1.5">
-                <Label htmlFor="name">Nome completo</Label>
-                <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Seu nome completo" required />
-              </div>
-
-              {tipo === "professional" && (
-                <ProfessionalFieldsTop
-                  value={professionalFields}
-                  onChange={patchProfessional}
-                />
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">E-mail</Label>
-                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" required />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="phone">Telefone / WhatsApp</Label>
-                  <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(47) 99999-9999" required />
-                </div>
-              </div>
-
-              {tipo === "professional" ? (
-                <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="uf">Estado</Label>
-                    <select id="uf" value={uf} required
-                      onChange={(e) => { setUf(e.target.value); setCity(""); }}
-                      className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm">
-                      <option value="">{ibgeStates.isLoading ? "Carregando…" : "Selecione"}</option>
-                      {ibgeStates.data?.map((s) => (
-                        <option key={s.id} value={s.sigla}>{s.nome} — {s.sigla}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="city">Cidade</Label>
-                    <select id="city" value={city} required disabled={!uf || ibgeCities.isLoading}
-                      onChange={(e) => setCity(e.target.value)}
-                      className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm disabled:opacity-60">
-                      <option value="">{!uf ? "Selecione primeiro o estado" : ibgeCities.isLoading ? "Carregando cidades…" : "Selecione sua cidade"}</option>
-                      {ibgeCities.data?.map((c) => (
-                        <option key={c.id} value={c.nome}>{c.nome}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              ) : (
-              <div className="space-y-1.5">
-                <Label htmlFor="city">Cidade</Label>
-                <select
-                  id="city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  required
-                  className="w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
-                >
-                  <option value="">Selecione sua cidade</option>
-                  {cities.data?.map((c) => (
-                    <option key={`${c.name}-${c.state}`} value={c.name}>
-                      {c.name} — {c.state}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              )}
-
-              {tipo === "professional" && (
-                <ProfessionalFieldsBottom
-                  value={professionalFields}
-                  onChange={patchProfessional}
-                  photoFile={photoFile}
-                  photoPreview={photoPreview}
-                  onPhotoChange={(f, p) => { setPhotoFile(f); setPhotoPreview(p); }}
-                  availability={availability}
-                  onAvailabilityChange={setAvailability}
-                />
-              )}
-
-              {tipo === "client" && (
-                <ClientFields
-                  value={clientFields}
-                  onChange={patchClient}
-                  onCityFromCep={setCity}
-                />
-              )}
-
-              <div className="space-y-1.5">
-                <Label htmlFor="password">Senha</Label>
-                <PasswordInput
-                  id="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={8}
-                  placeholder="Mín. 8 caract., com A-Z, a-z, número e símbolo"
-                  aria-describedby="password-help"
-                />
-                <PasswordChecklist value={password} className="mt-1" />
-              </div>
-
-              <Button type="submit" className="w-full" disabled={busy}>
-                {busy ? "Criando…" : "Criar Conta"}
-              </Button>
-            </form>
-          )}
-
-          <p className="text-center text-sm text-muted-foreground">
-            Já tem uma conta?{" "}
-            <Link to="/auth" className="text-primary font-semibold hover:underline">
-              Faça login
-            </Link>
-          </p>
-          <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-3.5 w-3.5" /> Ambiente seguro</p>
+    <div className="min-h-screen bg-[var(--bc-paper)] text-[var(--bc-navy)]">
+      <section className="relative isolate overflow-hidden bg-[var(--bc-navy)] px-5 pb-[72px] pt-5 text-white before:pointer-events-none before:absolute before:-right-28 before:-top-40 before:-z-10 before:size-[420px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.42),transparent_68%)] lg:px-14 lg:pb-[120px] lg:pt-8">
+        <Link to="/" aria-label="Voltar ao início" className="inline-flex items-center gap-2.5 font-display text-lg font-extrabold">
+          {logoUrl ? <img src={logoUrl} alt="" className="size-10 shrink-0 rounded-xl object-contain" /> : <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/10"><Sparkles className="size-5" /></span>}
+          <span className="flex flex-col leading-[1.05]">Gersepa<small className="mt-[3px] font-sans text-[9.5px] font-extrabold uppercase tracking-[.3em] text-[#D8B66F]">Solutions</small></span>
+        </Link>
+        <div className="mt-7 max-w-[640px] lg:mt-11">
+          {steps}
+          <h1 className="mt-3.5 font-display text-[32px] font-extrabold leading-[1.08] tracking-tight lg:text-[46px]">Vamos começar?</h1>
+          <p className="mt-2 text-[15px] font-semibold leading-relaxed text-[#D3E6E1] lg:text-[17px]">Crie sua conta e encontre novas possibilidades. Escolha como deseja utilizar a plataforma.</p>
         </div>
+      </section>
+      <div className="relative mx-auto -mt-12 max-w-[760px] space-y-[18px] px-4 pb-10 lg:-mt-[72px] lg:px-6">
+        <div role="group" aria-label="Tipo de conta" className="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-[18px]">
+          {([
+            { value: "client", title: "Sou Cliente", description: "Encontre profissionais e contrate serviços para sua casa ou empresa.", action: "Quero contratar", Icon: UserIcon },
+            { value: "professional", title: "Sou Profissional", description: "Ofereça seus serviços e encontre novas oportunidades de trabalho.", action: "Quero trabalhar", Icon: Briefcase },
+          ] as const).map(({ value, title, description, action, Icon }) => {
+            const active = choice === value;
+            const pro = value === "professional";
+            return (
+              <button key={value} type="button" aria-pressed={active} onClick={() => setChoice(value)}
+                className={`group relative grid grid-cols-[52px_1fr] gap-4 rounded-3xl bg-white p-[18px] text-left shadow-[0_0_0_1px_rgba(10,69,69,.08)] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bc-teal)] motion-reduce:transition-none motion-safe:hover:-translate-y-1 lg:block lg:min-h-[230px] lg:p-6 ${active ? (pro ? "shadow-[0_0_0_2px_#FF9A45]" : "shadow-[0_0_0_2px_var(--bc-teal)]") : ""}`}>
+                <span className={`grid size-[52px] place-items-center rounded-2xl lg:mb-5 lg:size-14 ${pro ? "bg-[#FFEBD6] text-[#B8651A]" : "bg-[var(--bc-mist)] text-[var(--bc-teal)]"}`}><Icon className="size-[26px]" /></span>
+                <span className={`absolute right-4 top-4 grid size-[22px] place-items-center rounded-full border-[1.5px] ${active ? (pro ? "border-[#FF9A45] bg-[#FF9A45] text-[var(--bc-navy)]" : "border-[var(--bc-teal)] bg-[var(--bc-teal)] text-white") : "border-[rgba(10,69,69,.25)]"}`}>{active && <Check className="size-3" strokeWidth={3} />}</span>
+                <span className="block pr-6 lg:pr-0">
+                  <span className="block font-display text-lg font-extrabold tracking-tight">{title}</span>
+                  <span className="mt-1.5 block text-[13.5px] font-semibold leading-relaxed text-[#4A6B6B]">{description}</span>
+                  <span className={`mt-3 flex items-center justify-between gap-2 text-sm font-extrabold ${pro ? "text-[#B8651A]" : "text-[var(--bc-teal)]"}`}>{action}<ArrowRight className="size-4 transition-transform motion-safe:group-hover:translate-x-1 motion-reduce:transition-none" /></span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <Button type="button" className="h-[54px] w-full gap-2.5 rounded-[14px] bg-[#FF9A45] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] transition-all hover:bg-[#FFAB63] disabled:opacity-50 disabled:shadow-none motion-safe:hover:-translate-y-0.5" disabled={!choice} onClick={() => choice && selectTipo(choice)}>
+          Continuar <ArrowRight className="size-[18px]" />
+        </Button>
+        <p className="text-center text-sm font-semibold text-[#4A6B6B]">
+          Já tem uma conta?{" "}
+          <Link to="/auth" className="font-extrabold text-[var(--bc-teal)] hover:underline">Faça login</Link>
+        </p>
+        <p className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#5A7777]"><LockKeyhole className="size-3.5" /> Ambiente seguro</p>
       </div>
     </div>
   );
