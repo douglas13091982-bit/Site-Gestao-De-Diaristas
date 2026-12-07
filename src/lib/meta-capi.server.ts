@@ -30,8 +30,12 @@ type ServerEvent = {
   sourceUrl?: string;
 };
 
+// Eventos de "website" exigem client_user_agent. Como o envio sai do servidor (sem o navegador do cliente),
+// usamos um identificador fixo do sistema; o casamento com a pessoa vem do e-mail/telefone com hash.
+const SERVER_USER_AGENT = "Mozilla/5.0 (compatible; GersepaServer/1.0; +https://gersepa.com.br)";
+
 function buildUserData(email?: string | null, phone?: string | null) {
-  const user: Record<string, string[]> = {};
+  const user: Record<string, string | string[]> = { client_user_agent: SERVER_USER_AGENT };
   const e = (email ?? "").trim().toLowerCase();
   if (e) user.em = [sha256(e)];
   let p = (phone ?? "").replace(/\D/g, "");
@@ -45,6 +49,8 @@ export async function sendMetaServerEvent(
   opts: { cfg?: MetaConfig; useTestCode?: boolean } = {},
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const cfg = opts.cfg ?? (await getMetaConfig());
+  const userData = buildUserData(ev.email, ev.phone);
+  if (!userData.em && !userData.ph) return { ok: false, error: "Evento sem e-mail ou telefone do cliente: a Meta exige ao menos um." };
   if (!/^\d{5,20}$/.test(cfg.pixelId)) return { ok: false, error: "ID do Pixel inválido ou ausente." };
   if (!cfg.token) return { ok: false, error: "Token de acesso não configurado." };
   const body: Record<string, unknown> = {
@@ -56,7 +62,7 @@ export async function sendMetaServerEvent(
         event_id: ev.eventId,
         action_source: "website",
         ...(ev.sourceUrl ? { event_source_url: ev.sourceUrl } : {}),
-        user_data: buildUserData(ev.email, ev.phone),
+        user_data: userData,
         ...(ev.value != null ? { custom_data: { value: ev.value, currency: ev.currency ?? "BRL" } } : {}),
       },
     ],
@@ -72,8 +78,11 @@ export async function sendMetaServerEvent(
       const txt = await res.text().catch(() => "");
       let msg = txt.slice(0, 240);
       try {
-        const j = JSON.parse(txt) as { error?: { message?: string } };
-        if (j.error?.message) msg = j.error.message;
+        const j = JSON.parse(txt) as { error?: { message?: string; error_user_title?: string; error_user_msg?: string; code?: number; error_subcode?: number } };
+        const e = j.error;
+        if (e) {
+          msg = [e.error_user_title, e.error_user_msg || e.message, e.code ? `(código ${e.code}${e.error_subcode ? `/${e.error_subcode}` : ""})` : ""].filter(Boolean).join(" ");
+        }
       } catch { /* mantém o texto cru */ }
       return { ok: false, error: `Meta respondeu ${res.status}: ${msg}` };
     }
