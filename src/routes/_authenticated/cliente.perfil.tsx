@@ -138,37 +138,39 @@ function ClientePerfil() {
 
   return (
     <form onSubmit={save} className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-5">
-      <section className="relative isolate overflow-hidden rounded-[28px] bg-[var(--bc-navy)] before:pointer-events-none before:absolute before:-right-28 before:-top-36 before:-z-10 before:size-[380px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)] p-5 text-white lg:row-span-2 lg:self-start sm:p-6">
-        
-        <p className="relative text-[11px] font-extrabold uppercase tracking-[.16em] text-[#D8B66F]">Minha conta</p>
-        <h2 className="relative mt-1.5 font-display text-[28px] font-extrabold tracking-tight">Meu perfil</h2>
-        <p className="relative mt-1 text-sm font-semibold text-[#D3E6E1]">Gerencie seus dados e personalize sua conta.</p>
-        <div className="relative mt-6 flex flex-col items-start gap-4">
-          <div className="relative size-20 rounded-full overflow-hidden bg-gradient-to-br from-[#9ADCDC] to-[#3FB8B8] border-2 border-white/60 shrink-0">
-            {photo ? (
-              <img src={photo} alt="Foto" className="h-full w-full object-cover" />
-            ) : (
-              <div className="h-full w-full flex items-center justify-center font-display text-2xl font-extrabold text-[var(--bc-navy)]">
-                {(form.full_name || user?.email || "?").charAt(0).toUpperCase()}
-              </div>
-            )}
-            {uploading && <div className="absolute inset-0 bg-black/40 flex items-center justify-center"><Loader2 className="h-5 w-5 animate-spin text-white" /></div>}
-          </div>
-          <div className="w-full min-w-0">
-            <h3 className="mb-3 break-words font-display text-xl font-extrabold">{form.full_name || "Seu nome"}</h3>
-            <div className="flex flex-wrap gap-2">
-              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
-              <input ref={camRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
-              <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/10 text-[13px] font-bold transition-colors hover:bg-white/20 disabled:opacity-50">
-                <Upload className="h-4 w-4" /> Enviar foto
-              </button>
-              <button type="button" disabled={uploading} onClick={() => camRef.current?.click()} className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full bg-white/10 text-[13px] font-bold transition-colors hover:bg-white/20 disabled:opacity-50">
-                <Camera className="h-4 w-4" /> Tirar foto
-              </button>
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[var(--bc-navy)] before:pointer-events-none before:absolute before:-right-28 before:-top-36 before:-z-10 before:size-[380px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)] p-[18px] text-white lg:row-span-2 lg:self-start sm:p-6">
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
+        <input ref={camRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(e.target.files[0])} />
+        <div className="flex items-center gap-3.5">
+          <div className="relative shrink-0">
+            <div className="relative size-[68px] overflow-hidden rounded-full border-2 border-white/60 bg-gradient-to-br from-[#9ADCDC] to-[#3FB8B8]">
+              {photo ? (
+                <img src={photo} alt="Foto" className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center font-display text-[26px] font-extrabold text-[var(--bc-navy)]">
+                  {(form.full_name || user?.email || "?").charAt(0).toUpperCase()}
+                </div>
+              )}
+              {uploading && <div className="absolute inset-0 flex items-center justify-center bg-black/40"><Loader2 className="h-5 w-5 animate-spin text-white" /></div>}
             </div>
-            <p className="text-xs font-semibold text-[#D3E6E1] mt-3">Imagens de até 10 MB.</p>
+            <button type="button" aria-label="Trocar foto" disabled={uploading} onClick={() => fileRef.current?.click()} className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-full border-2 border-[var(--bc-navy)] bg-[#FF9A45] text-[var(--bc-navy)] disabled:opacity-50">
+              <Camera className="size-3.5" />
+            </button>
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#D8B66F]">Meu perfil</p>
+            <h2 className="mt-1 truncate font-display text-[22px] font-extrabold tracking-tight">{form.full_name || "Seu nome"}</h2>
           </div>
         </div>
+        <div className="mt-3.5 grid grid-cols-2 gap-2">
+          <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-white/10 text-[13px] font-bold transition-colors hover:bg-white/20 disabled:opacity-50">
+            <Upload className="h-4 w-4" /> Enviar foto
+          </button>
+          <button type="button" disabled={uploading} onClick={() => camRef.current?.click()} className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-white/10 text-[13px] font-bold transition-colors hover:bg-white/20 disabled:opacity-50">
+            <Camera className="h-4 w-4" /> Tirar foto
+          </button>
+        </div>
+        <p className="mt-2.5 text-center text-[11.5px] font-semibold text-[#D3E6E1]">Imagens de até 10 MB</p>
       </section>
 
       <section className="min-w-0 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-4 sm:p-6 space-y-4">
