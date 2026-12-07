@@ -131,7 +131,8 @@ function UsersPage() {
           <thead role="rowgroup" className="bg-[#eaf2e9] text-[#24614e] text-xs uppercase">
             <tr role="row">
               <th role="columnheader" scope="col" className="text-left p-3">Usuário</th>
-              <th role="columnheader" scope="col" className="text-left p-3">Empresa / CNPJ</th>\n              <th role="columnheader" scope="col" className="text-left p-3">Telefone</th>
+              <th role="columnheader" scope="col" className="text-left p-3">Empresa / CNPJ</th>
+              <th role="columnheader" scope="col" className="text-left p-3">Telefone</th>
               <th role="columnheader" scope="col" className="text-left p-3">Tipo</th>
               <th role="columnheader" scope="col" className="text-left p-3">Cidade</th>
               <th role="columnheader" scope="col" className="text-left p-3">Status</th>
@@ -148,7 +149,8 @@ function UsersPage() {
                     <div className="font-medium text-slate-900">{u.full_name ?? "—"}</div>
                     <div className="text-xs text-slate-500">{u.email ?? "—"}</div>
                   </td>
-                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Empresa / CNPJ</span>{u.customer_type === "business" ? <><div className="font-medium text-slate-900">{u.company_name || "—"}</div><div className="text-xs text-slate-500">{u.business_category === "condominium" ? "Condomínio" : "Empresa / Comércio"} · {u.cnpj || "CNPJ não informado"}</div></> : "Pessoa física"}</td>\n                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Telefone</span>{u.phone ?? "—"}</td>
+                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Empresa / CNPJ</span>{u.customer_type === "business" ? <><div className="font-medium text-slate-900">{u.company_name || "—"}</div><div className="text-xs text-slate-500">{u.business_category === "condominium" ? "Condomínio" : "Empresa / Comércio"} · {u.cnpj || "CNPJ não informado"}</div></> : "Pessoa física"}</td>
+                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Telefone</span>{u.phone ?? "—"}</td>
                   <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Tipo</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${u.is_professional ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"}`}>
                       {u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio (PJ)" : "Empresa (PJ)") : "Cliente (PF)"}
