@@ -471,7 +471,11 @@ function CatalogCard({p}:{p:ProCardData}) {
     <Link to="/professionals/$id" params={{id:p.id}} className="relative grid aspect-[4/4.2] place-items-center overflow-hidden rounded-[18px] bg-gradient-to-br from-[#0F6B6B] to-[#3FB8B8] font-display text-5xl font-extrabold text-white sm:text-6xl" aria-label={`Ver perfil de ${p.full_name||"diarista"}`}>
       {p.profile_photo&&!failed?<img src={p.profile_photo} alt={p.full_name||"Diarista"} loading="lazy" onError={()=>setFailed(true)} className="absolute inset-0 size-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.04]"/>:initials}
       {p.is_verified&&<span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[var(--bc-navy)]/80 px-2.5 py-1 font-body text-[11px] font-extrabold text-white backdrop-blur"><BadgeCheck className="size-3.5"/>Verificada</span>}
-      <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 font-body text-[13px] font-extrabold text-[var(--bc-navy)]"><Star className="size-3.5 fill-[#E6A23C] text-[#E6A23C]"/>{p.total_reviews?Number(p.rating??0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}):"Nova"}</span>
+      {p.total_reviews ? (
+        <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 font-body text-[13px] font-extrabold text-[var(--bc-navy)]"><Star className="size-3.5 fill-[#E6A23C] text-[#E6A23C]"/>{Number(p.rating??0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})}</span>
+      ) : (
+        <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#C9A45A] px-2.5 py-1 font-body text-[11px] font-extrabold text-[var(--bc-navy)] shadow-sm sm:bottom-auto sm:top-2.5"><Sparkles className="size-3.5"/>Nova</span>
+      )}
     </Link>
     <div className="flex flex-1 flex-col gap-2 px-1.5 pb-1 pt-3.5 sm:px-2">
       <h3 className="break-words font-display text-base font-extrabold leading-tight text-[var(--bc-navy)] sm:text-[17px]">{p.full_name||"Diarista"}</h3>
