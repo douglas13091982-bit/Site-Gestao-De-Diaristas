@@ -20,8 +20,14 @@ export const Route = createFileRoute("/sitemap.xml")({
           for (const s of citySlugs) urls.add(`/cidades/${s}`);
           for (const c of cats.data ?? []) if (c.slug) urls.add(`/categorias/${c.slug}`);
           // Perfis públicos: os mesmos que o catálogo já mostra (função pública do banco).
+          // A função só dá permissão de execução a anon/authenticated (não ao service role): usa o cliente público.
+          const { supabase } = await import("@/integrations/supabase/client");
           for (const slug of citySlugs) {
-            const { data } = await supabaseAdmin.rpc("list_public_professionals", { _city_slug: slug, _limit: 200 });
+            const { data, error } = await supabase.rpc("list_public_professionals", { _city_slug: slug, _limit: 200 });
+            if (error) {
+              console.warn("[sitemap] perfis de", slug, "não listados:", error.message);
+              continue;
+            }
             for (const p of (data ?? []) as { id: string }[]) if (p.id) urls.add(`/professionals/${p.id}`);
           }
         } catch (e) {
