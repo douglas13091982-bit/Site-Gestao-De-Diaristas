@@ -4,20 +4,35 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/hooks/use-auth";
+import { SITE_URL, jsonLd, serviceLd, faqLd, type FaqItem } from "@/lib/seo";
 import heroPhoto from "@/assets/hero-profissional-limpeza.webp";
 import cleanHome from "@/assets/hero-clean-home.jpg";
 import {
   ShieldCheck, ArrowRight, Zap, Users, Home, Building2,
-  Store, Building, BadgeCheck, Lock, RefreshCcw, Wallet,
+  Store, Building, BadgeCheck, Lock, RefreshCcw, Wallet, ChevronDown,
 } from "lucide-react";
+
+const FAQ: FaqItem[] = [
+  { q: "O que é a Gersepa Solutions?", a: "É um marketplace de diaristas e profissionais de limpeza em Joinville (SC). Você escolhe uma profissional com perfil verificado pela nossa equipe, agenda o serviço pelo site ou aplicativo e paga online." },
+  { q: "Quais serviços de limpeza a Gersepa oferece?", a: "Limpeza residencial, comercial e de condomínios, feita por diaristas e profissionais de limpeza cadastradas na plataforma." },
+  { q: "Como agendar uma diarista em Joinville?", a: "Escolha a profissional no catálogo ou use o agendamento rápido, informe data, duração, cômodos e banheiros, confira o valor e pague. A confirmação chega logo depois da aprovação do pagamento." },
+  { q: "Quanto custa contratar uma diarista?", a: "O valor depende do tipo de serviço, das horas e do tamanho do imóvel. O preço final aparece no agendamento, antes do pagamento, sem surpresas." },
+  { q: "Como funciona o pagamento?", a: "O pagamento é online, por PIX ou cartão, processado pelo Mercado Pago. O agendamento é confirmado automaticamente quando o pagamento é aprovado." },
+  { q: "As diaristas da Gersepa são verificadas?", a: "Sim. Cada perfil passa por verificação da equipe Gersepa antes de receber o selo de verificada no catálogo." },
+  { q: "Em quais cidades a Gersepa atende?", a: "Atendemos Joinville (SC). A página Cidades mostra todas as cidades disponíveis na plataforma." },
+  { q: "Sou diarista. Como trabalho pela Gersepa?", a: "Faça seu cadastro como profissional, complete o perfil e aguarde a verificação. Depois você recebe ofertas de serviço e vê quanto vai receber antes de aceitar cada uma." },
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
+    scripts: [jsonLd(serviceLd), jsonLd(faqLd(FAQ))],
     meta: [
-      { title: "Gersepa Solutions — Sua casa impecável em Joinville" },
-      { name: "description", content: "Marketplace editorial de diaristas premium em Joinville. Curadoria rigorosa, pagamento seguro e garantia de satisfação." },
-      { property: "og:title", content: "Gersepa Solutions — Sua casa impecável em Joinville" },
-      { property: "og:description", content: "Marketplace editorial de diaristas premium em Joinville. Curadoria rigorosa, pagamento seguro e garantia de satisfação." },
+      { title: "Gersepa Solutions — Diaristas verificadas em Joinville" },
+      { name: "description", content: "Contrate diaristas e profissionais de limpeza verificadas em Joinville (SC). Agende online, pague com PIX ou cartão e acompanhe tudo pela Gersepa Solutions." },
+      { property: "og:url", content: `${SITE_URL}/` },
+      { property: "og:title", content: "Gersepa Solutions — Diaristas verificadas em Joinville" },
+      { property: "og:description", content: "Contrate diaristas e profissionais de limpeza verificadas em Joinville (SC). Agende online e pague com PIX ou cartão." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -54,6 +69,7 @@ function HomePage() {
       <ServicesSection />
       <FeaturedSection city={city} pros={featured.data ?? []} />
       <WhySection />
+      <FaqSection />
       <ProCta />
       <FooterSection />
     </div>
@@ -382,5 +398,25 @@ function FooterSection() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function FaqSection() {
+  return (
+    <section id="perguntas-frequentes" aria-labelledby="faq-titulo" className="mx-auto max-w-3xl px-5 py-14 sm:px-8 lg:py-20">
+      <p className="text-xs font-extrabold uppercase tracking-[.16em] text-[var(--bc-teal)]">Dúvidas</p>
+      <h2 id="faq-titulo" className="mt-3 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.025em] sm:text-4xl">Perguntas frequentes sobre diaristas em Joinville</h2>
+      <div className="mt-8 space-y-3">
+        {FAQ.map(({ q, a }) => (
+          <details key={q} className="group rounded-3xl bg-white p-5 shadow-[0_0_0_1px_rgba(10,69,69,.08)] open:shadow-[0_0_0_2px_var(--bc-teal)]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[17px] font-extrabold tracking-tight [&::-webkit-details-marker]:hidden">
+              <h3 className="text-[17px] font-extrabold">{q}</h3>
+              <ChevronDown className="size-5 shrink-0 text-[var(--bc-teal)] transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <p className="mt-3 text-[15px] font-semibold leading-relaxed text-[#4A6B6B]">{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }

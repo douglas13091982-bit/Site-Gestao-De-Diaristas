@@ -1,0 +1,28 @@
+# Gersepa Solutions
+
+> Marketplace de diaristas e profissionais de limpeza em Joinville (SC). A cliente escolhe uma profissional verificada, agenda o serviço pelo site ou aplicativo e paga online com PIX ou cartão.
+
+Site: https://gersepa.com.br
+Contato: contato@gersepa.com.br
+Idioma: português do Brasil
+Região atendida: Joinville, Santa Catarina, Brasil
+
+## O que a Gersepa faz
+- Conecta clientes a diaristas e profissionais de limpeza com perfil verificado pela equipe.
+- Atende serviços residenciais, comerciais e de condomínios.
+- Permite agendar escolhendo a profissional ou pelo agendamento rápido, informando data, duração, cômodos e banheiros.
+- Pagamento online com PIX e cartão, processado pelo Mercado Pago.
+- A diarista vê quanto vai receber antes de aceitar cada serviço.
+
+## Páginas principais
+- [Início](https://gersepa.com.br/): visão geral, como funciona e perguntas frequentes
+- [Diaristas](https://gersepa.com.br/professionals): catálogo de profissionais verificadas com filtros
+- [Cidades atendidas](https://gersepa.com.br/cidades)
+- [Categorias de serviço](https://gersepa.com.br/categorias)
+- [Agendamento rápido](https://gersepa.com.br/agendamento-rapido)
+- [Seja diarista](https://gersepa.com.br/seja-diarista): como se cadastrar como profissional
+- [Cadastro](https://gersepa.com.br/cadastro)
+
+## Observações
+- Valores variam conforme o tipo de serviço, as horas e o tamanho do imóvel; o preço final aparece no agendamento antes do pagamento.
+- Áreas logadas (painel da cliente, da diarista e administração) não são públicas.
