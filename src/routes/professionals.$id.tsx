@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
@@ -6,15 +6,48 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Star, MapPin, ShieldCheck, Calendar, ArrowLeft, Sparkles, BriefcaseBusiness, UserRound, LockKeyhole } from "lucide-react";
 
+import { SITE_URL, jsonLd, breadcrumbLd } from "@/lib/seo";
+
 export const Route = createFileRoute("/professionals/$id")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `Diarista ${params.id} — Gersepa Solutions` },
-      { name: "description", content: "Perfil, serviços e agenda da diarista no Gersepa Solutions." },
-      { property: "og:title", content: "Perfil da diarista — Gersepa Solutions" },
-      { property: "og:description", content: "Veja avaliações, serviços e agende diretamente." },
-    ],
-  }),
+  // Carrega no servidor só o necessário para título e descrição (primeiro nome, cidade, especialidades).
+  loader: async ({ params }) => {
+    try {
+      const { data, error } = await supabase.rpc("get_public_professional", { _id: params.id });
+      if (error) throw error;
+      const row = data?.[0];
+      if (!row) throw notFound();
+      const specialties = Array.isArray(row.specialties) ? (row.specialties as string[]).slice(0, 3) : [];
+      return {
+        firstName: String(row.full_name ?? "").split(" ")[0] || "Diarista",
+        city: row.city ? String(row.city) : "",
+        specialties,
+        verified: !!row.is_verified,
+      };
+    } catch (e) {
+      if (e && typeof e === "object" && "isNotFound" in e) throw e;
+      return { firstName: "Diarista", city: "", specialties: [] as string[], verified: false };
+    }
+  },
+  head: ({ params, loaderData }) => {
+    const d = loaderData ?? { firstName: "Diarista", city: "", specialties: [] as string[], verified: false };
+    const where = d.city ? ` em ${d.city}` : "";
+    const title = `${d.firstName} — diarista${d.verified ? " verificada" : ""}${where} | Gersepa Solutions`;
+    const desc = `Perfil de ${d.firstName}, diarista${d.verified ? " verificada" : ""}${where}.${d.specialties.length ? ` Especialidades: ${d.specialties.join(", ")}.` : ""} Veja avaliações e agende online pela Gersepa Solutions.`;
+    const url = `${SITE_URL}/professionals/${params.id}`;
+    return {
+      links: [{ rel: "canonical", href: url }],
+      scripts: [jsonLd(breadcrumbLd([{ name: "Início", path: "/" }, { name: "Diaristas", path: "/professionals" }, { name: d.firstName, path: `/professionals/${params.id}` }]))],
+      meta: [
+        { title },
+        { name: "description", content: desc },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "profile" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
+  },
   component: ProfessionalPage,
 });
 
