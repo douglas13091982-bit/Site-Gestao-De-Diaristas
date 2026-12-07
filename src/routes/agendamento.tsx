@@ -404,24 +404,6 @@ function AgendamentoPage() {
 
         <div className={showSummary ? "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8" : "mx-auto max-w-2xl"}>
           <div className="min-w-0 space-y-6">
-            {/* Resumo compacto (celular) */}
-            {showSummary && (
-              <div className={`${CARD} p-4 lg:hidden`}>
-                <h2 className="mb-3 font-display text-sm font-bold text-[var(--bc-navy)]">Resumo do Agendamento</h2>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                  {baseRows.map((r) => (
-                    <SummaryItem key={r.key} small icon={r.icon} tint={r.tint} label={r.label} value={r.value} />
-                  ))}
-                </div>
-                {price !== null && (
-                  <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-                    <span className="text-sm font-semibold text-[var(--bc-navy-2)]">Total</span>
-                    <span className="font-display text-lg font-extrabold text-primary">{brl(price)}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Step content */}
             {step === 2 && (
               <div className="space-y-6">
@@ -528,6 +510,24 @@ function AgendamentoPage() {
                     )}
                   </div>
                 </div>
+
+            {/* Resumo compacto (celular) */}
+            {showSummary && (
+              <div className={`${CARD} p-4 lg:hidden`}>
+                <h2 className="mb-3 font-display text-sm font-bold text-[var(--bc-navy)]">Resumo do Agendamento</h2>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                  {baseRows.map((r) => (
+                    <SummaryItem key={r.key} small icon={r.icon} tint={r.tint} label={r.label} value={r.value} />
+                  ))}
+                </div>
+                {price !== null && (
+                  <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+                    <span className="text-sm font-semibold text-[var(--bc-navy-2)]">Total</span>
+                    <span className="font-display text-lg font-extrabold text-primary">{brl(price)}</span>
+                  </div>
+                )}
+              </div>
+            )}
 
                 <div className="flex justify-end">
                   <Button size="lg" className="h-12 w-full rounded-xl px-8 font-bold sm:w-auto" disabled={!canNextFromStep2} onClick={() => setStep(3)}>Continuar</Button>
