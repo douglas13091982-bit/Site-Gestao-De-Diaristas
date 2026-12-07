@@ -93,6 +93,8 @@ function UsersPage() {
   const all = (q.data ?? []) as Row[];
   const clients = useMemo(() => all.filter((u) => !u.is_professional), [all]);
   const professionals = useMemo(() => all.filter((u) => u.is_professional), [all]);
+  const businessClients = clients.filter((u) => u.customer_type === "business").length;
+  const individualClients = clients.length - businessClients;
   const source = tab === "clients" ? clients : professionals;
   const searchedRows = useMemo(() => {
     const s = search.trim().toLowerCase();
@@ -107,13 +109,13 @@ function UsersPage() {
     <div className="p-4 md:p-8 space-y-4">
       <section className="rounded-2xl bg-gradient-to-br from-[#092e26] to-[#286b53] p-4 text-white shadow-sm md:p-6">
         <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold tracking-widest text-[#e6ca97]">GESTÃO DA PLATAFORMA</p><h1 className="mt-1 text-2xl font-bold">Usuários</h1><p className="text-xs text-[#c6ddd0]">Gerencie clientes e profissionais.</p></div><span className="grid size-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-[#e6ca97]"><Users className="size-8"/></span></div>
-        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/20 pt-4">{[["Total",all.length],["Clientes",clients.length],["Profissionais",professionals.length]].map(([label,count])=><div key={label}><p className="text-2xl font-bold tabular-nums">{q.data?count:"—"}</p><p className="text-xs text-[#c6ddd0]">{label}</p></div>)}</div>
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 sm:grid-cols-4">{[["Total",all.length],["Clientes PF",individualClients],["Clientes PJ",businessClients],["Profissionais",professionals.length]].map(([label,count])=><div key={label}><p className="text-2xl font-bold tabular-nums">{q.data?count:"—"}</p><p className="text-xs text-[#c6ddd0]">{label}</p></div>)}</div>
       </section>
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#dfe6dd] bg-white p-1"><TabButton active={tab==="clients"} onClick={()=>setTab("clients")} icon={Users} label="Clientes" count={clients.length}/><TabButton active={tab==="professionals"} onClick={()=>setTab("professionals")} icon={Briefcase} label="Profissionais" count={professionals.length}/></div>
         <div className="flex items-center gap-2 rounded-xl border border-[#dfe6dd] bg-white px-3"><Search className="size-4 shrink-0 text-[#65796c]"/><input aria-label="Buscar usuários" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nome, empresa, CNPJ, telefone ou cidade..." className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"/>{search&&<button aria-label="Limpar busca" onClick={()=>setSearch("")}><X className="size-4"/></button>}</div>
       </div>
-      <div className="flex flex-wrap gap-2">{([["all","Todos"],["active","Ativos"],["blocked","Bloqueados"],["business","PJ"],["individual","PF"]] as const).map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)} className={"rounded-full border px-3 py-2 text-xs font-semibold "+(filter===key?"border-[#b9d5c0] bg-[#e0eee5] text-[#17604b]":"border-[#dfe6dd] bg-white text-[#536b5f]")}>{label}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{(tab === "clients" ? [["all","Todos"],["active","Ativos"],["blocked","Bloqueados"],["business","PJ"],["individual","PF"]] as const : [["all","Todos"],["active","Ativos"],["blocked","Bloqueados"]] as const).map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)} className={"rounded-full border px-3 py-2 text-xs font-semibold "+(filter===key?"border-[#b9d5c0] bg-[#e0eee5] text-[#17604b]":"border-[#dfe6dd] bg-white text-[#536b5f]")}>{label}</button>)}</div>
       <div className="flex items-center justify-between gap-2"><h2 className="font-bold text-[#173b33]">{tab==="clients"?"Clientes":"Profissionais"} cadastrados</h2><span className="text-xs text-[#536b5f]">{rows.length} resultados</span></div>
       <div className="space-y-3 lg:hidden">{rows.map(u=>{
         const blocked=!!isBlocked(u);
