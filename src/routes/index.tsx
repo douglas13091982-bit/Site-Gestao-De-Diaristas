@@ -361,14 +361,14 @@ function FooterSection() {
   const linkCls = "inline-flex items-center gap-1 text-sm text-[#c2d4ca] transition-colors hover:text-[#f2bd86] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4";
   const headCls = "mb-4 text-xs font-bold uppercase tracking-[.16em] text-[#edbc86]";
   return (
-    <footer id="contato" className="bg-[#092e28] text-white">
+    <footer id="contato" className="bg-[#0A4545] text-white">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col items-start justify-between gap-5 border-b border-white/15 py-8 sm:flex-row sm:items-center lg:py-10">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#edbc86]">Mais tempo para você</p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">Seu próximo ambiente impecável começa aqui.</h2>
           </div>
-          <a href="#agendar" className="group inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-md bg-[#C9A45A] px-5 py-3 text-sm font-bold text-[#092e28] transition-colors hover:bg-[#D8B66F] sm:w-auto">Agendar uma limpeza <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" /></a>
+          <a href="#agendar" className="group inline-flex w-full shrink-0 items-center justify-center gap-3 rounded-md bg-[#C9A45A] px-5 py-3 text-sm font-bold text-[#0A4545] transition-colors hover:bg-[#D8B66F] sm:w-auto">Agendar uma limpeza <ArrowRight className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" /></a>
         </div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 py-9 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-10 lg:py-12">
           <div className="col-span-2 lg:col-span-1">
