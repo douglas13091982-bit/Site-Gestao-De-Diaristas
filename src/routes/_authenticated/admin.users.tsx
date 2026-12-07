@@ -15,6 +15,10 @@ type Row = {
   email: string | null;
   phone: string | null;
   city: string | null;
+  customer_type: string | null;
+  business_category: string | null;
+  company_name: string | null;
+  cnpj: string | null;
   is_professional: boolean | null;
   is_available?: boolean | null;
   created_at: string;
