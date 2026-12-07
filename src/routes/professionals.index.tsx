@@ -154,7 +154,7 @@ function ProfessionalsPage() {
           <button
             type="button"
             onClick={openFilters}
-            className="relative flex shrink-0 items-center gap-2 h-[52px] px-4 sm:px-5 rounded-2xl bg-[#FF9A45] font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] hover:bg-[#FFAB63] transition-all motion-safe:hover:-translate-y-0.5"
+            className="relative flex shrink-0 items-center gap-2 h-[52px] px-4 sm:px-5 rounded-2xl bg-[#C9A45A] font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(201,164,90,.42)] hover:bg-[#D8B66F] transition-all motion-safe:hover:-translate-y-0.5"
           >
             <SlidersHorizontal className="h-5 w-5" />
             <span className="font-medium">Filtros</span>
@@ -248,7 +248,7 @@ function ProfessionalsPage() {
         </div>
       </div>
 
-      <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6"><div className="flex flex-col gap-4 rounded-[28px] bg-[var(--bc-navy)] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7"><div><CalendarCheck className="mb-2 size-6 text-[#FFB977]"/><h2 className="font-display text-2xl font-extrabold">Precisa de uma faxina?</h2><p className="mt-1 text-sm font-semibold text-[#D3E6E1]">Agende seu serviço de forma rápida e prática.</p></div><Link to="/agendamento-rapido" className="flex items-center justify-center gap-2 rounded-[14px] bg-[#FF9A45] px-5 py-3.5 text-sm font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#FFAB63]">Agendamento rápido <ArrowUpRight className="size-4"/></Link></div></section>
+      <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6"><div className="flex flex-col gap-4 rounded-[28px] bg-[var(--bc-navy)] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-7"><div><CalendarCheck className="mb-2 size-6 text-[#FFB977]"/><h2 className="font-display text-2xl font-extrabold">Precisa de uma faxina?</h2><p className="mt-1 text-sm font-semibold text-[#D3E6E1]">Agende seu serviço de forma rápida e prática.</p></div><Link to="/agendamento-rapido" className="flex items-center justify-center gap-2 rounded-[14px] bg-[#C9A45A] px-5 py-3.5 text-sm font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#D8B66F]">Agendamento rápido <ArrowUpRight className="size-4"/></Link></div></section>
       {/* Filters modal/drawer */}
       {filtersOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
@@ -433,7 +433,7 @@ function CatalogCard({p}:{p:ProCardData}) {
       <div className="flex flex-wrap gap-1.5">{(p.specialties??[]).filter(Boolean).slice(0,2).map((sp,i)=><span key={i} className="max-w-full break-words rounded-full bg-[var(--bc-mist)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--bc-navy)]">{sp}</span>)}</div>
       <div className="mt-auto grid grid-cols-2 gap-2 pt-2.5">
         <Link to="/professionals/$id" params={{id:p.id}} className="flex h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-[12px] bg-[var(--bc-mist)] px-2 text-xs font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#d5e9e5]">Perfil</Link>
-        <Link to="/agendamento" search={bookingSearch as never} className="flex h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-[12px] bg-[#FF9A45] px-2 text-xs font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#FFAB63]">Agendar</Link>
+        <Link to="/agendamento" search={bookingSearch as never} className="flex h-9 min-w-0 items-center justify-center whitespace-nowrap rounded-[12px] bg-[#C9A45A] px-2 text-xs font-extrabold text-[var(--bc-navy)] transition-colors hover:bg-[#D8B66F]">Agendar</Link>
       </div>
     </div>
   </article>;
