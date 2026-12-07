@@ -13,6 +13,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toMessage } from "@/shared/lib/result";
 import { ArrowLeft, ArrowRight, Briefcase, Check, Sparkles, User as UserIcon } from "lucide-react";
 import { useBranding } from "@/hooks/use-branding";
+import { trackMeta } from "@/lib/meta-pixel";
 import { PasswordSetupCard } from "@/features/auth/login/components/PasswordSetupCard";
 import {
   sendPasswordSetupEmail,
@@ -91,6 +92,7 @@ function AuthPage() {
       if (mode === "signup") {
         await signUpAccount({ password, fullName, role, phone, paymentEmail, isBusiness: role === "client" && isBusiness, businessCategory, companyName, cnpj });
         toast.success("Conta criada! Agora, complete seu perfil.");
+        trackMeta("CompleteRegistration", { content_name: role });
       } else {
         await signInWithPassword(legacy ? email : phone, password);
       }
