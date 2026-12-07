@@ -635,6 +635,10 @@ export type Database = {
           address_complement: string | null
           address_neighborhood: string | null
           address_number: string | null
+          business_category: string | null
+          company_name: string | null
+          cnpj: string | null
+          customer_type: string
           bio: string | null
           city: string | null
           city_slug: string | null
@@ -670,6 +674,10 @@ export type Database = {
           address_complement?: string | null
           address_neighborhood?: string | null
           address_number?: string | null
+          business_category?: string | null
+          company_name?: string | null
+          cnpj?: string | null
+          customer_type?: string
           bio?: string | null
           city?: string | null
           city_slug?: string | null
