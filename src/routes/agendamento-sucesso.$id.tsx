@@ -1,5 +1,6 @@
 import { getPaidBookingWhatsApp } from "@/features/booking/utils/booking-contact";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
@@ -7,6 +8,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Clock, MapPin, Copy, Home as HomeIcon, MessageCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { trackMetaOnce } from "@/lib/meta-pixel";
 import { getGuestBooking, syncGuestBookingPayment } from "@/lib/guest-booking.functions";
 
 const searchSchema = z.object({
@@ -84,6 +86,7 @@ function SuccessPage() {
   return (
     <div className="min-h-screen bg-[var(--bc-paper)]">
       <Header />
+      {isPaid && <PurchaseTracker id={b.id} value={Number(b.total_price ?? b.payment_amount ?? 0)} />}
       <div className="max-w-3xl mx-auto px-6 py-10">
         <div className="text-center mb-8">
           <div className="mx-auto h-16 w-16 rounded-full bg-emerald-100 grid place-items-center mb-4">
@@ -206,4 +209,11 @@ function formatDate(iso: string | null) {
   if (!iso) return "—";
   const d = new Date(`${iso}T00:00:00`);
   return d.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
+}
+/** Compra paga: avisa o Pixel uma vez por agendamento. O servidor envia o mesmo event_id, então a Meta não conta duas vezes. */
+function PurchaseTracker({ id, value }: { id: number | string; value: number }) {
+  useEffect(() => {
+    trackMetaOnce(`purchase-${id}`, "Purchase", { value, currency: "BRL" }, `purchase-${id}`);
+  }, [id, value]);
+  return null;
 }

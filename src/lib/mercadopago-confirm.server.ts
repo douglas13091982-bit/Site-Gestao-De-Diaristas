@@ -87,5 +87,11 @@ export async function confirmMercadoPagoPayment(paymentId: string): Promise<Conf
   } catch (e) {
     console.warn("[mp-confirm] falha ao notificar admins", e instanceof Error ? e.message : e);
   }
+  try {
+    const meta = await import("./meta-capi.server");
+    await meta.sendPurchaseForBooking(bookingId);
+  } catch (e) {
+    console.warn("[mp-confirm] falha ao enviar evento à Meta", e instanceof Error ? e.message : e);
+  }
   return { result: "paid", bookingId };
 }

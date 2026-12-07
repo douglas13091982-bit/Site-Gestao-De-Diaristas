@@ -9,6 +9,7 @@ import { AppInstallProvider } from "@/components/AppInstallProvider";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { WhatsAppFloatingButton } from "@/components/WhatsAppFloatingButton";
 import { NotificationPrompt } from "@/components/NotificationPrompt";
+import { MetaPixel } from "@/components/MetaPixel";
 import { registerAppServiceWorker } from "@/lib/register-sw";
 import appCss from "../styles.css?url";
 
@@ -198,6 +199,7 @@ function RootComponent() {
       <AuthProvider>
         <AppInstallProvider>
           <Outlet />
+          <MetaPixel />
           <MobileBottomSpacer />
           <MobileAppShell />
           <InstallPrompt />
