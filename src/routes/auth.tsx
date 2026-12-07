@@ -61,6 +61,10 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [isBusiness, setIsBusiness] = useState(false);
+  const [businessCategory, setBusinessCategory] = useState<"company" | "condominium">("company");
+  const [companyName, setCompanyName] = useState("");
+  const [cnpj, setCnpj] = useState("");
   const [busy, setBusy] = useState(false);
   const [signupError, setSignupError] = useState("");
   const [legacy, setLegacy] = useState(false);
@@ -85,7 +89,7 @@ function AuthPage() {
     setSignupError("");
     try {
       if (mode === "signup") {
-        await signUpAccount({ password, fullName, role, phone, paymentEmail });
+        await signUpAccount({ password, fullName, role, phone, paymentEmail, isBusiness: role === "client" && isBusiness, businessCategory, companyName, cnpj });
         toast.success("Conta criada! Agora, complete seu perfil.");
       } else {
         await signInWithPassword(legacy ? email : phone, password);
@@ -226,6 +230,37 @@ function AuthPage() {
               {isPro && <p className="text-xs font-semibold text-[#4A6B6B]">Você poderá completar o perfil assim que entrar.</p>}
             </div>
             {!isPro && <PaymentEmailField value={paymentEmail} onChange={setPaymentEmail} />}
+            {!isPro && (
+              <section className="space-y-3 rounded-2xl border border-[#dce9e2] bg-[#f7faf7] p-4">
+                <label className="flex cursor-pointer items-center justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="block text-sm font-extrabold text-[var(--bc-navy)]">Cadastro de empresa (PJ)</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-[#58736a]">Ative se estiver cadastrando uma empresa ou condomínio.</span>
+                  </span>
+                  <input type="checkbox" checked={isBusiness} onChange={(e) => setIsBusiness(e.target.checked)} className="size-5 shrink-0 accent-[#17604b]" />
+                </label>
+                {isBusiness && (
+                  <div className="space-y-3 border-t border-[#dce9e2] pt-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="business-category" className={lblCls}>Categoria do cadastro</Label>
+                      <select id="business-category" value={businessCategory} onChange={(e) => setBusinessCategory(e.target.value as "company" | "condominium")} className={fieldCls + " w-full bg-white px-3"}>
+                        <option value="company">Empresa / Comércio</option>
+                        <option value="condominium">Condomínio</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="company-name" className={lblCls}>Nome da empresa / condomínio</Label>
+                      <Input id="company-name" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Razão social ou nome do condomínio" className={fieldCls} required={isBusiness} maxLength={160} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="company-cnpj" className={lblCls}>CNPJ</Label>
+                      <Input id="company-cnpj" value={cnpj} onChange={(e) => setCnpj(e.target.value.replace(/\\D/g, "").slice(0, 14))} placeholder="Somente números" inputMode="numeric" className={fieldCls} required={isBusiness} maxLength={14} />
+                      <p className="text-xs font-semibold text-[#58736a]">O CPF do responsável poderá ser informado no perfil do cliente.</p>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="password" className={lblCls}>Senha</Label>
               <PasswordInput id="password" className={fieldCls} value={password} onChange={(e) => setPassword(e.target.value)} required aria-describedby="signup-password-rules" autoComplete="new-password" />
