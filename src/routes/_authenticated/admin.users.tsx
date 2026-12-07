@@ -23,7 +23,7 @@ type Row = {
 function UsersPage() {
   const [tab, setTab] = useState<"clients" | "professionals">("clients");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "active" | "blocked">("all");
+  const [filter, setFilter] = useState<"all" | "active" | "blocked" | "business" | "individual">("all");
   const [editing, setEditing] = useState<Row | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
   const qc = useQueryClient();
@@ -33,7 +33,7 @@ function UsersPage() {
     queryFn: async () => {
       const result: Row[] = [];
       for (let offset=0;;offset+=500) {
-        const {data,error}=await supabase.from("profiles").select("id,full_name,email,phone,city,is_professional,is_available,created_at").order("created_at",{ascending:false}).order("id").range(offset,offset+499);
+        const {data,error}=await supabase.from("profiles").select("id,full_name,email,phone,city,customer_type,business_category,company_name,cnpj,is_professional,is_available,created_at").order("created_at",{ascending:false}).order("id").range(offset,offset+499);
         if(error) throw error;
         result.push(...(data??[]));
         if(!data || data.length<500) break;
@@ -94,10 +94,10 @@ function UsersPage() {
     const s = search.trim().toLowerCase();
     if (!s) return source;
     return source.filter((u) =>
-      [u.full_name, u.email, u.phone, u.city].some((v) => v?.toLowerCase().includes(s)),
+      [u.full_name, u.email, u.phone, u.city, u.company_name, u.cnpj].some((v) => v?.toLowerCase().includes(s)),
     );
   }, [source, search]);
-  const rows = searchedRows.filter(u=>filter==="all" || (filter==="blocked"?!!isBlocked(u):!isBlocked(u)));
+  const rows = searchedRows.filter(u => filter === "all" || (filter === "blocked" ? !!isBlocked(u) : filter === "business" ? !u.is_professional && u.customer_type === "business" : filter === "individual" ? !u.is_professional && u.customer_type !== "business" : !isBlocked(u)));
 
   return (
     <div className="p-4 md:p-8 space-y-4">
@@ -107,16 +107,16 @@ function UsersPage() {
       </section>
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#dfe6dd] bg-white p-1"><TabButton active={tab==="clients"} onClick={()=>setTab("clients")} icon={Users} label="Clientes" count={clients.length}/><TabButton active={tab==="professionals"} onClick={()=>setTab("professionals")} icon={Briefcase} label="Profissionais" count={professionals.length}/></div>
-        <div className="flex items-center gap-2 rounded-xl border border-[#dfe6dd] bg-white px-3"><Search className="size-4 shrink-0 text-[#65796c]"/><input aria-label="Buscar usuários" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nome, telefone, e-mail ou cidade..." className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"/>{search&&<button aria-label="Limpar busca" onClick={()=>setSearch("")}><X className="size-4"/></button>}</div>
+        <div className="flex items-center gap-2 rounded-xl border border-[#dfe6dd] bg-white px-3"><Search className="size-4 shrink-0 text-[#65796c]"/><input aria-label="Buscar usuários" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nome, empresa, CNPJ, telefone ou cidade..." className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"/>{search&&<button aria-label="Limpar busca" onClick={()=>setSearch("")}><X className="size-4"/></button>}</div>
       </div>
-      <div className="flex flex-wrap gap-2">{([["all","Todos"],["active","Ativos"],["blocked","Bloqueados"]] as const).map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)} className={"rounded-full border px-3 py-2 text-xs font-semibold "+(filter===key?"border-[#b9d5c0] bg-[#e0eee5] text-[#17604b]":"border-[#dfe6dd] bg-white text-[#536b5f]")}>{label}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{([["all","Todos"],["active","Ativos"],["blocked","Bloqueados"],["business","PJ"],["individual","PF"]] as const).map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)} className={"rounded-full border px-3 py-2 text-xs font-semibold "+(filter===key?"border-[#b9d5c0] bg-[#e0eee5] text-[#17604b]":"border-[#dfe6dd] bg-white text-[#536b5f]")}>{label}</button>)}</div>
       <div className="flex items-center justify-between gap-2"><h2 className="font-bold text-[#173b33]">{tab==="clients"?"Clientes":"Profissionais"} cadastrados</h2><span className="text-xs text-[#536b5f]">{rows.length} resultados</span></div>
       <div className="space-y-3 lg:hidden">{rows.map(u=>{
         const blocked=!!isBlocked(u);
         const initials=(u.full_name||u.email||"?").trim().split(/\s+/).slice(0,2).map(v=>v[0]?.toUpperCase()).join("");
         return <article key={u.id} className="min-w-0 space-y-3 rounded-2xl border border-[#dfe6dd] bg-white p-3 shadow-sm">
-          <div className="flex items-center gap-2"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e4eee5] font-bold text-[#24614e]">{initials}</span><div className="min-w-0 flex-1"><p className="break-words text-sm font-bold text-[#173b33]">{u.full_name||"Sem nome"}</p><p className="text-xs text-[#536b5f]">{u.is_professional?"Profissional":"Cliente"}</p></div><span className={"shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold "+(blocked?"bg-red-100 text-red-700":"bg-[#e8f3e9] text-[#28734c]")}>{blocked?"Bloqueado":"Ativo"}</span></div>
-          <div className="space-y-2 text-xs text-[#536b5f]"><div className="flex items-center gap-2"><Mail className="size-4 shrink-0 text-[#65796c]"/><span className="min-w-0 break-all">{u.email||"—"}</span></div><div className="flex items-center gap-2"><Phone className="size-4 shrink-0 text-[#65796c]"/><span className="font-medium text-[#173b33]">{u.phone||"—"}</span></div><div className="flex flex-wrap items-center gap-2"><MapPin className="size-4 shrink-0"/><span className="min-w-0 break-words">{u.city||"—"}</span><span className="ml-auto flex items-center gap-1"><CalendarDays className="size-4"/>{new Date(u.created_at).toLocaleDateString("pt-BR")}</span></div></div>
+          <div className="flex items-center gap-2"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e4eee5] font-bold text-[#24614e]">{initials}</span><div className="min-w-0 flex-1"><p className="break-words text-sm font-bold text-[#173b33]">{u.full_name||"Sem nome"}</p><p className="text-xs text-[#536b5f]">{u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio · PJ" : "Empresa · PJ") : "Cliente · PF"}</p>{!u.is_professional && u.customer_type === "business" && <p className="text-xs font-semibold text-[#24614e]">{u.company_name || "Empresa sem nome"}</p>}</div><span className={"shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold "+(blocked?"bg-red-100 text-red-700":"bg-[#e8f3e9] text-[#28734c]")}>{blocked?"Bloqueado":"Ativo"}</span></div>
+          <div className="space-y-2 text-xs text-[#536b5f]"><div className="flex items-center gap-2"><Mail className="size-4 shrink-0 text-[#65796c]"/><span className="min-w-0 break-all">{u.email||"—"}</span></div><div className="flex items-center gap-2"><Phone className="size-4 shrink-0 text-[#65796c]"/><span className="font-medium text-[#173b33]">{u.phone||"—"}</span></div>{!u.is_professional && u.customer_type === "business" && <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">CNPJ:</span><span>{u.cnpj || "—"}</span></div>}<div className="flex flex-wrap items-center gap-2"><MapPin className="size-4 shrink-0"/><span className="min-w-0 break-words">{u.city||"—"}</span><span className="ml-auto flex items-center gap-1"><CalendarDays className="size-4"/>{new Date(u.created_at).toLocaleDateString("pt-BR")}</span></div></div>
           <div className="flex gap-2 border-t border-[#e7ece5] pt-3"><button onClick={()=>setEditing(u)} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-[#eaf2e9] text-xs font-semibold text-[#24614e]"><Pencil className="size-4"/>Editar</button><button disabled={toggleBlock.isPending} onClick={()=>toggleBlock.mutate(u)} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-[#f3f5f1] text-xs font-semibold text-[#536b5f]">{blocked?<ShieldCheck className="size-4"/>:<Ban className="size-4"/>}{blocked?"Desbloquear":"Bloquear"}</button><button aria-label="Excluir usuário" onClick={()=>setConfirmDelete(u)} className="grid size-10 shrink-0 place-items-center rounded-lg bg-red-50 text-red-600"><Trash2 className="size-4"/></button></div>
         </article>;
       })}{q.isLoading?<p className="py-5 text-center text-sm">Carregando...</p>:q.isError?<p className="py-5 text-center text-sm text-red-700">Não foi possível carregar usuários.</p>:!rows.length?<p className="py-5 text-center text-sm text-[#536b5f]">Nenhum usuário encontrado.</p>:null}</div>
@@ -127,7 +127,7 @@ function UsersPage() {
           <thead role="rowgroup" className="bg-[#eaf2e9] text-[#24614e] text-xs uppercase">
             <tr role="row">
               <th role="columnheader" scope="col" className="text-left p-3">Usuário</th>
-              <th role="columnheader" scope="col" className="text-left p-3">Telefone</th>
+              <th role="columnheader" scope="col" className="text-left p-3">Empresa / CNPJ</th>\n              <th role="columnheader" scope="col" className="text-left p-3">Telefone</th>
               <th role="columnheader" scope="col" className="text-left p-3">Tipo</th>
               <th role="columnheader" scope="col" className="text-left p-3">Cidade</th>
               <th role="columnheader" scope="col" className="text-left p-3">Status</th>
@@ -144,10 +144,10 @@ function UsersPage() {
                     <div className="font-medium text-slate-900">{u.full_name ?? "—"}</div>
                     <div className="text-xs text-slate-500">{u.email ?? "—"}</div>
                   </td>
-                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Telefone</span>{u.phone ?? "—"}</td>
+                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Empresa / CNPJ</span>{u.customer_type === "business" ? <><div className="font-medium text-slate-900">{u.company_name || "—"}</div><div className="text-xs text-slate-500">{u.business_category === "condominium" ? "Condomínio" : "Empresa / Comércio"} · {u.cnpj || "CNPJ não informado"}</div></> : "Pessoa física"}</td>\n                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Telefone</span>{u.phone ?? "—"}</td>
                   <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Tipo</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${u.is_professional ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"}`}>
-                      {u.is_professional ? "Profissional" : "Cliente"}
+                      {u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio (PJ)" : "Empresa (PJ)") : "Cliente (PF)"}
                     </span>
                   </td>
                   <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Cidade</span>{u.city ?? "—"}</td>
