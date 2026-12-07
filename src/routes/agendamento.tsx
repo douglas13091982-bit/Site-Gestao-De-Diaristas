@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { MapPin, Home, Clock, CheckCircle2, ArrowLeft, Star, Calendar as CalendarIcon, QrCode, CreditCard as CreditCardIcon, BedDouble, Lock } from "lucide-react";
+import { MapPin, Home, Clock, CheckCircle2, ArrowLeft, Star, Calendar as CalendarIcon, QrCode, CreditCard as CreditCardIcon, BedDouble, Lock, Sunrise, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { MpSecureCardFields, type MpSecureCardFieldsHandle } from "@/components/MpSecureCardFields";
 
@@ -507,13 +507,25 @@ function AgendamentoPage() {
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {times.map(t => {
                       const active = time === t;
+                      const isMorning = t === "08:00";
                       return (
                         <button key={t} type="button" onClick={() => setTime(t)} aria-pressed={active}
-                          className={`rounded-xl border py-2.5 text-center text-sm font-bold transition ${active ? selectedBtn : idleBtn}`}>
-                          {bookingShiftLabel(t, Number(selectedPkg?.duration_hours ?? s.dur))}
+                          className={`flex min-h-[88px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition ${active ? selectedBtn : idleBtn}`}>
+                          {isMorning ? <Sunrise className="h-5 w-5 text-orange-500" /> : <Sun className="h-5 w-5 text-orange-500" />}
+                          <span className="text-sm font-bold">{isMorning ? "Manhã" : "Tarde"}</span>
+                          <span className={`text-xs font-medium ${active ? "text-primary-foreground/85" : "text-muted-foreground"}`}>
+                            {bookingShiftLabel(t, Number(selectedPkg?.duration_hours ?? s.dur))}
+                          </span>
                         </button>
                       );
                     })}
+                    {selectedPkg && Number(selectedPkg.duration_hours) > BOOKING_SHIFT_HOURS && (
+                      <div aria-disabled="true" className="flex min-h-[88px] cursor-not-allowed flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/50 px-2 py-3 text-center opacity-60">
+                        <Sun className="h-5 w-5 text-muted-foreground" />
+                        <span className="text-sm font-bold text-muted-foreground">Tarde</span>
+                        <span className="text-xs font-medium text-muted-foreground">Indisponível para este pacote</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
