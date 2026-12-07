@@ -12,6 +12,7 @@ import { NotificationPrompt } from "@/components/NotificationPrompt";
 import { MetaPixel } from "@/components/MetaPixel";
 import { registerAppServiceWorker } from "@/lib/register-sw";
 import appCss from "../styles.css?url";
+import { jsonLd, organizationLd, websiteLd } from "@/lib/seo";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -34,6 +35,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pwje3BGBiWQ9qol52uRZMMVZkH63/social-images/social-1784817205461-ChatGPT_Image_23_de_jul._de_2026,_11_31_06.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pwje3BGBiWQ9qol52uRZMMVZkH63/social-images/social-1784817205461-ChatGPT_Image_23_de_jul._de_2026,_11_31_06.webp" },
     ],
+    scripts: [jsonLd(organizationLd), jsonLd(websiteLd)],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
