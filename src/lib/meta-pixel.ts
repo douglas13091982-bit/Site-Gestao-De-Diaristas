@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-export const PIXEL_ID_RE = /^\\d{5,20}$/;
+export const PIXEL_ID_RE = /^\d{5,20}$/;
 const CONSENT_KEY = "gersepa-meta-marketing-consent";
 const FBC_KEY = "gersepa-meta-fbc";
 const FBP_KEY = "gersepa-meta-fbp";
