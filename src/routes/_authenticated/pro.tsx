@@ -79,7 +79,20 @@ function ProLayout() {
   const profile = useQuery({
     queryKey: ["me-profile", user?.id],
     enabled: !!user,
-    queryFn: async () => (await supabase.from("profiles").select("created_at,is_professional,full_name,is_available,rating,total_bookings,profile_photo,phone,city,experience,profession_category,specialties,pix_key").eq("id", user!.id).maybeSingle()).data,
+    refetchInterval: 30000,
+    queryFn: async () => {
+      const [profileResult, countsResult] = await Promise.all([
+        supabase.from("profiles").select("created_at,is_professional,full_name,is_available,rating,total_bookings,profile_photo,phone,city,experience,profession_category,specialties,pix_key").eq("id", user!.id).maybeSingle(),
+        (supabase as any).rpc("get_public_professional_booking_counts"),
+      ]);
+      if (profileResult.error) throw profileResult.error;
+      if (countsResult.error) throw countsResult.error;
+      const ownCount = ((countsResult.data ?? []) as Array<{ professional_id: string; total_bookings: number | string }>)
+        .find((row) => row.professional_id === user!.id);
+      return profileResult.data
+        ? { ...profileResult.data, total_bookings: Number(ownCount?.total_bookings ?? 0) }
+        : null;
+    },
   });
 
   const requiresVerification = requiresWhatsAppOnboarding(profile.data);
