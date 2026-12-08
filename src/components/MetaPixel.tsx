@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { Check, Cookie, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { getMetaConsent, initMetaPixel, setMetaConsent, trackMeta, PIXEL_ID_RE, type MetaConsent } from "@/lib/meta-pixel";
+import { getMetaConsent, initMetaPixel, setMetaConsent, trackMeta, captureMetaAttribution, PIXEL_ID_RE, type MetaConsent } from "@/lib/meta-pixel";
 
 /** Pixel da Meta só é carregado após consentimento explícito para publicidade. */
 export function MetaPixel() {
@@ -39,6 +39,7 @@ export function MetaPixel() {
 
   useEffect(() => {
     if (!ready || isAdmin || consent !== "accepted") return;
+    captureMetaAttribution();
     if (initMetaPixel(cfg.data!.id)) {
       trackMeta("PageView");
       window.dispatchEvent(new Event("gersepa-meta-ready"));
