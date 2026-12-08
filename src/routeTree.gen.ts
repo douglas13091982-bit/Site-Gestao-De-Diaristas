@@ -23,6 +23,7 @@ import { Route as CompartilharRouteImport } from './routes/compartilhar'
 import { Route as HandlerRouteImport } from './routes/handler'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SejaDiaristaRouteImport } from './routes/seja-diarista'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBookingsRouteImport } from './routes/_authenticated/bookings'
 import { Route as AuthenticatedClienteRouteImport } from './routes/_authenticated/cliente'
@@ -44,6 +45,7 @@ import { Route as AuthenticatedAdminBookingsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin.categories'
 import { Route as AuthenticatedAdminCitiesRouteImport } from './routes/_authenticated/admin.cities'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin.finance'
+import { Route as AuthenticatedAdminMarketingRouteImport } from './routes/_authenticated/admin.marketing'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminPackagesRouteImport } from './routes/_authenticated/admin.packages'
 import { Route as AuthenticatedAdminPasswordResetsRouteImport } from './routes/_authenticated/admin.password-resets'
@@ -133,6 +135,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SejaDiaristaRoute = SejaDiaristaRouteImport.update({
   id: '/seja-diarista',
   path: '/seja-diarista',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -248,6 +255,12 @@ const AuthenticatedAdminFinanceRoute =
   AuthenticatedAdminFinanceRouteImport.update({
     id: '/finance',
     path: '/finance',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMarketingRoute =
+  AuthenticatedAdminMarketingRouteImport.update({
+    id: '/marketing',
+    path: '/marketing',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminNotificationsRoute =
@@ -385,6 +398,7 @@ export interface FileRoutesByFullPath {
   '/handler': typeof HandlerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seja-diarista': typeof SejaDiaristaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/bookings': typeof AuthenticatedBookingsRoute
   '/cliente': typeof AuthenticatedClienteRouteWithChildren
@@ -405,6 +419,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
+  '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/packages': typeof AuthenticatedAdminPackagesRoute
   '/admin/password-resets': typeof AuthenticatedAdminPasswordResetsRoute
@@ -442,6 +457,7 @@ export interface FileRoutesByTo {
   '/handler': typeof HandlerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seja-diarista': typeof SejaDiaristaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bookings': typeof AuthenticatedBookingsRoute
   '/diagnostico-push': typeof AuthenticatedDiagnosticoPushRoute
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
@@ -460,6 +476,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
+  '/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/packages': typeof AuthenticatedAdminPackagesRoute
   '/admin/password-resets': typeof AuthenticatedAdminPasswordResetsRoute
@@ -499,6 +516,7 @@ export interface FileRoutesById {
   '/handler': typeof HandlerRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seja-diarista': typeof SejaDiaristaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/bookings': typeof AuthenticatedBookingsRoute
   '/_authenticated/cliente': typeof AuthenticatedClienteRouteWithChildren
@@ -519,6 +537,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/_authenticated/admin/cities': typeof AuthenticatedAdminCitiesRoute
   '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
+  '/_authenticated/admin/marketing': typeof AuthenticatedAdminMarketingRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/packages': typeof AuthenticatedAdminPackagesRoute
   '/_authenticated/admin/password-resets': typeof AuthenticatedAdminPasswordResetsRoute
@@ -558,6 +577,7 @@ export interface FileRouteTypes {
     | '/handler'
     | '/reset-password'
     | '/seja-diarista'
+    | '/sitemap.xml'
     | '/admin'
     | '/bookings'
     | '/cliente'
@@ -578,6 +598,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/cities'
     | '/admin/finance'
+    | '/admin/marketing'
     | '/admin/notifications'
     | '/admin/packages'
     | '/admin/password-resets'
@@ -615,6 +636,7 @@ export interface FileRouteTypes {
     | '/handler'
     | '/reset-password'
     | '/seja-diarista'
+    | '/sitemap.xml'
     | '/bookings'
     | '/diagnostico-push'
     | '/notificacoes'
@@ -633,6 +655,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/cities'
     | '/admin/finance'
+    | '/admin/marketing'
     | '/admin/notifications'
     | '/admin/packages'
     | '/admin/password-resets'
@@ -671,6 +694,7 @@ export interface FileRouteTypes {
     | '/handler'
     | '/reset-password'
     | '/seja-diarista'
+    | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/_authenticated/bookings'
     | '/_authenticated/cliente'
@@ -691,6 +715,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/categories'
     | '/_authenticated/admin/cities'
     | '/_authenticated/admin/finance'
+    | '/_authenticated/admin/marketing'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/packages'
     | '/_authenticated/admin/password-resets'
@@ -730,6 +755,7 @@ export interface RootRouteChildren {
   HandlerRoute: typeof HandlerRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SejaDiaristaRoute: typeof SejaDiaristaRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   AgendamentoSucessoIdRoute: typeof AgendamentoSucessoIdRoute
   ProfessionalsIdRoute: typeof ProfessionalsIdRoute
   ProfessionalsIndexRoute: typeof ProfessionalsIndexRoute
@@ -838,6 +864,13 @@ declare module '@tanstack/react-router' {
       path: '/seja-diarista'
       fullPath: '/seja-diarista'
       preLoaderRoute: typeof SejaDiaristaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -985,6 +1018,13 @@ declare module '@tanstack/react-router' {
       path: '/finance'
       fullPath: '/admin/finance'
       preLoaderRoute: typeof AuthenticatedAdminFinanceRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/marketing': {
+      id: '/_authenticated/admin/marketing'
+      path: '/marketing'
+      fullPath: '/admin/marketing'
+      preLoaderRoute: typeof AuthenticatedAdminMarketingRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/notifications': {
@@ -1146,6 +1186,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminCategoriesRoute: typeof AuthenticatedAdminCategoriesRoute
   AuthenticatedAdminCitiesRoute: typeof AuthenticatedAdminCitiesRoute
   AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
+  AuthenticatedAdminMarketingRoute: typeof AuthenticatedAdminMarketingRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPackagesRoute: typeof AuthenticatedAdminPackagesRoute
   AuthenticatedAdminPasswordResetsRoute: typeof AuthenticatedAdminPasswordResetsRoute
@@ -1167,6 +1208,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminCategoriesRoute: AuthenticatedAdminCategoriesRoute,
   AuthenticatedAdminCitiesRoute: AuthenticatedAdminCitiesRoute,
   AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
+  AuthenticatedAdminMarketingRoute: AuthenticatedAdminMarketingRoute,
   AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
   AuthenticatedAdminPackagesRoute: AuthenticatedAdminPackagesRoute,
   AuthenticatedAdminPasswordResetsRoute: AuthenticatedAdminPasswordResetsRoute,
@@ -1275,6 +1317,7 @@ const rootRouteChildren: RootRouteChildren = {
   HandlerRoute: HandlerRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SejaDiaristaRoute: SejaDiaristaRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   AgendamentoSucessoIdRoute: AgendamentoSucessoIdRoute,
   ProfessionalsIdRoute: ProfessionalsIdRoute,
   ProfessionalsIndexRoute: ProfessionalsIndexRoute,
