@@ -17,6 +17,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { createPayment } from "@/lib/mercadopago.functions";
 import { QrCode, CreditCard as CreditCardIcon, ArrowLeft, ArrowRight, Sparkles, MapPin, Building2, House, Store, Clock, CalendarDays, Sunrise, Sunset, Coffee, BedDouble, Bath, Minus, Plus, CheckCircle2, Lock } from "lucide-react";
 import { MpSecureCardFields, type MpSecureCardFieldsHandle } from "@/components/MpSecureCardFields";
+import { captureMetaAttribution, hasMetaConsent } from "@/lib/meta-pixel";
 
 const schema = z.object({
   city_slug: z.string().min(1),
@@ -221,6 +222,8 @@ function QuickBookingPage() {
           card_issuer_id: null,
           payer_document: cardCpf ? cardCpf.replace(/\D/g, "") : null,
           device_id: (typeof window !== "undefined" ? (window as unknown as { MP_DEVICE_SESSION_ID?: string }).MP_DEVICE_SESSION_ID : null) ?? null,
+          marketing_consent: hasMetaConsent(),
+          ...(() => { const a = captureMetaAttribution(); return { meta_fbc: a.fbc, meta_fbp: a.fbp }; })(),
         },
       });
       if (paymentMethod === "card" && result.status === "approved") {
