@@ -16,6 +16,36 @@ declare global {
 
 export const PIXEL_ID_RE = /^\\d{5,20}$/;
 const CONSENT_KEY = "gersepa-meta-marketing-consent";
+const FBC_KEY = "gersepa-meta-fbc";
+const FBP_KEY = "gersepa-meta-fbp";
+
+export type MetaAttribution = { fbc: string | null; fbp: string | null };
+
+function readCookie(name: string) {
+  if (typeof document === "undefined") return null;
+  const prefix = `${name}=`;
+  const item = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(prefix));
+  return item ? decodeURIComponent(item.slice(prefix.length)) : null;
+}
+
+/** Captura somente identificadores de publicidade após consentimento explícito. */
+export function captureMetaAttribution(): MetaAttribution {
+  if (typeof window === "undefined" || !hasMetaConsent()) return { fbc: null, fbp: null };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fbclid = params.get("fbclid");
+    let fbc = readCookie("_fbc") || window.localStorage.getItem(FBC_KEY);
+    if (!fbc && fbclid) {
+      fbc = `fb.1.${Date.now()}.${fbclid}`;
+      window.localStorage.setItem(FBC_KEY, fbc);
+    } else if (fbc) window.localStorage.setItem(FBC_KEY, fbc);
+    const fbp = readCookie("_fbp") || window.localStorage.getItem(FBP_KEY);
+    if (fbp) window.localStorage.setItem(FBP_KEY, fbp);
+    return { fbc, fbp };
+  } catch {
+    return { fbc: null, fbp: null };
+  }
+}
 let initializedId: string | null = null;
 
 export type MetaConsent = "accepted" | "rejected" | "unknown";
@@ -36,6 +66,9 @@ export function setMetaConsent(value: Exclude<MetaConsent, "unknown">) {
     window.localStorage.setItem(CONSENT_KEY, value);
   } catch {
     // Se o navegador bloquear armazenamento, a escolha vale apenas nesta sessão.
+  }
+  if (value === "rejected") {
+    try { window.localStorage.removeItem(FBC_KEY); window.localStorage.removeItem(FBP_KEY); } catch { /* ignore */ }
   }
   window.dispatchEvent(new CustomEvent("gersepa-meta-consent-change", { detail: value }));
 }
