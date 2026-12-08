@@ -70,14 +70,19 @@ function saveSeenBookingIds(ids: Iterable<string>) {
 }
 
 function useAdminBadges(): BadgeCounts {
+  const { user } = useAuth();
   const { data } = useQuery({
-    queryKey: ["admin-badges"],
+    queryKey: ["admin-badges", user?.id],
     refetchInterval: 30_000,
     queryFn: async () => {
-      const [bookings, withdrawals, resets] = await Promise.all([
+      const [bookings, withdrawals, resets, newProfessionals] = await Promise.all([
         supabase.from("bookings").select("id"),
         supabase.from("withdrawal_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
         supabase.from("password_reset_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        user?.id
+          ? supabase.from("notifications").select("id", { count: "exact", head: true })
+              .eq("user_id", user.id).eq("title", "Nova diarista cadastrada").eq("is_read", false)
+          : Promise.resolve({ count: 0, error: null }),
       ]);
       const bookingIds = (bookings.data ?? []).map((booking) => String(booking.id));
       const seenIds = readSeenBookingIds();
@@ -87,6 +92,7 @@ function useAdminBadges(): BadgeCounts {
         saveSeenBookingIds(bookingIds);
         return {
           "/admin/bookings": 0,
+          "/admin/professionals": newProfessionals.count ?? 0,
           "/admin/withdrawals": withdrawals.count ?? 0,
           "/admin/password-resets": resets.count ?? 0,
         } as BadgeCounts;
@@ -94,6 +100,7 @@ function useAdminBadges(): BadgeCounts {
       const unseenCount = bookingIds.filter((id) => !seenIds.has(id)).length;
       return {
         "/admin/bookings": unseenCount,
+        "/admin/professionals": newProfessionals.count ?? 0,
         "/admin/withdrawals": withdrawals.count ?? 0,
         "/admin/password-resets": resets.count ?? 0,
       } as BadgeCounts;
@@ -133,6 +140,7 @@ const GROUPS: NavGroup[] = [
 ];
 
 const ATTENTION_ITEMS = [
+  { to: "/admin/professionals", label: "Novos profissionais", icon: Briefcase },
   { to: "/admin/bookings", label: "Agendamentos novos", icon: Calendar },
   { to: "/admin/withdrawals", label: "Saques pendentes", icon: Wallet },
   { to: "/admin/password-resets", label: "Redefinições de senha", icon: KeyRound },
@@ -164,6 +172,22 @@ function AdminLayout() {
   const attention = ATTENTION_ITEMS.map((it) => ({ ...it, count: badges[it.to] ?? 0 })).filter((it) => it.count > 0);
   const attentionTotal = attention.reduce((n, it) => n + it.count, 0);
   useEffect(() => {
+    if (pathname !== "/admin/professionals" || !user?.id) return;
+    let cancelled = false;
+    const markProfessionalNotificationsAsRead = async () => {
+      const { error } = await supabase.from("notifications")
+        .update({ is_read: true })
+        .eq("user_id", user.id)
+        .eq("title", "Nova diarista cadastrada")
+        .eq("is_read", false);
+      if (cancelled || error) return;
+      await queryClient.invalidateQueries({ queryKey: ["admin-badges", user.id] });
+    };
+    void markProfessionalNotificationsAsRead();
+    return () => { cancelled = true; };
+  }, [pathname, queryClient, user?.id]);
+
+  useEffect(() => {
     if (pathname !== "/admin/bookings") return;
     let cancelled = false;
     const markBookingsAsSeen = async () => {
@@ -189,6 +213,9 @@ function AdminLayout() {
         queryClient.invalidateQueries({ queryKey: ["admin-badges"] });
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "password_reset_requests" }, () => {
+        queryClient.invalidateQueries({ queryKey: ["admin-badges"] });
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, () => {
         queryClient.invalidateQueries({ queryKey: ["admin-badges"] });
       })
       .subscribe();
