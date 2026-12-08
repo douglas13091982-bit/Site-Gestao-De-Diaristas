@@ -184,6 +184,11 @@ export type Database = {
           duration_hours: number | null
           guest_token: string
           id: number
+          marketing_consent: boolean
+          marketing_consent_at: string | null
+          meta_client_user_agent: string | null
+          meta_fbc: string | null
+          meta_fbp: string | null
           mp_payment_id: string | null
           notes: string | null
           paid_at: string | null
@@ -221,6 +226,11 @@ export type Database = {
           duration_hours?: number | null
           guest_token?: string
           id?: number
+          marketing_consent?: boolean
+          marketing_consent_at?: string | null
+          meta_client_user_agent?: string | null
+          meta_fbc?: string | null
+          meta_fbp?: string | null
           mp_payment_id?: string | null
           notes?: string | null
           paid_at?: string | null
@@ -257,6 +267,11 @@ export type Database = {
           duration_hours?: number | null
           guest_token?: string
           id?: number
+          marketing_consent?: boolean
+          marketing_consent_at?: string | null
+          meta_client_user_agent?: string | null
+          meta_fbc?: string | null
+          meta_fbp?: string | null
           mp_payment_id?: string | null
           notes?: string | null
           paid_at?: string | null
@@ -635,16 +650,16 @@ export type Database = {
           address_complement: string | null
           address_neighborhood: string | null
           address_number: string | null
-          business_category: string | null
-          company_name: string | null
-          cnpj: string | null
-          customer_type: string
           bio: string | null
+          business_category: string | null
           city: string | null
           city_slug: string | null
+          cnpj: string | null
+          company_name: string | null
           cpf: string | null
           created_at: string
           credits_balance: number
+          customer_type: string
           email: string | null
           experience: string | null
           full_name: string | null
@@ -674,16 +689,16 @@ export type Database = {
           address_complement?: string | null
           address_neighborhood?: string | null
           address_number?: string | null
-          business_category?: string | null
-          company_name?: string | null
-          cnpj?: string | null
-          customer_type?: string
           bio?: string | null
+          business_category?: string | null
           city?: string | null
           city_slug?: string | null
+          cnpj?: string | null
+          company_name?: string | null
           cpf?: string | null
           created_at?: string
           credits_balance?: number
+          customer_type?: string
           email?: string | null
           experience?: string | null
           full_name?: string | null
@@ -713,11 +728,15 @@ export type Database = {
           address_neighborhood?: string | null
           address_number?: string | null
           bio?: string | null
+          business_category?: string | null
           city?: string | null
           city_slug?: string | null
+          cnpj?: string | null
+          company_name?: string | null
           cpf?: string | null
           created_at?: string
           credits_balance?: number
+          customer_type?: string
           email?: string | null
           experience?: string | null
           full_name?: string | null
