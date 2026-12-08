@@ -9,6 +9,7 @@ import { getMetaConsent, initMetaPixel, setMetaConsent, trackMeta, PIXEL_ID_RE, 
 export function MetaPixel() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [consent, setConsent] = useState<MetaConsent>("unknown");
+  const [showPreferences, setShowPreferences] = useState(false);
   const cfg = useQuery({
     queryKey: ["meta-pixel-public"],
     staleTime: 10 * 60 * 1000,
@@ -47,9 +48,12 @@ export function MetaPixel() {
   function choose(value: "accepted" | "rejected") {
     setMetaConsent(value);
     setConsent(value);
+    setShowPreferences(false);
   }
 
-  return consent === "unknown" && !isAdmin ? (
+  if (isAdmin) return null;
+
+  return consent === "unknown" || showPreferences ? (
     <div
       role="dialog"
       aria-label="Preferências de cookies"
@@ -76,5 +80,14 @@ export function MetaPixel() {
         </div>
       </div>
     </div>
-  ) : null;
+  ) : (
+    <button
+      type="button"
+      onClick={() => setShowPreferences(true)}
+      className="fixed bottom-3 left-3 z-[9999] rounded-full border border-[rgba(10,69,69,.18)] bg-white/95 px-3 py-2 text-xs font-medium text-[#173B3B] shadow-md backdrop-blur hover:bg-white"
+      aria-label="Alterar preferências de cookies"
+    >
+      Preferências de cookies
+    </button>
+  );
 }
