@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState } from "react";
-import { Users, Briefcase, Search, Pencil, Ban, Trash2, X, ShieldCheck, Mail, Phone, MapPin, CalendarDays } from "lucide-react";
+import { Users, User, Building2, Briefcase, Search, Pencil, Ban, Trash2, X, ShieldCheck, Mail, Phone, MapPin, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
@@ -105,84 +105,140 @@ function UsersPage() {
   }, [source, search]);
   const rows = searchedRows.filter(u => filter === "all" || (filter === "blocked" ? !!isBlocked(u) : filter === "business" ? !u.is_professional && u.customer_type === "business" : filter === "individual" ? !u.is_professional && u.customer_type !== "business" : !isBlocked(u)));
 
-  return (
-    <div className="p-4 md:p-8 space-y-4">
-      <section className="rounded-2xl bg-gradient-to-br from-[#092e26] to-[#286b53] p-4 text-white shadow-sm md:p-6">
-        <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold tracking-widest text-[#e6ca97]">GESTÃO DA PLATAFORMA</p><h1 className="mt-1 text-2xl font-bold">Usuários</h1><p className="text-xs text-[#c6ddd0]">Gerencie clientes e profissionais.</p></div><span className="grid size-14 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-[#e6ca97]"><Users className="size-8"/></span></div>
-        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 sm:grid-cols-4">{[["Total",all.length],["Clientes PF",individualClients],["Clientes PJ",businessClients],["Profissionais",professionals.length]].map(([label,count])=><div key={label}><p className="text-2xl font-bold tabular-nums">{q.data?count:"—"}</p><p className="text-xs text-[#c6ddd0]">{label}</p></div>)}</div>
-      </section>
-      <div className="grid gap-3 lg:grid-cols-2">
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#dfe6dd] bg-white p-1"><TabButton active={tab==="clients"} onClick={()=>setTab("clients")} icon={Users} label="Clientes" count={clients.length}/><TabButton active={tab==="professionals"} onClick={()=>setTab("professionals")} icon={Briefcase} label="Profissionais" count={professionals.length}/></div>
-        <div className="flex items-center gap-2 rounded-xl border border-[#dfe6dd] bg-white px-3"><Search className="size-4 shrink-0 text-[#65796c]"/><input aria-label="Buscar usuários" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nome, empresa, CNPJ, telefone ou cidade..." className="min-h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"/>{search&&<button aria-label="Limpar busca" onClick={()=>setSearch("")}><X className="size-4"/></button>}</div>
-      </div>
-      <div className="flex flex-wrap gap-2">{(tab === "clients" ? [["all","Todos"],["active","Ativos"],["blocked","Bloqueados"],["business","PJ"],["individual","PF"]] as const : [["all","Todos"],["active","Ativos"],["blocked","Bloqueados"]] as const).map(([key,label])=><button key={key} aria-pressed={filter===key} onClick={()=>setFilter(key)} className={"rounded-full border px-3 py-2 text-xs font-semibold "+(filter===key?"border-[#b9d5c0] bg-[#e0eee5] text-[#17604b]":"border-[#dfe6dd] bg-white text-[#536b5f]")}>{label}</button>)}</div>
-      <div className="flex items-center justify-between gap-2"><h2 className="font-bold text-[#173b33]">{tab==="clients"?"Clientes":"Profissionais"} cadastrados</h2><span className="text-xs text-[#536b5f]">{rows.length} resultados</span></div>
-      <div className="space-y-3 lg:hidden">{rows.map(u=>{
-        const blocked=!!isBlocked(u);
-        const initials=(u.full_name||u.email||"?").trim().split(/\s+/).slice(0,2).map(v=>v[0]?.toUpperCase()).join("");
-        return <article key={u.id} className="min-w-0 space-y-3 rounded-2xl border border-[#dfe6dd] bg-white p-3 shadow-sm">
-          <div className="flex items-center gap-2"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e4eee5] font-bold text-[#24614e]">{initials}</span><div className="min-w-0 flex-1"><p className="break-words text-sm font-bold text-[#173b33]">{u.full_name||"Sem nome"}</p><p className="text-xs text-[#536b5f]">{u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio · PJ" : "Empresa · PJ") : "Cliente · PF"}</p>{!u.is_professional && u.customer_type === "business" && <p className="text-xs font-semibold text-[#24614e]">{u.company_name || "Empresa sem nome"}</p>}</div><span className={"shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold "+(blocked?"bg-red-100 text-red-700":"bg-[#e8f3e9] text-[#28734c]")}>{blocked?"Bloqueado":"Ativo"}</span></div>
-          <div className="space-y-2 text-xs text-[#536b5f]"><div className="flex items-center gap-2"><Mail className="size-4 shrink-0 text-[#65796c]"/><span className="min-w-0 break-all">{u.email||"—"}</span></div><div className="flex items-center gap-2"><Phone className="size-4 shrink-0 text-[#65796c]"/><span className="font-medium text-[#173b33]">{u.phone||"—"}</span></div>{!u.is_professional && u.customer_type === "business" && <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">CNPJ:</span><span>{u.cnpj || "—"}</span></div>}<div className="flex flex-wrap items-center gap-2"><MapPin className="size-4 shrink-0"/><span className="min-w-0 break-words">{u.city||"—"}</span><span className="ml-auto flex items-center gap-1"><CalendarDays className="size-4"/>{new Date(u.created_at).toLocaleDateString("pt-BR")}</span></div></div>
-          <div className="flex gap-2 border-t border-[#e7ece5] pt-3"><button onClick={()=>setEditing(u)} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-[#eaf2e9] text-xs font-semibold text-[#24614e]"><Pencil className="size-4"/>Editar</button><button disabled={toggleBlock.isPending} onClick={()=>toggleBlock.mutate(u)} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg bg-[#f3f5f1] text-xs font-semibold text-[#536b5f]">{blocked?<ShieldCheck className="size-4"/>:<Ban className="size-4"/>}{blocked?"Desbloquear":"Bloquear"}</button><button aria-label="Excluir usuário" onClick={()=>setConfirmDelete(u)} className="grid size-10 shrink-0 place-items-center rounded-lg bg-red-50 text-red-600"><Trash2 className="size-4"/></button></div>
-        </article>;
-      })}{q.isLoading?<p className="py-5 text-center text-sm">Carregando...</p>:q.isError?<p className="py-5 text-center text-sm text-red-700">Não foi possível carregar usuários.</p>:!rows.length?<p className="py-5 text-center text-sm text-[#536b5f]">Nenhum usuário encontrado.</p>:null}</div>
+  const card = "rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)]";
+  const stats = [
+    { label: "Total", value: all.length, icon: Users, dark: true },
+    { label: "Clientes PF", value: individualClients, icon: User, dark: false },
+    { label: "Clientes PJ", value: businessClients, icon: Building2, dark: false },
+    { label: "Profissionais", value: professionals.length, icon: Briefcase, dark: false },
+  ];
+  const typeLabel = (u: Row) => u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio (PJ)" : "Empresa (PJ)") : "Cliente (PF)";
+  const typeClass = (u: Row) => u.is_professional ? "bg-[#FFEBD6] text-[#B8651A]" : u.customer_type === "business" ? "bg-[var(--bc-navy)] text-white" : "bg-[var(--bc-mist)] text-[var(--bc-teal)]";
+  const initialsOf = (u: Row) => (u.full_name || u.email || "?").trim().split(/\s+/).slice(0, 2).map((v) => v[0]?.toUpperCase()).join("");
+  const statusPill = (blocked: boolean) => (
+    <span className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold " + (blocked ? "bg-[#FCE9E4] text-[#B4442F]" : "bg-[var(--bc-mist)] text-[var(--bc-teal)]")}>
+      <span className={"size-[7px] rounded-full " + (blocked ? "bg-[#B4442F]" : "bg-[var(--bc-teal)]")} />{blocked ? "Bloqueado" : "Ativo"}
+    </span>
+  );
 
-      <div className="hidden lg:block bg-white rounded-2xl border border-[#dfe6dd] shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-        <table role="table" aria-label="Usuários" className="admin-data-table w-full text-sm min-w-[900px]">
-          <thead role="rowgroup" className="bg-[#eaf2e9] text-[#24614e] text-xs uppercase">
-            <tr role="row">
-              <th role="columnheader" scope="col" className="text-left p-3">Usuário</th>
-              <th role="columnheader" scope="col" className="text-left p-3">Empresa / CNPJ</th>
-              <th role="columnheader" scope="col" className="text-left p-3">Telefone</th>
-              <th role="columnheader" scope="col" className="text-left p-3">Tipo</th>
-              <th role="columnheader" scope="col" className="text-left p-3">Cidade</th>
-              <th role="columnheader" scope="col" className="text-left p-3">Status</th>
-              <th role="columnheader" scope="col" className="text-left p-3">Cadastro</th>
-              <th role="columnheader" scope="col" className="text-right p-3 pr-4">Ações</th>
-            </tr>
-          </thead>
-          <tbody role="rowgroup">
-            {rows.map((u) => {
-              const blocked = isBlocked(u);
-              return (
-                <tr role="row" key={u.id} className="border-t border-slate-100 hover:bg-slate-50/50">
-                  <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Usuário</span>
-                    <div className="font-medium text-slate-900">{u.full_name ?? "—"}</div>
-                    <div className="text-xs text-slate-500">{u.email ?? "—"}</div>
-                  </td>
-                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Empresa / CNPJ</span>{u.customer_type === "business" ? <><div className="font-medium text-slate-900">{u.company_name || "—"}</div><div className="text-xs text-slate-500">{u.business_category === "condominium" ? "Condomínio" : "Empresa / Comércio"} · {u.cnpj || "CNPJ não informado"}</div></> : "Pessoa física"}</td>
-                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Telefone</span>{u.phone ?? "—"}</td>
-                  <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Tipo</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${u.is_professional ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"}`}>
-                      {u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio (PJ)" : "Empresa (PJ)") : "Cliente (PF)"}
-                    </span>
-                  </td>
-                  <td role="cell" className="p-3 text-slate-600"><span className="admin-cell-label" aria-hidden="true">Cidade</span>{u.city ?? "—"}</td>
-                  <td role="cell" className="p-3"><span className="admin-cell-label" aria-hidden="true">Status</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${blocked ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}`}>
-                      {blocked ? "Bloqueado" : "Ativo"}
-                    </span>
-                  </td>
-                  <td role="cell" className="p-3 text-slate-500 text-xs"><span className="admin-cell-label" aria-hidden="true">Cadastro</span>{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
-                  <td role="cell" data-wide="true" className="p-3 pr-4"><span className="admin-cell-label" aria-hidden="true">Ações</span>
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                      <button onClick={() => setEditing(u)} title="Editar" className="p-1.5 rounded hover:bg-blue-50 text-blue-600"><Pencil className="h-4 w-4" /></button>
-                      <button onClick={() => toggleBlock.mutate(u)} title={blocked ? "Desbloquear" : "Bloquear"} className={`p-1.5 rounded hover:bg-slate-100 ${blocked ? "text-emerald-600" : "text-slate-500"}`}>
-                        {blocked ? <ShieldCheck className="h-4 w-4" /> : <Ban className="h-4 w-4" />}
-                      </button>
-                      <button onClick={() => setConfirmDelete(u)} title="Excluir" className="p-1.5 rounded hover:bg-red-50 text-red-600"><Trash2 className="h-4 w-4" /></button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+  return (
+    <div className="space-y-5 p-4 md:space-y-6 md:p-8 lg:px-10 lg:py-9">
+      <header>
+        <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--bc-teal)]">Gestão da plataforma</p>
+        <h1 className="mt-1.5 font-display text-[26px] font-extrabold tracking-tight text-[var(--bc-navy)] md:text-[32px]">Usuários</h1>
+        <p className="mt-1 text-sm font-medium text-[#4A6B6B] md:text-[15px]">Gerencie clientes e profissionais.</p>
+      </header>
+
+      <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
+        {stats.map(({ label, value, icon: Icon, dark }) => (
+          <div key={label} className={"relative isolate flex items-center gap-3 overflow-hidden rounded-[20px] p-3.5 md:rounded-3xl md:p-5 " + (dark ? "bg-[var(--bc-navy)] text-white before:absolute before:-right-12 before:-top-[70px] before:-z-10 before:size-[200px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)]" : "bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)]")}>
+            <span className={"grid size-[38px] shrink-0 place-items-center rounded-xl md:size-11 md:rounded-[14px] " + (dark ? "bg-white/[.12] text-[#D8B66F]" : "bg-[var(--bc-mist)] text-[var(--bc-teal)]")}><Icon className="size-5 md:size-[22px]" aria-hidden="true" /></span>
+            <div className="min-w-0">
+              <p className="font-display text-[22px] font-extrabold leading-none tabular-nums md:text-[28px]">{q.data ? value : "—"}</p>
+              <p className={"mt-1 text-xs font-bold md:text-[13px] " + (dark ? "text-[#D3E6E1]" : "text-[#4A6B6B]")}>{label}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-3.5">
+        <div className="flex gap-1 rounded-full bg-white p-1 shadow-[0_0_0_1px_rgba(10,69,69,.08)] lg:shrink-0">
+          <TabButton active={tab === "clients"} onClick={() => { setTab("clients"); setFilter("all"); }} icon={Users} label="Clientes" count={clients.length} />
+          <TabButton active={tab === "professionals"} onClick={() => { setTab("professionals"); setFilter("all"); }} icon={Briefcase} label="Profissionais" count={professionals.length} />
         </div>
-        {q.isLoading && <div className="p-6 text-center text-slate-500">Carregando…</div>}
+        <div className="flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border-[1.5px] border-[rgba(10,69,69,.16)] bg-white px-3.5">
+          <Search className="size-[18px] shrink-0 text-[#4A6B6B]" />
+          <input aria-label="Buscar usuários" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nome, empresa, CNPJ, telefone ou cidade..." className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-[var(--bc-navy)] outline-none placeholder:text-[#6F8B8B]" />
+          {search && <button aria-label="Limpar busca" onClick={() => setSearch("")} className="grid size-9 place-items-center"><X className="size-4" /></button>}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {(tab === "clients" ? [["all", "Todos"], ["active", "Ativos"], ["blocked", "Bloqueados"], ["business", "PJ"], ["individual", "PF"]] as const : [["all", "Todos"], ["active", "Ativos"], ["blocked", "Bloqueados"]] as const).map(([key, label]) => (
+          <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)} className={"rounded-full px-4 py-2 text-[13px] font-extrabold transition " + (filter === key ? "bg-[var(--bc-mist)] text-[var(--bc-navy)] shadow-[0_0_0_1.5px_var(--bc-teal)]" : "bg-white text-[#4A6B6B] shadow-[0_0_0_1px_rgba(10,69,69,.12)] hover:bg-[var(--bc-mist)]")}>{label}</button>
+        ))}
+        <span className="ml-auto text-[13px] font-bold text-[#4A6B6B]">{rows.length} {rows.length === 1 ? "resultado" : "resultados"}</span>
+      </div>
+
+      <div className="space-y-3 lg:hidden">
+        {rows.map((u) => {
+          const blocked = !!isBlocked(u);
+          return (
+            <article key={u.id} className={card + " min-w-0 p-4"}>
+              <div className="flex items-center gap-3">
+                <span className="grid size-[46px] shrink-0 place-items-center rounded-full bg-[var(--bc-mist)] font-display text-[15px] font-extrabold text-[var(--bc-teal)]">{initialsOf(u)}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-[15px] font-extrabold text-[var(--bc-navy)]">{u.full_name || "Sem nome"}</p>
+                  <p className="mt-0.5 text-xs font-semibold text-[#4A6B6B]">{u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio · PJ" : "Empresa · PJ") : "Cliente · PF"}</p>
+                  {!u.is_professional && u.customer_type === "business" && <p className="text-xs font-extrabold text-[var(--bc-teal)]">{u.company_name || "Empresa sem nome"}</p>}
+                </div>
+                {statusPill(blocked)}
+              </div>
+              <div className="mt-3 space-y-2 text-[13px] font-semibold text-[#2E5A5A]">
+                <div className="flex items-center gap-2"><Mail className="size-4 shrink-0 text-[#6F8B8B]" /><span className="min-w-0 break-all">{u.email || "—"}</span></div>
+                <div className="flex items-center gap-2"><Phone className="size-4 shrink-0 text-[#6F8B8B]" /><span>{u.phone || "—"}</span></div>
+                {!u.is_professional && u.customer_type === "business" && <div className="flex flex-wrap items-center gap-2"><span className="font-extrabold">CNPJ:</span><span>{u.cnpj || "—"}</span></div>}
+                <div className="flex flex-wrap items-center gap-2"><MapPin className="size-4 shrink-0 text-[#6F8B8B]" /><span className="min-w-0 break-words">{u.city || "—"}</span><span className="ml-auto flex items-center gap-1 text-xs text-[#6F8B8B]"><CalendarDays className="size-4" />{new Date(u.created_at).toLocaleDateString("pt-BR")}</span></div>
+              </div>
+              <div className="mt-3.5 flex gap-2 border-t border-[rgba(10,69,69,.08)] pt-3.5">
+                <button onClick={() => setEditing(u)} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-[var(--bc-mist)] text-[13px] font-extrabold text-[var(--bc-teal)]"><Pencil className="size-4" />Editar</button>
+                <button disabled={toggleBlock.isPending} onClick={() => toggleBlock.mutate(u)} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-[#F1F4F3] text-[13px] font-extrabold text-[#4A6B6B] disabled:opacity-60">{blocked ? <ShieldCheck className="size-4" /> : <Ban className="size-4" />}{blocked ? "Desbloquear" : "Bloquear"}</button>
+                <button aria-label="Excluir usuário" onClick={() => setConfirmDelete(u)} className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[#FCE9E4] text-[#B4442F]"><Trash2 className="size-4" /></button>
+              </div>
+            </article>
+          );
+        })}
+        {q.isLoading ? <p className="py-5 text-center text-sm">Carregando...</p> : q.isError ? <p className="py-5 text-center text-sm text-red-700">Não foi possível carregar usuários.</p> : !rows.length ? <p className="py-5 text-center text-sm text-[#4A6B6B]">Nenhum usuário encontrado.</p> : null}
+      </div>
+
+      <div className={"hidden overflow-hidden lg:block " + card}>
+        <div className="overflow-x-auto">
+          <table role="table" aria-label="Usuários" className="admin-data-table w-full min-w-[900px] text-sm">
+            <thead role="rowgroup" className="bg-[#F3F8F6] text-[11px] font-extrabold uppercase tracking-[.12em] text-[var(--bc-teal)]">
+              <tr role="row">
+                <th role="columnheader" scope="col" className="p-3.5 pl-[22px] text-left">Usuário</th>
+                <th role="columnheader" scope="col" className="p-3.5 text-left">Empresa / CNPJ</th>
+                <th role="columnheader" scope="col" className="p-3.5 text-left">Telefone</th>
+                <th role="columnheader" scope="col" className="p-3.5 text-left">Tipo</th>
+                <th role="columnheader" scope="col" className="p-3.5 text-left">Cidade</th>
+                <th role="columnheader" scope="col" className="p-3.5 text-left">Status</th>
+                <th role="columnheader" scope="col" className="p-3.5 text-left">Cadastro</th>
+                <th role="columnheader" scope="col" className="p-3.5 pr-[22px] text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {rows.map((u) => {
+                const blocked = !!isBlocked(u);
+                return (
+                  <tr role="row" key={u.id} className="border-t border-[rgba(10,69,69,.07)] hover:bg-[#F8FBFA]">
+                    <td role="cell" className="p-3.5 pl-[22px]"><span className="admin-cell-label" aria-hidden="true">Usuário</span>
+                      <div className="flex items-center gap-3">
+                        <span className="grid size-[42px] shrink-0 place-items-center rounded-full bg-[var(--bc-mist)] font-display text-sm font-extrabold text-[var(--bc-teal)]">{initialsOf(u)}</span>
+                        <div className="min-w-0"><div className="font-extrabold text-[var(--bc-navy)]">{u.full_name ?? "—"}</div><div className="text-xs font-semibold text-[#6F8B8B]">{u.email ?? "—"}</div></div>
+                      </div>
+                    </td>
+                    <td role="cell" className="p-3.5 font-semibold text-[#2E5A5A]"><span className="admin-cell-label" aria-hidden="true">Empresa / CNPJ</span>{u.customer_type === "business" ? <><div className="font-extrabold text-[var(--bc-navy)]">{u.company_name || "—"}</div><div className="text-xs font-semibold text-[#6F8B8B]">{u.business_category === "condominium" ? "Condomínio" : "Empresa / Comércio"} · {u.cnpj || "CNPJ não informado"}</div></> : "Pessoa física"}</td>
+                    <td role="cell" className="p-3.5 font-semibold text-[#2E5A5A]"><span className="admin-cell-label" aria-hidden="true">Telefone</span>{u.phone ?? "—"}</td>
+                    <td role="cell" className="p-3.5"><span className="admin-cell-label" aria-hidden="true">Tipo</span><span className={"inline-block rounded-full px-2.5 py-1 text-[11px] font-extrabold " + typeClass(u)}>{typeLabel(u)}</span></td>
+                    <td role="cell" className="p-3.5 font-semibold text-[#2E5A5A]"><span className="admin-cell-label" aria-hidden="true">Cidade</span>{u.city ?? "—"}</td>
+                    <td role="cell" className="p-3.5"><span className="admin-cell-label" aria-hidden="true">Status</span>{statusPill(blocked)}</td>
+                    <td role="cell" className="p-3.5 text-[13px] font-semibold text-[#2E5A5A]"><span className="admin-cell-label" aria-hidden="true">Cadastro</span>{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
+                    <td role="cell" data-wide="true" className="p-3.5 pr-[22px]"><span className="admin-cell-label" aria-hidden="true">Ações</span>
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <button onClick={() => setEditing(u)} title="Editar" aria-label="Editar usuário" className="grid size-9 place-items-center rounded-xl bg-[var(--bc-mist)] text-[var(--bc-teal)] hover:brightness-95"><Pencil className="size-[17px]" /></button>
+                        <button onClick={() => toggleBlock.mutate(u)} title={blocked ? "Desbloquear" : "Bloquear"} aria-label={blocked ? "Desbloquear usuário" : "Bloquear usuário"} className="grid size-9 place-items-center rounded-xl bg-[#F1F4F3] text-[#4A6B6B] hover:brightness-95">{blocked ? <ShieldCheck className="size-[17px]" /> : <Ban className="size-[17px]" />}</button>
+                        <button onClick={() => setConfirmDelete(u)} title="Excluir" aria-label="Excluir usuário" className="grid size-9 place-items-center rounded-xl bg-[#FCE9E4] text-[#B4442F] hover:brightness-95"><Trash2 className="size-[17px]" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {q.isLoading && <div className="p-6 text-center text-[#4A6B6B]">Carregando…</div>}
         {!q.isLoading && rows.length === 0 && (
-          <div className="p-6 text-center text-slate-500">
+          <div className="p-6 text-center text-[#4A6B6B]">
             Nenhum {tab === "clients" ? "cliente" : "profissional"} encontrado.
           </div>
         )}
@@ -190,13 +246,13 @@ function UsersPage() {
 
       {editing && <EditModal user={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); qc.invalidateQueries({ queryKey: ["admin-users"] }); }} />}
       {confirmDelete && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setConfirmDelete(null)}>
-          <div className="max-h-[calc(100dvh_-_2rem)] w-full max-w-sm overflow-y-auto rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-lg font-bold text-slate-900">Excluir usuário?</h3>
-            <p className="text-sm text-slate-600 mt-2">Esta ação removerá <strong>{confirmDelete.full_name ?? confirmDelete.email}</strong> permanentemente do banco.</p>
-            <div className="flex flex-wrap justify-end gap-2 mt-5">
-              <button onClick={() => setConfirmDelete(null)} className="px-3 py-1.5 rounded-md text-sm text-slate-600 hover:bg-slate-100">Cancelar</button>
-              <button onClick={() => del.mutate(confirmDelete)} disabled={del.isPending} className="px-3 py-1.5 rounded-md text-sm bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(10,40,40,.5)] p-4" onClick={() => setConfirmDelete(null)}>
+          <div className="max-h-[calc(100dvh_-_2rem)] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-6 shadow-[0_16px_55px_rgba(10,40,40,.25)]" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-display text-lg font-extrabold text-[var(--bc-navy)]">Excluir usuário?</h3>
+            <p className="mt-2 text-sm font-medium text-[#4A6B6B]">Esta ação removerá <strong className="text-[var(--bc-navy)]">{confirmDelete.full_name ?? confirmDelete.email}</strong> permanentemente do banco.</p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button onClick={() => setConfirmDelete(null)} className="h-11 rounded-[14px] px-4 text-sm font-extrabold text-[#4A6B6B] hover:bg-[#F1F4F3]">Cancelar</button>
+              <button onClick={() => del.mutate(confirmDelete)} disabled={del.isPending} className="h-11 rounded-[14px] bg-[#B4442F] px-5 text-sm font-extrabold text-white hover:bg-[#9E3A27] disabled:opacity-50">
                 {del.isPending ? "Excluindo…" : "Excluir"}
               </button>
             </div>
@@ -227,23 +283,24 @@ function EditModal({ user, onClose, onSaved }: { user: Row; onClose: () => void;
     onSuccess: () => { toast.success("Usuário atualizado"); onSaved(); },
     onError: (e: any) => toast.error(e?.message ?? "Erro ao salvar"),
   });
+  const input = "h-[52px] w-full rounded-[14px] border-[1.5px] border-[rgba(10,69,69,.16)] bg-white px-3.5 text-[15px] font-semibold text-[var(--bc-navy)] outline-none focus:border-[var(--bc-teal)]";
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={onClose}>
-      <div className="max-h-[calc(100dvh_-_2rem)] w-full max-w-md overflow-y-auto rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between rounded-t-xl bg-[#103d33] px-5 py-4 text-white">
-          <h3 className="text-lg font-bold text-white">Editar usuário</h3>
-          <button onClick={onClose} className="p-1 rounded hover:bg-slate-100"><X className="h-4 w-4" /></button>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[rgba(10,40,40,.5)] p-4" onClick={onClose}>
+      <div className="max-h-[calc(100dvh_-_2rem)] w-full max-w-md overflow-y-auto rounded-3xl bg-white shadow-[0_16px_55px_rgba(10,40,40,.25)]" onClick={(e) => e.stopPropagation()}>
+        <div className="relative isolate flex items-center justify-between overflow-hidden rounded-t-3xl bg-[var(--bc-navy)] px-6 py-5 text-white before:absolute before:-right-12 before:-top-[90px] before:-z-10 before:size-[220px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)]">
+          <h3 className="font-display text-lg font-extrabold">Editar usuário</h3>
+          <button onClick={onClose} aria-label="Fechar" className="grid size-9 place-items-center rounded-xl hover:bg-white/10"><X className="size-4" /></button>
         </div>
-        <div className="p-5 space-y-3">
-          <Field label="Email"><input value={user.email ?? ""} disabled className="w-full h-10 px-3 rounded-md border border-slate-200 bg-slate-50 text-sm text-slate-500" /></Field>
-          <Field label="Nome"><input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} className="w-full h-10 px-3 rounded-md border border-slate-200 text-sm" /></Field>
-          <Field label="Telefone"><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full h-10 px-3 rounded-md border border-slate-200 text-sm" /></Field>
-          <Field label="Cidade"><input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full h-10 px-3 rounded-md border border-slate-200 text-sm" /></Field>
+        <div className="space-y-3.5 p-6">
+          <Field label="Email"><input value={user.email ?? ""} disabled className={input + " bg-[#F3F8F6] text-[#6F8B8B]"} /></Field>
+          <Field label="Nome"><input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} className={input} /></Field>
+          <Field label="Telefone"><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={input} /></Field>
+          <Field label="Cidade"><input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={input} /></Field>
         </div>
-        <div className="flex justify-end gap-2 px-5 py-3 border-t bg-slate-50">
-          <button onClick={onClose} className="px-3 py-1.5 rounded-md text-sm text-slate-600 hover:bg-slate-100">Cancelar</button>
-          <button onClick={() => save.mutate()} disabled={save.isPending} className="px-4 py-1.5 rounded-md text-sm bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">
+        <div className="flex justify-end gap-2 border-t border-[rgba(10,69,69,.08)] px-6 py-4">
+          <button onClick={onClose} className="h-11 rounded-[14px] px-4 text-sm font-extrabold text-[#4A6B6B] hover:bg-[#F1F4F3]">Cancelar</button>
+          <button onClick={() => save.mutate()} disabled={save.isPending} className="h-11 rounded-[14px] bg-[#FF9A45] px-6 text-sm font-extrabold text-[var(--bc-navy)] hover:bg-[#FFAB63] disabled:opacity-50">
             {save.isPending ? "Salvando…" : "Salvar"}
           </button>
         </div>
@@ -255,7 +312,7 @@ function EditModal({ user, onClose, onSaved }: { user: Row; onClose: () => void;
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-xs font-medium text-slate-600 mb-1 block">{label}</span>
+      <span className="mb-1.5 block text-xs font-extrabold text-[#4A6B6B]">{label}</span>
       {children}
     </label>
   );
@@ -267,13 +324,14 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center justify-center gap-1 min-h-10 px-2 rounded-lg text-xs font-medium transition ${
-        active ? "bg-[#17604b] text-white" : "text-slate-600 hover:bg-slate-50"
+      aria-pressed={active}
+      className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-[18px] text-[13px] font-extrabold transition ${
+        active ? "bg-[var(--bc-navy)] text-white" : "text-[#4A6B6B] hover:bg-[var(--bc-mist)]"
       }`}
     >
-      <Icon className="h-4 w-4" />
+      <Icon className="size-4" />
       {label}
-      <span className={`text-xs px-1.5 py-0.5 rounded-full ${active ? "bg-white/20" : "bg-slate-100 text-slate-600"}`}>
+      <span className={`rounded-full px-2 py-px text-[11px] ${active ? "bg-white/[.18]" : "bg-[var(--bc-mist)]"}`}>
         {count}
       </span>
     </button>
