@@ -40,7 +40,7 @@ function buildUserData(ev: ServerEvent) {
   if (ev.fbp) user.fbp = ev.fbp;
   const e = (ev.email ?? "").trim().toLowerCase();
   if (e) user.em = [sha256(e)];
-  let p = (phone ?? "").replace(/\D/g, "");
+  let p = (ev.phone ?? "").replace(/\D/g, "");
   if (p.length === 10 || p.length === 11) p = `55${p}`;
   if (p.length >= 12) user.ph = [sha256(p)];
   return user;
