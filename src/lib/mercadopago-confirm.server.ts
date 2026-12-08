@@ -87,8 +87,11 @@ export async function confirmMercadoPagoPayment(paymentId: string): Promise<Conf
   } catch (e) {
     console.warn("[mp-confirm] falha ao notificar admins", e instanceof Error ? e.message : e);
   }
-  // A Conversions API fica temporariamente fora do fluxo de pagamento até que
-  // o consentimento de publicidade seja registrado por agendamento no servidor.
-  // Não presumimos consentimento do cliente apenas porque o pagamento foi aprovado.
+  try {
+    const meta = await import("./meta-capi.server");
+    await meta.sendPurchaseForBooking(bookingId);
+  } catch (e) {
+    console.warn("[mp-confirm] falha ao enviar evento à Meta", e instanceof Error ? e.message : e);
+  }
   return { result: "paid", bookingId };
 }
