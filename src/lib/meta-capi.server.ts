@@ -28,15 +28,17 @@ type ServerEvent = {
   email?: string | null;
   phone?: string | null;
   sourceUrl?: string;
+  fbc?: string | null;
+  fbp?: string | null;
+  userAgent?: string | null;
 };
 
-// Eventos de "website" exigem client_user_agent. Como o envio sai do servidor (sem o navegador do cliente),
-// usamos um identificador fixo do sistema; o casamento com a pessoa vem do e-mail/telefone com hash.
-const SERVER_USER_AGENT = "Mozilla/5.0 (compatible; GersepaServer/1.0; +https://gersepa.com.br)";
-
-function buildUserData(email?: string | null, phone?: string | null) {
-  const user: Record<string, string | string[]> = { client_user_agent: SERVER_USER_AGENT };
-  const e = (email ?? "").trim().toLowerCase();
+function buildUserData(ev: ServerEvent) {
+  const user: Record<string, string | string[]> = {};
+  if (ev.userAgent) user.client_user_agent = ev.userAgent;
+  if (ev.fbc) user.fbc = ev.fbc;
+  if (ev.fbp) user.fbp = ev.fbp;
+  const e = (ev.email ?? "").trim().toLowerCase();
   if (e) user.em = [sha256(e)];
   let p = (phone ?? "").replace(/\D/g, "");
   if (p.length === 10 || p.length === 11) p = `55${p}`;
@@ -49,8 +51,7 @@ export async function sendMetaServerEvent(
   opts: { cfg?: MetaConfig; useTestCode?: boolean } = {},
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const cfg = opts.cfg ?? (await getMetaConfig());
-  const userData = buildUserData(ev.email, ev.phone);
-  if (!userData.em && !userData.ph) return { ok: false, error: "Evento sem e-mail ou telefone do cliente: a Meta exige ao menos um." };
+  const userData = buildUserData(ev);
   if (!/^\d{5,20}$/.test(cfg.pixelId)) return { ok: false, error: "ID do Pixel inválido ou ausente." };
   if (!cfg.token) return { ok: false, error: "Token de acesso não configurado." };
   const body: Record<string, unknown> = {
@@ -99,10 +100,10 @@ export async function sendPurchaseForBooking(bookingId: number) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: b } = await supabaseAdmin
     .from("bookings")
-    .select("id, total_price, client_email, client_phone")
+    .select("id, total_price, client_email, client_phone, marketing_consent, meta_fbc, meta_fbp, meta_client_user_agent")
     .eq("id", bookingId)
     .maybeSingle();
-  if (!b) return;
+  if (!b || b.marketing_consent !== true) return;
   const r = await sendMetaServerEvent(
     {
       name: "Purchase",
@@ -111,6 +112,9 @@ export async function sendPurchaseForBooking(bookingId: number) {
       email: b.client_email,
       phone: b.client_phone,
       sourceUrl: `https://gersepa.com.br/agendamento-sucesso/${b.id}`,
+      fbc: b.meta_fbc,
+      fbp: b.meta_fbp,
+      userAgent: b.meta_client_user_agent,
     },
     { cfg },
   );
