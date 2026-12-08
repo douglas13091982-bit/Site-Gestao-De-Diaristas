@@ -81,7 +81,18 @@ function ProfessionalsPage() {
         _limit: 60,
       });
       if (error) throw error;
-      let rows = data ?? [];
+      const { data: bookingCounts, error: countError } = await (supabase as any).rpc("get_public_professional_booking_counts");
+      if (countError) throw countError;
+      const counts = new Map<string, number>(
+        ((bookingCounts ?? []) as Array<{ professional_id: string; total_bookings: number | string }>).map((row) => [
+          row.professional_id,
+          Number(row.total_bookings ?? 0),
+        ]),
+      );
+      let rows = (data ?? []).map((professional: ProCardData) => ({
+        ...professional,
+        total_bookings: counts.get(professional.id) ?? 0,
+      }));
       if (s.minRating) rows = rows.filter((r: { rating: number | null }) => (r.rating ?? 0) >= s.minRating!);
       if (selectedSpecs.length) {
         rows = rows.filter((r: { specialties?: string[] | null }) =>
@@ -480,6 +491,7 @@ function CatalogCard({p}:{p:ProCardData}) {
     <div className="flex flex-1 flex-col gap-2 px-1.5 pb-1 pt-3.5 sm:px-2">
       <h3 className="break-words font-display text-base font-extrabold leading-tight text-[var(--bc-navy)] sm:text-[17px]">{p.full_name||"Diarista"}</h3>
       {p.city&&<p className="flex items-start gap-1 text-[13px] font-semibold text-[#4A6B6B]"><MapPin className="mt-0.5 size-3.5 shrink-0"/><span className="break-words">{p.city}</span></p>}
+      <p className="text-xs font-semibold text-[#4A6B6B]">{Number(p.total_bookings ?? 0)} limpezas realizadas</p>
       {!!p.total_reviews&&<p className="text-xs font-semibold text-[#4A6B6B]">{p.total_reviews} avaliações</p>}
       {p.experience&&<p className="flex items-start gap-1 text-xs font-semibold text-[#4A6B6B]"><BriefcaseBusiness className="mt-0.5 size-3.5 shrink-0"/><span className="break-words">{p.experience}</span></p>}
       <div className="flex flex-wrap gap-1.5">{(p.specialties??[]).filter(Boolean).slice(0,2).map((sp,i)=><span key={i} className="max-w-full break-words rounded-full bg-[var(--bc-mist)] px-2.5 py-1 text-[11.5px] font-bold text-[var(--bc-navy)]">{sp}</span>)}</div>
