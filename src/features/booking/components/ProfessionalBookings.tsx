@@ -11,8 +11,8 @@ import { Clock3 } from "lucide-react";
 
 import { getPaidBookingWhatsApp } from "@/features/booking/utils/booking-contact";
 
-function getBookingStartDateTime(date: string, time: string | null) {
-  if (!time) return null;
+function getBookingStartDateTime(date: string | null, time: string | null) {
+  if (!date || !time) return null;
   const parsed = new Date(date + "T" + time.slice(0, 5) + ":00");
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
