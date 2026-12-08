@@ -387,6 +387,12 @@ export const createPayment = createServerFn({ method: "POST" })
 
       if (approved) {
         try {
+          const { sendPurchaseForBooking } = await import("./meta-capi.server");
+          await sendPurchaseForBooking(booking.id as number);
+        } catch (e) {
+          console.warn("[meta-capi] falha ao enviar Purchase de cartão:", e instanceof Error ? e.message : e);
+        }
+        try {
           if (isQuick) {
             const { broadcastNewBookingPush } = await import("./booking-push.server");
             await broadcastNewBookingPush(booking.id as number);
