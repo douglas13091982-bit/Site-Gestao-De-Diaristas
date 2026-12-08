@@ -92,7 +92,18 @@ function ProsPage() {
         .eq("is_professional", true)
         .order("rating", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as Pro[];
+      const { data: bookingCounts, error: countError } = await (supabase as any).rpc("get_public_professional_booking_counts");
+      if (countError) throw countError;
+      const counts = new Map<string, number>(
+        ((bookingCounts ?? []) as Array<{ professional_id: string; total_bookings: number | string }>).map((row) => [
+          row.professional_id,
+          Number(row.total_bookings ?? 0),
+        ]),
+      );
+      return (data ?? []).map((professional) => ({
+        ...professional,
+        total_bookings: counts.get(professional.id) ?? 0,
+      })) as Pro[];
     },
   });
 
