@@ -8,7 +8,7 @@ import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Clock, MapPin, Copy, Home as HomeIcon, MessageCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { trackMetaOnce } from "@/lib/meta-pixel";
+import { trackMetaOnce, hasMetaConsent } from "@/lib/meta-pixel";
 import { getGuestBooking, syncGuestBookingPayment } from "@/lib/guest-booking.functions";
 
 const searchSchema = z.object({
@@ -45,7 +45,6 @@ function SuccessPage() {
     },
     retry: false,
   });
-  // Confere o Pix direto no Mercado Pago enquanto o pagamento não aparece como pago.
   const awaitingPix =
     guest.data?.booking.payment_method === "pix" && guest.data.booking.payment_status !== "paid";
   useQuery({
@@ -210,10 +209,20 @@ function formatDate(iso: string | null) {
   const d = new Date(`${iso}T00:00:00`);
   return d.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
 }
-/** Compra paga: avisa o Pixel uma vez por agendamento. O servidor envia o mesmo event_id, então a Meta não conta duas vezes. */
+
+/** Espera o consentimento e a inicialização do Pixel antes de registrar a compra no navegador. */
 function PurchaseTracker({ id, value }: { id: number | string; value: number }) {
   useEffect(() => {
-    trackMetaOnce(`purchase-${id}`, "Purchase", { value, currency: "BRL" }, `purchase-${id}`);
+    const send = () => {
+      if (hasMetaConsent()) trackMetaOnce(`purchase-${id}`, "Purchase", { value, currency: "BRL" }, `purchase-${id}`);
+    };
+    send();
+    window.addEventListener("gersepa-meta-ready", send);
+    window.addEventListener("gersepa-meta-consent-change", send);
+    return () => {
+      window.removeEventListener("gersepa-meta-ready", send);
+      window.removeEventListener("gersepa-meta-consent-change", send);
+    };
   }, [id, value]);
   return null;
 }
