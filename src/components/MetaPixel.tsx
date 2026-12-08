@@ -81,7 +81,7 @@ export function MetaPixel() {
         </div>
       </div>
     </div>
-  ) : (
+  ) : consent === "accepted" ? null : (
     <button
       type="button"
       onClick={() => setShowPreferences(true)}
