@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MapPin, Home, Clock, CheckCircle2, ArrowLeft, Star, Calendar as CalendarIcon, QrCode, CreditCard as CreditCardIcon, BedDouble, Lock, Sunrise, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { MpSecureCardFields, type MpSecureCardFieldsHandle } from "@/components/MpSecureCardFields";
+import { captureMetaAttribution, hasMetaConsent } from "@/lib/meta-pixel";
 
 const searchSchema = z.object({
   pro: fallback(z.string(), "").default(""),
@@ -319,6 +320,8 @@ function AgendamentoPage() {
           card_issuer_id: null,
           payer_document: cardCpf ? cardCpf.replace(/\D/g, "") : null,
           device_id: (typeof window !== "undefined" ? (window as unknown as { MP_DEVICE_SESSION_ID?: string }).MP_DEVICE_SESSION_ID : null) ?? null,
+          marketing_consent: hasMetaConsent(),
+          ...(() => { const a = captureMetaAttribution(); return { meta_fbc: a.fbc, meta_fbp: a.fbp }; })(),
         },
       });
       if (paymentMethod === "card" && result.status === "approved") {
