@@ -40,6 +40,9 @@ const inputSchema = z.object({
   payer_document: z.string().optional().nullable(), // CPF sem máscara
   // Mercado Pago Device ID (window.MP_DEVICE_SESSION_ID) — antifraude.
   device_id: z.string().optional().nullable(),
+  marketing_consent: z.boolean().optional().default(false),
+  meta_fbc: z.string().max(500).optional().nullable(),
+  meta_fbp: z.string().max(500).optional().nullable(),
 });
 
 export const createPayment = createServerFn({ method: "POST" })
@@ -248,6 +251,11 @@ export const createPayment = createServerFn({ method: "POST" })
         client_email: clean.client_email,
         client_name: clean.client_name,
         client_phone: clean.client_phone,
+        marketing_consent: data.marketing_consent === true,
+        marketing_consent_at: data.marketing_consent === true ? new Date().toISOString() : null,
+        meta_fbc: data.marketing_consent === true ? sanitizeTextOrNull(data.meta_fbc, { maxLength: 500 }) : null,
+        meta_fbp: data.marketing_consent === true ? sanitizeTextOrNull(data.meta_fbp, { maxLength: 500 }) : null,
+        meta_client_user_agent: data.marketing_consent === true ? (getRequest()?.headers.get("user-agent")?.slice(0, 1000) ?? null) : null,
         professional_id: isQuick ? null : data.professional_id!,
         booking_type: isQuick ? "quick" : "direct",
         service_type: clean.service_type ?? "diarista",
