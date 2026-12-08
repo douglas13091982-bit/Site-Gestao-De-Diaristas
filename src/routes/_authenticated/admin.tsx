@@ -132,6 +132,12 @@ const GROUPS: NavGroup[] = [
   ]},
 ];
 
+const ATTENTION_ITEMS = [
+  { to: "/admin/bookings", label: "Agendamentos novos", icon: Calendar },
+  { to: "/admin/withdrawals", label: "Saques pendentes", icon: Wallet },
+  { to: "/admin/password-resets", label: "Redefinições de senha", icon: KeyRound },
+];
+
 const MOBILE_MODULES = GROUPS.flatMap(({ items }) => items);
 const normalizeModule = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -154,6 +160,9 @@ function AdminLayout() {
   }, []);
   const visibleModules = MOBILE_MODULES.filter(m => normalizeModule(m.label).includes(normalizeModule(moduleSearch.trim())));
   const badges = useAdminBadges();
+  const searching = moduleSearch.trim().length > 0;
+  const attention = ATTENTION_ITEMS.map((it) => ({ ...it, count: badges[it.to] ?? 0 })).filter((it) => it.count > 0);
+  const attentionTotal = attention.reduce((n, it) => n + it.count, 0);
   useEffect(() => {
     if (pathname !== "/admin/bookings") return;
     let cancelled = false;
@@ -261,43 +270,67 @@ function AdminLayout() {
         <AdminBookingAlarmProvider>
           <AdminLiveSync />
           {isHome && !showOverview && (
-            <div className="mx-auto max-w-[540px] space-y-4 px-3 pt-3 lg:hidden">
-              <section className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#092e26] to-[#286b53] p-4 text-white shadow-sm sm:p-5">
-                <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 -z-10 size-64 rounded-full border border-white/10 ring-[16px] ring-white/5"/>
-                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 -z-10 size-48 rounded-full border border-white/10 ring-[16px] ring-white/5"/>
-                <div className="flex items-center justify-between gap-2">
+            <div className="mx-auto max-w-[540px] space-y-5 bg-[var(--bc-paper)] px-4 pb-6 pt-3 lg:hidden">
+              <section className="relative isolate overflow-hidden rounded-3xl bg-[var(--bc-navy)] p-5 text-white before:absolute before:-right-[70px] before:-top-28 before:-z-10 before:size-[320px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)]">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2 py-1 text-[10px] font-semibold tracking-wider text-[#e6ca97]"><span className="size-1.5 rounded-full bg-[#d8bb82]"/>SUPER ADMIN</span>
-                    <h1 className="mt-2 text-xl font-bold leading-tight tracking-tight sm:text-2xl">Central de gestão</h1>
-                    <p className="mt-1 text-xs leading-relaxed text-[#c6ddd0]">Controle inteligente da sua operação.</p>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#D8B66F]">Super admin</p>
+                    <h1 className="mt-2 font-display text-[26px] font-extrabold leading-[1.1] tracking-tight">Central de gestão</h1>
+                    <p className="mt-1.5 text-sm font-medium text-[#D3E6E1]">Controle inteligente da sua operação.</p>
                   </div>
-                  <div className="grid size-14 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/5 sm:size-16"><ShieldCheck className="size-9 text-[#e6ca97]" aria-hidden="true"/></div>
+                  <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-[#D8B66F]"><ShieldCheck className="size-[26px]" aria-hidden="true"/></div>
                 </div>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3 text-[11px]">
-                  <span className="inline-flex items-center gap-2 text-[#d4e7dc]"><span className="size-2 rounded-full bg-[#8bd4a3]"/>Acesso administrativo</span>
-                  <span className="font-medium tracking-wider text-[#e6ca97]">GERSEPA</span>
+                <div className="mt-[18px] flex items-center justify-between border-t border-white/15 pt-3 text-xs font-bold text-[#D3E6E1]">
+                  <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#7BE0B0]"/>Acesso administrativo</span>
+                  <span className="tracking-[.14em] text-[#D8B66F]">GERSEPA</span>
                 </div>
               </section>
-              <div className="flex items-center justify-between gap-2"><div><h2 className="font-bold text-[#173b33]">Painel de controle</h2><p className="text-xs text-[#536b5f]">Todos os recursos ao seu alcance.</p></div><span className="shrink-0 rounded-lg bg-[#e7ece4] px-2 py-1 text-xs text-[#496453]">{MOBILE_MODULES.length} módulos</span></div>
-              <div className="flex items-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-3"><Search className="size-4 shrink-0 text-[#536b5f]"/><input aria-label="Buscar módulo" placeholder="Encontrar um módulo..." value={moduleSearch} onChange={e=>setModuleSearch(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-[#173b33] outline-none"/>{moduleSearch && <button type="button" aria-label="Limpar busca" onClick={()=>setModuleSearch("")} className="grid size-9 place-items-center"><X className="size-4"/></button>}</div>
+              {attention.length>0&&!moduleSearch.trim()&&(
+                <section aria-label="Precisa da sua atenção" className="rounded-3xl bg-white p-4 shadow-[0_0_0_1px_rgba(10,69,69,.08)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-display text-[15px] font-extrabold text-[var(--bc-navy)]">Precisa da sua atenção</h2>
+                    <span className="rounded-full bg-[#FFEBD6] px-2.5 py-0.5 text-[11px] font-extrabold text-[#B8651A]">{attentionTotal} {attentionTotal===1?"pendência":"pendências"}</span>
+                  </div>
+                  <ul className="mt-2">
+                    {attention.map(({to,label,icon:Icon,count},idx)=>(
+                      <li key={to} className={idx>0?"border-t border-[rgba(10,69,69,.07)]":""}>
+                        <Link to={to} className="flex min-h-[56px] items-center gap-3 py-2 text-sm font-bold text-[var(--bc-navy)] focus-visible:outline-2 focus-visible:outline-[var(--bc-teal)]">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#FFEBD6] text-[#B8651A]"><Icon className="size-[19px]" aria-hidden="true"/></span>
+                          <span className="min-w-0 flex-1">{label}</span>
+                          <strong className="font-display text-[17px] font-extrabold">{count>99?"99+":count}</strong>
+                          <ChevronRight className="size-4 text-[#4A6B6B]" aria-hidden="true"/>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              <div className="flex h-[52px] items-center gap-2.5 rounded-[14px] border-[1.5px] border-[rgba(10,69,69,.16)] bg-white px-3.5"><Search className="size-[18px] shrink-0 text-[#4A6B6B]"/><input aria-label="Buscar módulo" placeholder="Encontrar um módulo..." value={moduleSearch} onChange={e=>setModuleSearch(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-[var(--bc-navy)] outline-none placeholder:text-[#6F8B8B]"/>{moduleSearch && <button type="button" aria-label="Limpar busca" onClick={()=>setModuleSearch("")} className="grid size-9 place-items-center"><X className="size-4"/></button>}</div>
               <nav aria-label="Menu do Super Admin"><ul className="grid grid-cols-3 gap-2.5">
-                {visibleModules.map(({to,label,icon:Icon})=>{
+                {!searching&&(
+                  <li className="col-span-3 min-w-0">
+                    <button type="button" onClick={()=>{setShowOverview(true); window.scrollTo(0,0);}} className="relative isolate flex w-full items-center gap-3.5 overflow-hidden rounded-[20px] bg-[var(--bc-navy)] px-4 py-3.5 text-left text-white before:absolute before:-right-12 before:-top-[70px] before:-z-10 before:size-[200px] before:rounded-full before:bg-[radial-gradient(circle,rgba(63,184,184,.4),transparent_68%)] focus-visible:outline-2 focus-visible:outline-[#FF9A45] motion-safe:transition-transform motion-safe:active:scale-[.98]">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[#FF9A45] text-[var(--bc-navy)]"><LayoutDashboard className="size-[23px]" aria-hidden="true"/></span>
+                      <span className="min-w-0 flex-1"><span className="block font-display text-base font-extrabold">Visão Geral</span><span className="mt-0.5 block text-xs font-semibold text-[#D3E6E1]">Receita, agendamentos e avaliações</span></span>
+                      <span aria-hidden="true" className="text-lg font-extrabold text-[#D8B66F]">→</span>
+                    </button>
+                  </li>
+                )}
+                {(searching?visibleModules:visibleModules.filter(m=>m.to!=="/admin")).map(({to,label,icon:Icon})=>{
                   const count=badges[to]??0;
-                  const style="relative flex min-h-[104px] w-full flex-col items-center justify-center gap-2 rounded-xl border border-[#e0e5df] bg-white px-1.5 py-3 text-center shadow-sm transition hover:border-[#559773] focus-visible:outline-2 focus-visible:outline-[#17604b] motion-safe:active:scale-[.97]";
-                  const content=<><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#eaf2e9] text-[#24614e]"><Icon className="size-6" aria-hidden="true"/></span><span className="flex min-h-8 w-full items-center justify-center break-words text-xs font-semibold leading-tight text-[#263c33]">{label}</span>{count>0&&<span className="absolute right-1 top-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">{count>99?"99+":count}<span className="sr-only"> pendências</span></span>}</>;
+                  const style="relative flex min-h-[106px] w-full flex-col items-center justify-center gap-[9px] rounded-[20px] bg-white px-1.5 pb-3 pt-3.5 text-center shadow-[0_0_0_1px_rgba(10,69,69,.08)] focus-visible:outline-2 focus-visible:outline-[var(--bc-teal)] motion-safe:transition motion-safe:active:scale-[.97]";
+                  const content=<><span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[var(--bc-mist)] text-[var(--bc-teal)]"><Icon className="size-[23px]" aria-hidden="true"/></span><span className="flex min-h-[29px] w-full items-center justify-center break-words text-xs font-extrabold leading-tight text-[var(--bc-navy)]">{label}</span>{count>0&&<span className="absolute right-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-[#FF9A45] px-1.5 text-[11px] font-extrabold text-[var(--bc-navy)] shadow-[0_0_0_2px_#fff]">{count>99?"99+":count}<span className="sr-only"> pendências</span></span>}</>;
                   return <li key={to} className="min-w-0">{to==="/admin"?<button type="button" className={style} onClick={()=>{setShowOverview(true); window.scrollTo(0,0);}}>{content}</button>:<Link to={to} className={style}>{content}</Link>}</li>;
                 })}
-              </ul>{!visibleModules.length&&<p className="py-4 text-center text-sm text-[#536b5f]">Nenhum módulo encontrado.</p>}</nav>
-              <section aria-label="Acesso rápido" className="border-t border-[#dce4dc] pt-3">
-                <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#536b5f]">Acesso rápido</p>
+              </ul>{!visibleModules.length&&<p className="py-4 text-center text-sm text-[#4A6B6B]">Nenhum módulo encontrado.</p>}</nav>
+              <section aria-label="Acesso rápido">
+                <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[.16em] text-[var(--bc-teal)]">Acesso rápido</p>
                 <div className="grid grid-cols-2 gap-2.5">
-                  <Link to="/" className="flex min-h-[88px] min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-2 py-3 text-center shadow-sm transition hover:border-[#559773] focus-visible:outline-2 focus-visible:outline-[#17604b] motion-safe:active:scale-[.97]">
-                    <span className="grid size-10 place-items-center rounded-xl bg-[#eaf2e9] text-[#24614e]"><Globe className="size-5" aria-hidden="true"/></span>
-                    <span className="text-xs font-semibold leading-tight text-[#263c33]">Voltar ao site</span>
+                  <Link to="/" className="flex h-[60px] min-w-0 items-center gap-3 rounded-[20px] bg-white px-3.5 text-sm font-extrabold text-[var(--bc-navy)] shadow-[0_0_0_1px_rgba(10,69,69,.08)] focus-visible:outline-2 focus-visible:outline-[var(--bc-teal)] motion-safe:active:scale-[.97]">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--bc-mist)] text-[var(--bc-teal)]"><Globe className="size-[19px]" aria-hidden="true"/></span>Voltar ao site
                   </Link>
-                  <button type="button" onClick={handleSignOut} className="flex min-h-[88px] min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-[#eadbd7] bg-white px-2 py-3 text-center shadow-sm transition hover:border-[#c58d82] focus-visible:outline-2 focus-visible:outline-[#a65b50] motion-safe:active:scale-[.97]">
-                    <span className="grid size-10 place-items-center rounded-xl bg-[#f8ece9] text-[#a65b50]"><LogOut className="size-5" aria-hidden="true"/></span>
-                    <span className="text-xs font-semibold leading-tight text-[#8f5148]">Sair da conta</span>
+                  <button type="button" onClick={handleSignOut} className="flex h-[60px] min-w-0 items-center gap-3 rounded-[20px] bg-white px-3.5 text-left text-sm font-extrabold text-[#B4442F] shadow-[0_0_0_1px_rgba(10,69,69,.08)] focus-visible:outline-2 focus-visible:outline-[#B4442F] motion-safe:active:scale-[.97]">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#FCE9E4] text-[#B4442F]"><LogOut className="size-[19px]" aria-hidden="true"/></span>Sair da conta
                   </button>
                 </div>
               </section>
