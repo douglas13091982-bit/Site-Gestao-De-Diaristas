@@ -20,7 +20,7 @@ export type ProCardData = {
 export function ProfessionalCard({ p }: { p: ProCardData }) {
   const initial = (p.full_name ?? "?")[0]?.toUpperCase() ?? "?";
   const rating = Number(p.rating ?? 0).toFixed(1);
-  const bookings = p.total_bookings ?? p.total_reviews ?? 0;
+  const bookings = Number(p.total_bookings ?? 0);
   const specialties = (p.specialties ?? []).filter(Boolean).slice(0, 3);
 
   return (
@@ -63,7 +63,7 @@ export function ProfessionalCard({ p }: { p: ProCardData }) {
         </h3>
 
         <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-semibold text-[var(--bc-navy-2)]">{bookings}+ limpezas</span>
+          <span className="font-semibold text-[var(--bc-navy-2)]">{bookings} limpezas realizadas</span>
           {p.experience && (
             <span className="truncate rounded-full bg-[var(--bc-mist)] px-2.5 py-0.5 text-xs font-semibold text-[var(--bc-navy)]">
               {p.experience}
