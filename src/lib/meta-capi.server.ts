@@ -111,7 +111,7 @@ export async function sendPurchaseForBooking(bookingId: number) {
       value: Number(b.total_price ?? 0),
       email: b.client_email,
       phone: b.client_phone,
-      sourceUrl: `https://gersepa.com.br/agendamento-sucesso/${b.id}`,
+      sourceUrl: `https://gersepas.lovable.app/agendamento-sucesso/${b.id}`,
       fbc: b.meta_fbc,
       fbp: b.meta_fbp,
       userAgent: b.meta_client_user_agent,
