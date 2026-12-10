@@ -278,7 +278,6 @@ function ProsPage() {
             </div>
             <div className="mt-3 space-y-2">
               {contact(p)}
-              <div className="flex flex-wrap items-center gap-2"></div>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 rounded-2xl bg-[#F3F8F6] p-3 text-center text-[11px] font-bold text-[#4A6B6B]">
               <div><span>Avaliação</span><div className="mt-1 font-display text-sm font-extrabold text-[var(--bc-navy)]">★ {Number(p.rating ?? 0).toFixed(1)}</div></div>
