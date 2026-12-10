@@ -175,6 +175,19 @@ function ProsPage() {
 
   const balanceOf = (id: string) => Math.max(0, balances.data?.get(id) ?? 0);
 
+  const confirmWhatsAppManually = useMutation({
+    mutationFn: async (p: Pro) => {
+      const result = await rpc("whatsapp_validation_admin_confirm", { p_id: p.id });
+      if (result.error) throw new Error(result.error.message);
+    },
+    onSuccess: async () => {
+      toast.success("WhatsApp confirmado manualmente");
+      await verified.refetch();
+      await qc.invalidateQueries({ queryKey: ["admin-pros"] });
+    },
+    onError: (e: Error) => toast.error(e.message || "Não foi possível confirmar o WhatsApp"),
+  });
+
   const toggleVerified = useMutation({
     mutationFn: async (p: Pro) => {
       const { error } = await supabase.from("profiles").update({ is_verified: !p.is_verified }).eq("id", p.id);
@@ -252,6 +265,7 @@ function ProsPage() {
                           </svg></a>}</div>;
   const confirmation = (p: Pro) => <>
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[10.5px] font-extrabold ${verified.data?.[p.id]==="verified"?"bg-[var(--bc-mist)] text-[var(--bc-teal)]":"bg-[#FFEBD6] text-[#B8651A]"}`}><span className="size-1.5 rounded-full bg-current"/>{verified.data?.[p.id]==="verified"?"Confirmado":verified.isSuccess?"Pendente":"A consultar"}</span>
+    {verified.data?.[p.id] !== "verified" && p.phone && <button type="button" disabled={confirmWhatsAppManually.isPending} onClick={()=>confirmWhatsAppManually.mutate(p)} className="text-xs font-extrabold text-[var(--bc-teal)] underline disabled:opacity-50">Confirmar manualmente</button>}
     {["requested","issued","expired"].includes(verified.data?.[p.id]??"")&&<button type="button" onClick={()=>openModal({kind:"verify",pro:p})} className="text-xs font-extrabold text-[var(--bc-teal)] underline">Enviar código</button>}
   </>;
   const manualStatus = (p: Pro) => <div className={`inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] ${manualClass(p)}`}><select aria-label="Status manual do WhatsApp" value={statuses[statusKey(p)]??"unchecked"} onChange={e=>setStatus(p,e.target.value as WhatsStatus)} className="max-w-[112px] cursor-pointer bg-transparent text-[10.5px] font-extrabold outline-none"><option value="unchecked">Não conferido</option><option value="active">Ativo</option><option value="inactive">Inativo</option></select></div>;
