@@ -210,7 +210,6 @@ function ProfilePage() {
             <dl className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <ProfileDetail icon={UserRound} label="Nome" value={p.full_name} />
               <ProfileDetail icon={Phone} label="WhatsApp de contato" value={p.phone} />
-              {user?.phone && <ProfileDetail icon={Phone} label="WhatsApp de login" value={"+" + user.phone.replace(/^\+/, "")} />}
               <ProfileDetail icon={MapPin} label="Cidade" value={p.city} />
               <ProfileDetail icon={MapPin} label="Estado" value={savedState} />
             </dl>
@@ -245,7 +244,6 @@ function ProfilePage() {
         <Row label="WhatsApp de contato">
           <Input type="tel" required value={f.phone ?? ""} onChange={upd("phone")} placeholder="(47) 99999-9999" />
           <p className="text-xs text-muted-foreground">Obrigatório. Informe um número com DDD para contato direto pelo WhatsApp.</p>
-          {user?.phone && <p className="text-xs text-muted-foreground">WhatsApp de login: +{user.phone.replace(/^\+/, "")}</p>}
         </Row>
         </section><section className="space-y-4 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5"><SectionTitle icon={BriefcaseBusiness} title="Dados profissionais" subtitle="Apresente seu trabalho aos clientes."/>
         <Row label="Bio"><Textarea rows={3} value={f.bio ?? ""} onChange={upd("bio")} /></Row>
