@@ -209,6 +209,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          state?: string | null
           address?: string | null
           address_complement?: string | null
           bathrooms?: number | null
@@ -250,6 +251,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          state?: string | null
           address?: string | null
           address_complement?: string | null
           bathrooms?: number | null
@@ -646,6 +648,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          state: string | null
           address: string | null
           address_complement: string | null
           address_neighborhood: string | null
