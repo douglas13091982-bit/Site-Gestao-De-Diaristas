@@ -31,8 +31,12 @@ function normalizeCity(value: string) {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
-function citySlug(name: string) {
-  return normalizeCity(name).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+function citySlug(name: string, state: string) {
+  const cityPart = normalizeCity(name).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  // A cidade precisa ser identificada junto com a UF: existem municípios
+  // homônimos em estados diferentes e o slug antigo podia reutilizar o
+  // cadastro de outra UF, mantendo o estado anterior.
+  return `${cityPart}-${state.trim().toLowerCase()}`;
 }
 
 function ProfilePage() {
@@ -127,7 +131,7 @@ function ProfilePage() {
       if (cityDraft) {
         const { state, city } = cityDraft;
         if (!state || !city) throw new Error("Selecione um estado e uma cidade da lista.");
-        const slug = citySlug(city.nome);
+        const slug = citySlug(city.nome, state);
         const { error: cityError } = await supabase.rpc("register_professional_city", {
           p_name: city.nome, p_state: state, p_slug: slug,
         });
