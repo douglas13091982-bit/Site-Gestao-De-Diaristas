@@ -100,7 +100,7 @@ function AuthPage() {
           trackMeta("CompleteRegistration", { content_name: role });
         }
       } else {
-        await signInWithPassword(legacy ? email : phone, password);
+        await signInWithPassword(legacy ? phone : email, password);
       }
     } catch (err) {
       if (mode === "signup") {
