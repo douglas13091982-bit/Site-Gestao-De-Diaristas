@@ -1,9 +1,8 @@
 import { requiresWhatsAppOnboarding } from "@/features/auth/whatsapp-onboarding";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { normalizeLoginPhone } from "@/features/auth/login/service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,8 +45,7 @@ function formatWhatsApp(raw: string) {
 }
 
 function ProfilePage() {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const qc = useQueryClient();
   const profile = useQuery({
     queryKey: ["me-full", user?.id],
@@ -67,13 +65,8 @@ function ProfilePage() {
     },
   });
   const [code, setCode] = useState("");
-  const [phoneDraft, setPhoneDraft] = useState("");
   const contactPhone = profile.data?.phone ?? "";
   const loginPhone = user?.phone ?? "";
-  const contactDigits = contactPhone.replace(/\D/g, "");
-  const needsContact = !/^(?:55)?[1-9]\d{9,10}$/.test(contactDigits) || (!!loginPhone &&
-    contactDigits.replace(/^55(?=\d{11}$)/, "") !==
-    loginPhone.replace(/\D/g, "").replace(/^55(?=\d{11}$)/, ""));
   useEffect(() => { setCode(""); }, [profile.data?.phone]);
   const requestCode = useMutation({
     mutationFn: async () => {
