@@ -1,5 +1,5 @@
 import { SupportCard } from "@/components/SupportCard";
-import { createFileRoute, Link, Navigate, Outlet, useLocation, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useRouterState } from "@tanstack/react-router";
 import { Star, ClipboardCheck, Briefcase, Calendar, User, Wallet, Bell } from "lucide-react";
 import { AccountHomeCards, type AccountCard } from "@/components/AccountHomeCards";
 import { ProfileProgress } from "@/components/ProfileProgress";
