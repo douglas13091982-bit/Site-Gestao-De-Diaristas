@@ -56,6 +56,7 @@ export async function signUpAccount(args: {
   fullName: string;
   role: LoginRole;
   phone: string;
+  email?: string;
   paymentEmail?: string;
   isBusiness?: boolean;
   businessCategory?: "company" | "condominium";
@@ -63,6 +64,10 @@ export async function signUpAccount(args: {
   cnpj?: string;
 }) {
   const phone = normalizeLoginPhone(args.phone);
+  const email = args.email?.trim().toLowerCase() ?? "";
+  if (args.role === "professional" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Informe um e-mail válido para receber o link de confirmação.");
+  }
   const isBusiness = args.role === "client" && !!args.isBusiness;
   const companyName = sanitizeText(args.companyName ?? "", { maxLength: 160, collapseWhitespace: true });
   const cnpj = (args.cnpj ?? "").replace(/\D/g, "").slice(0, 14);
@@ -78,19 +83,31 @@ export async function signUpAccount(args: {
     throw new Error("Informe um e-mail válido para seus agendamentos.");
   }
 
-  const { data, error } = await supabase.auth.signUp({
-    phone,
-    password: args.password,
-    options: {
-      data: {
-        full_name: fullName,
-        role: args.role,
-        ...(args.role === "client" && paymentEmail.success ? { payment_email: paymentEmail.data } : {}),
-      },
+  const signupOptions = {
+    data: {
+      full_name: fullName,
+      phone,
+      role: args.role,
+      ...(args.role === "client" && paymentEmail.success ? { payment_email: paymentEmail.data } : {}),
     },
-  }).catch(() => { throw new Error(signupFallback); });
+  };
+  const { data, error } = (args.role === "professional"
+    ? await supabase.auth.signUp({
+        email,
+        password: args.password,
+        options: { ...signupOptions, emailRedirectTo: `${window.location.origin}/pro` },
+      })
+    : await supabase.auth.signUp({
+        phone,
+        password: args.password,
+        options: signupOptions,
+      })
+  ).catch(() => { throw new Error(signupFallback); });
   if (error) throw new Error(signupErrorMessage(error));
   if (!data.user) throw new Error("Não foi possível criar a conta.");
+  if (args.role === "professional" && !data.session) {
+    return { ok: true as const, needsEmailConfirmation: true as const };
+  }
   if (!data.session) {
     throw new Error("A conta foi criada, mas o acesso imediato está indisponível. Entre em contato com o suporte antes de tentar criar outra conta.");
   }
