@@ -69,9 +69,10 @@ function ProfilePage() {
     },
   });
   const registeredCity = profile.data?.city ?? "";
-  const savedState = savedCity.data && normalizeCity(savedCity.data.name) === normalizeCity(registeredCity)
-    ? savedCity.data.state
-    : null;
+  const savedState = profile.data?.state
+    ?? (savedCity.data && normalizeCity(savedCity.data.name) === normalizeCity(registeredCity)
+      ? savedCity.data.state
+      : null);
   const selectedState = cityDraft?.state ?? savedState ?? "";
   const citySearch = cityDraft?.text ?? registeredCity;
   const [cityOpen, setCityOpen] = useState(false);
@@ -127,7 +128,7 @@ function ProfilePage() {
       if (!/^[1-9]\d{9,10}$/.test(nationalPhone)) throw new Error("Informe um WhatsApp válido com DDD para concluir o perfil.");
       if (categories.isLoading || categories.isError || (category && !specialties.isSuccess)) throw new Error("Aguarde o carregamento das especialidades antes de salvar.");
       if (!category) throw new Error("Selecione uma categoria profissional válida.");
-      let cityFields: { city?: string; city_slug?: string } = {};
+      let cityFields: { city?: string; city_slug?: string; state?: string } = {};
       if (cityDraft) {
         const { state, city } = cityDraft;
         if (!state || !city) throw new Error("Selecione um estado e uma cidade da lista.");
@@ -136,7 +137,7 @@ function ProfilePage() {
           p_name: city.nome, p_state: state, p_slug: slug,
         });
         if (cityError) throw new Error(cityError.message);
-        cityFields = { city: city.nome, city_slug: slug };
+        cityFields = { city: city.nome, city_slug: slug, state };
       }
 
       const { error } = await supabase.from("profiles").update({
