@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useCommissionPct, computePayout } from "@/hooks/use-commission";
 
-/** Pendente: laranja e cheio (chama a atenção). Verificada: verde discreto. */
+/** Estilo do botão de aprovação do perfil profissional no diretório. */
 function verifyButtonClass(verified: boolean) {
   const base = "inline-flex items-center gap-1.5 rounded-full px-3 py-[7px] text-[11.5px] font-extrabold transition disabled:opacity-60";
   return verified
@@ -216,7 +216,6 @@ function ProsPage() {
     }
   };
 
-  const manualClass = (p: Pro) => statuses[statusKey(p)] === "active" ? "bg-[var(--bc-mist)] text-[var(--bc-teal)]" : statuses[statusKey(p)] === "inactive" ? "bg-[#FCE9E4] text-[#B4442F]" : "bg-[#F1F4F3] text-[#4A6B6B]";
   const contact = (p: Pro) => <div className="flex items-center gap-2"><span className="font-extrabold text-[var(--bc-navy)]">{p.phone ?? "Sem telefone"}</span>{whatsappUrl(p.phone) && <a href={whatsappUrl(p.phone)!} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp" className="grid size-[30px] shrink-0 place-items-center rounded-full bg-[#25D366] text-white transition hover:brightness-95"><svg viewBox="0 0 24 24" className="size-[17px]" fill="currentColor" aria-hidden="true">
                             <path d="M12 2a10 10 0 0 0-8.65 15.02L2 22l5.1-1.33A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.13l-.36-.21-2.65.69.7-2.57-.23-.37A8 8 0 1 1 12 20Zm4.4-5.96c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.64-1.2-1.43-1.34-1.67-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.19-.47-.39-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.39 1.37.5.57.18 1.1.16 1.51.1.46-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.28Z"/>
                           </svg></a>}</div>;
@@ -306,7 +305,7 @@ function ProsPage() {
           {filtered.map(p=><tr key={p.id} className="border-t border-[rgba(10,69,69,.07)] motion-safe:transition-colors hover:bg-[#F8FBFA]">
             <td className="py-[11px] pl-[18px] pr-2.5"><input type="checkbox" aria-label="Selecionar profissional" checked={selected.includes(p.id)} disabled={bulkDelete.isPending} onChange={()=>toggleSelection(p.id)} className="accent-[var(--bc-teal)]"/></td>
             <td className="px-2.5 py-[11px]"><div className="flex items-center gap-2.5">{avatar(p)}<div className="min-w-0"><p className="truncate text-[13.5px] font-extrabold text-[var(--bc-navy)]">{p.full_name??"Profissional"}</p><p className="mt-0.5 truncate text-[11.5px] font-semibold text-[#6F8B8B]">{p.city??"—"} · {availability(p)}</p></div></div></td>
-            <td className="px-2.5 py-[11px]"><div className="text-[13px]">{contact(p)}</div><div className="mt-1.5 flex flex-wrap items-center gap-1.5">{confirmation(p)}{manualStatus(p)}</div></td>
+            <td className="px-2.5 py-[11px]"><div className="text-[13px]">{contact(p)}</div></td>
             <td className="px-2.5 py-[11px]"><p className="font-extrabold text-[var(--bc-navy)] text-[13px]">★ {Number(p.rating??0).toFixed(1)}</p><p className="mt-0.5 text-[11.5px] font-semibold text-[#6F8B8B]">{p.total_bookings??0} limpezas</p></td>
             <td className="px-2.5 py-[11px]"><p className="font-display text-[15px] font-extrabold text-[var(--bc-teal)]">{balances.isLoading?"…":`R$ ${balanceOf(p.id).toFixed(2)}`}</p><button onClick={()=>openModal({kind:"pix",pro:p},p.pix_key??"")} className="mt-0.5 flex max-w-full items-center gap-1 text-[11.5px] font-semibold text-[#6F8B8B]" title="Editar Pix"><span className="truncate">Pix: {p.pix_key??"—"}</span><Pencil className="size-3 shrink-0 text-[var(--bc-teal)]"/></button></td>
             <td className="px-2.5 py-[11px]"><button onClick={()=>toggleVerified.mutate(p)} disabled={toggleVerified.isPending} title={p.is_verified?"Clique para remover a verificação":"Clique para aprovar e mostrar esta diarista no site"} className={verifyButtonClass(p.is_verified)+" whitespace-nowrap"}>{p.is_verified?<><ShieldCheck className="size-3.5"/>Verificado</>:<><ShieldAlert className="size-3.5"/>Verificar perfil</>}</button></td>
