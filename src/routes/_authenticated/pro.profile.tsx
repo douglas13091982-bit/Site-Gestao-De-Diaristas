@@ -43,7 +43,6 @@ function ProfilePage() {
     enabled: !!user,
     queryFn: async () => (await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle()).data,
   });
-  const contactPhone = profile.data?.phone ?? "";
   const states = useQuery({
     queryKey: ["ibge-states"],
     queryFn: async () => {
