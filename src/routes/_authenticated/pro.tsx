@@ -95,7 +95,7 @@ function ProLayout() {
 
   const saved = profile.data;
   const steps = saved && [
-    { label: "WhatsApp de contato", done: /^(?:55)?[1-9]\\d{9,10}$/.test((saved.phone ?? "").replace(/\\D/g, "")) },
+    { label: "WhatsApp de contato", done: /^(?:55)?[1-9]\d{9,10}$/.test((saved.phone ?? "").replace(/\D/g, "")) },
     { label: "nome completo", done: !!saved.full_name?.trim() },
     { label: "foto de perfil", done: !!saved.profile_photo },
     { label: "cidade de atendimento", done: !!saved.city?.trim() },
