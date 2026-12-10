@@ -120,7 +120,7 @@ function ProfilePage() {
       if (!user) throw new Error("Faça login.");
       const phoneDigits = sanitizeDigits(f.phone, 15);
       const nationalPhone = phoneDigits.startsWith("55") ? phoneDigits.slice(2) : phoneDigits;
-      if (!/^[1-9]\\d{9,10}$/.test(nationalPhone)) throw new Error("Informe um WhatsApp válido com DDD para concluir o perfil.");
+      if (!/^[1-9]\d{9,10}$/.test(nationalPhone)) throw new Error("Informe um WhatsApp válido com DDD para concluir o perfil.");
       if (categories.isLoading || categories.isError || (category && !specialties.isSuccess)) throw new Error("Aguarde o carregamento das especialidades antes de salvar.");
       if (!category) throw new Error("Selecione uma categoria profissional válida.");
       let cityFields: { city?: string; city_slug?: string } = {};
