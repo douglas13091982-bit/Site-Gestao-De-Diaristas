@@ -33,7 +33,7 @@ function signupErrorMessage(error: { code?: string; status?: number }) {
   switch (error.code) {
     case "phone_exists":
     case "user_already_exists":
-      return "Este WhatsApp já está cadastrado. Use a opção Entrar.";
+      return "Este e-mail ou WhatsApp já está cadastrado. Use a opção Entrar.";
     case "validation_failed":
       return "Confira seu nome, o WhatsApp com DDD e os requisitos da senha.";
     case "weak_password":
@@ -120,7 +120,7 @@ export async function signUpAccount(args: {
     }).eq("id", data.user.id);
     if (profileError) throw new Error("Conta criada, mas não foi possível salvar os dados da empresa. Entre em contato com o suporte antes de tentar criar outra conta.");
   }
-  return { ok: true as const };
+  return { ok: true as const, needsEmailConfirmation: false as const };
 }
 
 /**
