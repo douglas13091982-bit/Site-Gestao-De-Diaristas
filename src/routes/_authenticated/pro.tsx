@@ -1,5 +1,4 @@
 import { SupportCard } from "@/components/SupportCard";
-import { requiresWhatsAppOnboarding } from "@/features/auth/whatsapp-onboarding";
 import { createFileRoute, Link, Navigate, Outlet, useLocation, useRouterState } from "@tanstack/react-router";
 import { Star, ClipboardCheck, Briefcase, Calendar, User, Wallet, Bell } from "lucide-react";
 import { AccountHomeCards, type AccountCard } from "@/components/AccountHomeCards";
@@ -75,7 +74,6 @@ function ProLayout() {
     })();
   }, [loc.pathname, queryClient, user?.id]);
 
-  const rpc = supabase.rpc.bind(supabase) as unknown as (name: string, args?: Record<string, unknown>) => Promise<{data: unknown; error: {message: string} | null}>;
   const profile = useQuery({
     queryKey: ["me-profile", user?.id],
     enabled: !!user,
@@ -95,30 +93,16 @@ function ProLayout() {
     },
   });
 
-  const requiresVerification = requiresWhatsAppOnboarding(profile.data);
-  const verification = useQuery({
-    queryKey: ["onboarding-whatsapp", user?.id, profile.data?.phone],
-    enabled: !!user && !!profile.data?.is_professional,
-    refetchInterval: 30000,
-    queryFn: async () => {
-      const result = await rpc("whatsapp_manual_status", {p_id: user!.id});
-      if (result.error) throw new Error(result.error.message);
-      return result.data === true;
-    },
-  });
   const saved = profile.data;
   const steps = saved && [
-    { label: requiresVerification ? "WhatsApp confirmado" : "WhatsApp de contato", done: requiresVerification
-      ? verification.data === true
-      : /^(?:55)?[1-9]\d{9,10}$/.test((saved.phone ?? "").replace(/\D/g, "")) },
+    { label: "WhatsApp de contato", done: /^(?:55)?[1-9]\\d{9,10}$/.test((saved.phone ?? "").replace(/\\D/g, "")) },
     { label: "nome completo", done: !!saved.full_name?.trim() },
     { label: "foto de perfil", done: !!saved.profile_photo },
     { label: "cidade de atendimento", done: !!saved.city?.trim() },
     { label: "experiência", done: !!saved.experience?.trim() },
     { label: "especialidades", done: !!saved.specialties?.some((value) => value.trim()) },
     { label: "chave Pix para recebimento", done: !!saved.pix_key?.trim() },
-  ];
-  if (profile.isLoading) return <div className="min-h-screen bg-background"><Header /><main className="p-10 text-muted-foreground">Carregando…</main></div>;
+  ];  if (profile.isLoading) return <div className="min-h-screen bg-background"><Header /><main className="p-10 text-muted-foreground">Carregando…</main></div>;
 
   if (profile.data && !profile.data.is_professional) {
     return (
@@ -131,11 +115,6 @@ function ProLayout() {
         </main>
       </div>
     );
-  }
-
-  if (requiresVerification && loc.pathname.replace(/\/$/, "") !== "/pro/profile") {
-    if (verification.isPending) return <p className="p-10 text-muted-foreground">Consultando validação…</p>;
-    if (verification.data !== true || verification.isError) return <Navigate to="/pro/profile" replace />;
   }
 
   const isHome = shown === "/pro" || shown === "/pro/";
@@ -160,10 +139,6 @@ function ProLayout() {
                     <p className="mt-1 text-sm font-semibold text-[#D3E6E1]">Bem-vinda ao seu espaço de trabalho.</p>
                   </div>
                 </div>
-                {(requiresVerification || verification.data === true) && (<div className="relative mt-5 flex items-center gap-2 border-t border-white/20 pt-3.5 text-[13px] font-bold text-[#D3E6E1]">
-                  <span className={`size-2 rounded-full ${verification.data === true ? "bg-[#9ee4b1]" : "bg-amber-300"}`} />
-                  {verification.data === true ? "WhatsApp confirmado" : "WhatsApp pendente"}
-                </div>)}
                 {steps && <ProfileProgress compact inHero steps={steps} profileLink="/pro/profile" />}
               </section>
               <div className="grid grid-cols-2 gap-3.5">
