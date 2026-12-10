@@ -176,10 +176,16 @@ function AuthPage() {
                 </div>
               )}
               {legacy && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="signup-phone" className={lblCls}>WhatsApp com DDD</Label>
-                  <Input id="signup-phone" type="tel" autoComplete="tel" className={fieldCls} placeholder="(47) 99999-9999" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-                </div>
+                <>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="signup-phone" className={lblCls}>WhatsApp com DDD</Label>
+                    <Input id="signup-phone" type="tel" autoComplete="tel" className={fieldCls} placeholder="(47) 99999-9999" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="recovery-email" className={lblCls}>E-mail para recuperação de senha</Label>
+                    <Input id="recovery-email" type="email" className={fieldCls} value={email} onChange={(e) => setEmail(e.target.value)} />
+                  </div>
+                </>
               )}
               <div className="space-y-1.5">
                 <Label htmlFor="password" className={lblCls}>Senha</Label>
