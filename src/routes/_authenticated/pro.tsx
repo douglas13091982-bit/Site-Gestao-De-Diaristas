@@ -102,7 +102,8 @@ function ProLayout() {
     { label: "experiência", done: !!saved.experience?.trim() },
     { label: "especialidades", done: !!saved.specialties?.some((value) => value.trim()) },
     { label: "chave Pix para recebimento", done: !!saved.pix_key?.trim() },
-  ];  if (profile.isLoading) return <div className="min-h-screen bg-background"><Header /><main className="p-10 text-muted-foreground">Carregando…</main></div>;
+  ];
+  if (profile.isLoading) return <div className="min-h-screen bg-background"><Header /><main className="p-10 text-muted-foreground">Carregando…</main></div>;
 
   if (profile.data && !profile.data.is_professional) {
     return (
