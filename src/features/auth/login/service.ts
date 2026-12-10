@@ -91,13 +91,13 @@ export async function signUpAccount(args: {
       ...(args.role === "client" && paymentEmail.success ? { payment_email: paymentEmail.data } : {}),
     },
   };
-  const { data, error } = (args.role === "professional"
-    ? await supabase.auth.signUp({
+  const { data, error } = await (args.role === "professional"
+    ? supabase.auth.signUp({
         email,
         password: args.password,
         options: { ...signupOptions, emailRedirectTo: `${window.location.origin}/pro` },
       })
-    : await supabase.auth.signUp({
+    : supabase.auth.signUp({
         phone,
         password: args.password,
         options: signupOptions,
