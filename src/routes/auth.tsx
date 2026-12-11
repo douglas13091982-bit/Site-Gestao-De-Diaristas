@@ -243,7 +243,7 @@ function AuthPage() {
         <div className="space-y-4 rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(10,69,69,.08),0_24px_48px_-28px_rgba(10,69,69,.45)] lg:p-8">
           <form onSubmit={submit} noValidate className="space-y-4">
             {!isPro && (
-              <section className="space-y-3 rounded-2xl border border-[#dce9e2] bg-[#f7faf7] p-4">
+              <div className="space-y-3">
                 <div>
                   <p className="text-sm font-extrabold text-[var(--bc-navy)]">Onde você precisa do atendimento?</p>
                   <p className="mt-1 text-xs font-semibold text-[#58736a]">Informe sua localização para verificarmos se já temos diaristas na sua região.</p>
@@ -284,7 +284,7 @@ function AuthPage() {
                     ? <p className="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800">Atendemos na sua região! Você já pode continuar o cadastro.</p>
                     : <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-800">Ainda não atendemos na sua região. Estamos trabalhando para chegar até você!</p>
                 )}
-              </section>
+              </div>
             )}
             <div className="space-y-1.5">
               <Label htmlFor="name" className={lblCls}>Nome completo</Label>
