@@ -190,7 +190,6 @@ function AuthPage() {
               <p className="mt-1.5 text-[15px] font-semibold text-[#4A6B6B]">Que bom ter você de volta.</p>
             </div>
             <form onSubmit={submit} className="space-y-4">
-undefined
               <div className="space-y-1.5">
                 <Label htmlFor="password" className={lblCls}>Senha</Label>
                 <PasswordInput id="password" className={fieldCls} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
@@ -270,7 +269,6 @@ undefined
               <Label htmlFor="name" className={lblCls}>Nome completo</Label>
               <Input id="name" autoComplete="name" placeholder="Digite seu nome completo" className={fieldCls} value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </div>
-undefined
             <div className="space-y-1.5">
               <Label htmlFor="signup-email" className={lblCls}>E-mail</Label>
               <Input id="signup-email" type="email" autoComplete="email" placeholder="seuemail@exemplo.com" className={fieldCls} value={email} onChange={(e) => setEmail(e.target.value)} required />
