@@ -136,14 +136,14 @@ function ProfilePage() {
         // city records may use "joinville", while newly generated slugs include
         // the UF ("joinville-sc"). Linking to a new disabled duplicate would
         // hide the professional from the public directory.
-        const { data: activeCity, error: activeCityError } = await supabase
+        // Compare names without accents: the admin list may say "Jaragua do
+        // Sul" while the IBGE list says "Jaraguá do Sul".
+        const { data: activeCities, error: activeCityError } = await supabase
           .from("available_cities")
-          .select("slug")
-          .eq("name", city.nome)
+          .select("name,slug")
           .eq("state", state)
-          .eq("is_enabled", true)
-          .limit(1)
-          .maybeSingle();
+          .eq("is_enabled", true);
+        const activeCity = (activeCities ?? []).find((item) => normalizeCity(item.name) === normalizeCity(city.nome));
         if (activeCityError) throw new Error(activeCityError.message);
 
         let slug = activeCity?.slug ?? citySlug(city.nome, state);

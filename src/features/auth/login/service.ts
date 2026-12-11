@@ -15,10 +15,16 @@ export type LoginRole = "client" | "professional";
  * Login com senha. Nunca revela se o e-mail existe: em caso de credenciais
  * inválidas, apenas propaga o erro para exibição genérica na UI.
  */
-export async function signInWithPassword(email: string, password: string) {
-  const value = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) throw new Error("Informe um e-mail válido.");
-  const credentials = { email: value, password };
+export async function signInWithPassword(identifier: string, password: string) {
+  const value = identifier.trim().toLowerCase();
+  // Contas antigas foram criadas só com WhatsApp e não têm e-mail de acesso.
+  let credentials: { email: string; password: string } | { phone: string; password: string };
+  if (value.includes("@")) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) throw new Error("Informe um e-mail válido.");
+    credentials = { email: value, password };
+  } else {
+    credentials = { phone: normalizeLoginPhone(value), password };
+  }
   const { error } = await supabase.auth.signInWithPassword(credentials);
   if (error) throw error;
   return { ok: true as const };
@@ -81,13 +87,15 @@ export async function signUpAccount(args: {
 
   const city = sanitizeText(args.city ?? "", { maxLength: 80, collapseWhitespace: true });
   const state = (args.state ?? "").trim().toUpperCase();
+  let coveredSlug: string | undefined;
   if (args.role === "client") {
     if (!city || !/^[A-Z]{2}$/.test(state)) throw new Error("Informe seu estado e sua cidade para continuar.");
     const { data: coverage, error: coverageError } = await supabase.from("available_cities")
-      .select("name,state").eq("state", state).eq("is_enabled", true);
+      .select("name,state,slug").eq("state", state).eq("is_enabled", true);
     if (coverageError) throw new Error("Não foi possível confirmar o atendimento nesta região. Tente novamente.");
     const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("pt-BR");
-    const covered = (coverage ?? []).some((item) => normalize(item.name) === normalize(city) && item.state.toUpperCase() === state);
+    const covered = (coverage ?? []).find((item) => normalize(item.name) === normalize(city) && item.state.toUpperCase() === state);
+    coveredSlug = covered?.slug;
     if (!covered) throw new Error("Ainda não atendemos na sua região. Estamos trabalhando para chegar até você!");
   }
 
@@ -121,7 +129,8 @@ export async function signUpAccount(args: {
     const { error: profileError } = await supabase.from("profiles").update({
       city,
       state,
-      city_slug: `${citySlug}-${state.toLowerCase()}`,
+      // Usa o identificador da cidade ativa; um novo formato não casaria com ela.
+      city_slug: coveredSlug ?? `${citySlug}-${state.toLowerCase()}`,
       customer_type: isBusiness ? "business" : "individual",
       business_category: isBusiness ? (args.businessCategory ?? "company") : null,
       company_name: isBusiness ? companyName : null,

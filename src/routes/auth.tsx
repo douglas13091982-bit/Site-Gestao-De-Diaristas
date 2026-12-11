@@ -141,7 +141,7 @@ function AuthPage() {
       if (mode === "signup") {
         setSignupError(toMessage(err, "Não foi possível criar a conta."));
       } else {
-        toast.error("E-mail ou senha inválidos.");
+        toast.error("E-mail, WhatsApp ou senha inválidos.");
       }
     } finally {
       setBusy(false);
@@ -190,6 +190,10 @@ function AuthPage() {
               <p className="mt-1.5 text-[15px] font-semibold text-[#4A6B6B]">Que bom ter você de volta.</p>
             </div>
             <form onSubmit={submit} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="signin-identifier" className={lblCls}>E-mail ou WhatsApp</Label>
+                <Input id="signin-identifier" type="text" inputMode="email" autoComplete="username" autoCapitalize="none" placeholder="seuemail@exemplo.com ou (47) 99999-9999" className={fieldCls} value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
               <div className="space-y-1.5">
                 <Label htmlFor="password" className={lblCls}>Senha</Label>
                 <PasswordInput id="password" className={fieldCls} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
