@@ -132,11 +132,27 @@ function ProfilePage() {
       if (cityDraft) {
         const { state, city } = cityDraft;
         if (!state || !city) throw new Error("Selecione um estado e uma cidade da lista.");
-        const slug = citySlug(city.nome, state);
-        const { error: cityError } = await supabase.rpc("register_professional_city", {
-          p_name: city.nome, p_state: state, p_slug: slug,
-        });
-        if (cityError) throw new Error(cityError.message);
+        // Preserve the canonical slug of an already enabled city. Older active
+        // city records may use "joinville", while newly generated slugs include
+        // the UF ("joinville-sc"). Linking to a new disabled duplicate would
+        // hide the professional from the public directory.
+        const { data: activeCity, error: activeCityError } = await supabase
+          .from("available_cities")
+          .select("slug")
+          .eq("name", city.nome)
+          .eq("state", state)
+          .eq("is_enabled", true)
+          .limit(1)
+          .maybeSingle();
+        if (activeCityError) throw new Error(activeCityError.message);
+
+        let slug = activeCity?.slug ?? citySlug(city.nome, state);
+        if (!activeCity) {
+          const { error: cityError } = await supabase.rpc("register_professional_city", {
+            p_name: city.nome, p_state: state, p_slug: slug,
+          });
+          if (cityError) throw new Error(cityError.message);
+        }
         cityFields = { city: city.nome, city_slug: slug, state };
       }
 
