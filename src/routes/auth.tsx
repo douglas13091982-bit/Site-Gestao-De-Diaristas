@@ -1,6 +1,7 @@
 import { PaymentEmailField } from "@/features/booking/components/PaymentEmailField";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordChecklist } from "@/shared/components/PasswordChecklist";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { toMessage } from "@/shared/lib/result";
 import { ArrowLeft, ArrowRight, Briefcase, Check, Sparkles, User as UserIcon } from "lucide-react";
@@ -62,6 +64,8 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [clientState, setClientState] = useState("");
+  const [clientCity, setClientCity] = useState("");
   const [isBusiness, setIsBusiness] = useState(false);
   const [businessCategory, setBusinessCategory] = useState<"company" | "condominium">("company");
   const [companyName, setCompanyName] = useState("");
@@ -72,6 +76,41 @@ function AuthPage() {
   const [sending, setSending] = useState(false);
   const sendSetup = useServerFn(sendPasswordSetupEmail);
   const { logoUrl } = useBranding();
+  const statesQuery = useQuery({
+    queryKey: ["signup-client-states"],
+    enabled: isSignup && !isPro,
+    queryFn: async () => {
+      const response = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome");
+      if (!response.ok) throw new Error("Não foi possível carregar os estados.");
+      return await response.json() as Array<{ id: number; sigla: string; nome: string }>;
+    },
+    staleTime: 24 * 60 * 60 * 1000,
+  });
+  const citiesQuery = useQuery({
+    queryKey: ["signup-client-ibge-cities", clientState],
+    enabled: isSignup && !isPro && !!clientState,
+    queryFn: async () => {
+      const response = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${encodeURIComponent(clientState)}/municipios?orderBy=nome`);
+      if (!response.ok) throw new Error("Não foi possível carregar as cidades.");
+      return await response.json() as Array<{ id: number; nome: string }>;
+    },
+    staleTime: 24 * 60 * 60 * 1000,
+  });
+  const serviceCitiesQuery = useQuery({
+    queryKey: ["signup-service-cities", clientState],
+    enabled: isSignup && !isPro && !!clientState,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("available_cities")
+        .select("name,state").eq("state", clientState).eq("is_enabled", true);
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 60 * 1000,
+  });
+  const normalizedCity = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("pt-BR");
+  const clientCityIsServed = serviceCitiesQuery.data?.some(
+    (item) => item.state.toUpperCase() === clientState && normalizedCity(item.name) === normalizedCity(clientCity),
+  ) ?? false;
 
   useEffect(() => {
     if (loading || !user || busy) return;
@@ -90,7 +129,10 @@ function AuthPage() {
     setSignupError("");
     try {
       if (mode === "signup") {
-        const result = await signUpAccount({ password, fullName, role, phone, email, paymentEmail, isBusiness: role === "client" && isBusiness, businessCategory, companyName, cnpj });
+        if (role === "client" && (!clientState || !clientCity)) throw new Error("Selecione seu estado e sua cidade para continuar.");
+        if (role === "client" && (serviceCitiesQuery.isLoading || serviceCitiesQuery.isError)) throw new Error("Não foi possível confirmar o atendimento nesta região. Tente novamente.");
+        if (role === "client" && !clientCityIsServed) throw new Error("Ainda não atendemos na sua região. Estamos trabalhando para chegar até você!");
+        const result = await signUpAccount({ password, fullName, role, phone, email, paymentEmail, city: role === "client" ? clientCity : undefined, state: role === "client" ? clientState : undefined, isBusiness: role === "client" && isBusiness, businessCategory, companyName, cnpj });
         if (result.needsEmailConfirmation) {
           toast.success("Cadastro iniciado! Enviamos um link de confirmação para seu e-mail. Confirme para acessar sua conta.");
           trackMeta("CompleteRegistration", { content_name: role });
@@ -191,7 +233,7 @@ function AuthPage() {
                 <Label htmlFor="password" className={lblCls}>Senha</Label>
                 <PasswordInput id="password" className={fieldCls} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
               </div>
-              <Button type="submit" disabled={loading || busy} className="mt-1 h-[54px] w-full gap-2.5 rounded-[14px] bg-[#FF9A45] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] transition-all hover:bg-[#FFAB63] motion-safe:hover:-translate-y-0.5">
+              <Button type="submit" disabled={loading || busy || (isSignup && !isPro && (!clientState || !clientCity || serviceCitiesQuery.isLoading || serviceCitiesQuery.isError || !clientCityIsServed))} className="mt-1 h-[54px] w-full gap-2.5 rounded-[14px] bg-[#FF9A45] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] transition-all hover:bg-[#FFAB63] motion-safe:hover:-translate-y-0.5">
                 {busy ? "..." : <>Entrar <ArrowRight className="size-[18px]" /></>}
               </Button>
             </form>
@@ -234,6 +276,36 @@ function AuthPage() {
       <div className="relative mx-auto -mt-12 max-w-lg px-4 pb-10">
         <div className="space-y-4 rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(10,69,69,.08),0_24px_48px_-28px_rgba(10,69,69,.45)] lg:p-8">
           <form onSubmit={submit} noValidate className="space-y-4">
+            {!isPro && (
+              <section className="space-y-3 rounded-2xl border border-[#dce9e2] bg-[#f7faf7] p-4">
+                <div>
+                  <p className="text-sm font-extrabold text-[var(--bc-navy)]">Onde você precisa do atendimento?</p>
+                  <p className="mt-1 text-xs font-semibold text-[#58736a]">Informe sua localização para verificarmos se já temos diaristas na sua região.</p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="client-state" className={lblCls}>Estado</Label>
+                  <select id="client-state" value={clientState} onChange={(e) => { setClientState(e.target.value); setClientCity(""); }} className={fieldCls + " w-full bg-white px-3"} required>
+                    <option value="">Selecione seu estado</option>
+                    {statesQuery.data?.map((item) => <option key={item.id} value={item.sigla}>{item.nome} — {item.sigla}</option>)}
+                  </select>
+                  {statesQuery.isLoading && <p className="text-xs text-[#58736a]">Carregando estados…</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="client-city" className={lblCls}>Cidade</Label>
+                  <select id="client-city" value={clientCity} onChange={(e) => setClientCity(e.target.value)} className={fieldCls + " w-full bg-white px-3"} disabled={!clientState || citiesQuery.isLoading} required>
+                    <option value="">{!clientState ? "Primeiro selecione o estado" : citiesQuery.isLoading ? "Carregando cidades…" : "Selecione sua cidade"}</option>
+                    {citiesQuery.data?.map((item) => <option key={item.id} value={item.nome}>{item.nome}</option>)}
+                  </select>
+                </div>
+                {clientCity && serviceCitiesQuery.isLoading && <p className="text-xs font-semibold text-[#58736a]">Verificando cobertura da região…</p>}
+                {clientCity && serviceCitiesQuery.isError && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-800">Não foi possível verificar o atendimento agora. Tente novamente.</p>}
+                {clientCity && serviceCitiesQuery.isSuccess && (
+                  clientCityIsServed
+                    ? <p className="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800">Atendemos na sua região! Você já pode continuar o cadastro.</p>
+                    : <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-800">Ainda não atendemos na sua região. Estamos trabalhando para chegar até você!</p>
+                )}
+              </section>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="name" className={lblCls}>Nome completo</Label>
               <Input id="name" autoComplete="name" placeholder="Digite seu nome completo" className={fieldCls} value={fullName} onChange={(e) => setFullName(e.target.value)} required />

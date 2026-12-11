@@ -62,6 +62,8 @@ export async function signUpAccount(args: {
   businessCategory?: "company" | "condominium";
   companyName?: string;
   cnpj?: string;
+  city?: string;
+  state?: string;
 }) {
   const phone = normalizeLoginPhone(args.phone);
   const email = args.email?.trim().toLowerCase() ?? "";
@@ -77,6 +79,18 @@ export async function signUpAccount(args: {
   if (!fullName) throw new Error("Informe seu nome completo.");
   const passwordError = validatePassword(args.password);
   if (passwordError) throw new Error(passwordError);
+
+  const city = sanitizeText(args.city ?? "", { maxLength: 80, collapseWhitespace: true });
+  const state = (args.state ?? "").trim().toUpperCase();
+  if (args.role === "client") {
+    if (!city || !/^[A-Z]{2}$/.test(state)) throw new Error("Informe seu estado e sua cidade para continuar.");
+    const { data: coverage, error: coverageError } = await supabase.from("available_cities")
+      .select("name,state").eq("state", state).eq("is_enabled", true);
+    if (coverageError) throw new Error("Não foi possível confirmar o atendimento nesta região. Tente novamente.");
+    const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("pt-BR");
+    const covered = (coverage ?? []).some((item) => normalize(item.name) === normalize(city) && item.state.toUpperCase() === state);
+    if (!covered) throw new Error("Ainda não atendemos na sua região. Estamos trabalhando para chegar até você!");
+  }
 
   const paymentEmail = paymentEmailSchema.safeParse(args.paymentEmail);
   if (args.role === "client" && !paymentEmail.success) {
@@ -112,13 +126,17 @@ export async function signUpAccount(args: {
     throw new Error("A conta foi criada, mas o acesso imediato está indisponível. Entre em contato com o suporte antes de tentar criar outra conta.");
   }
   if (args.role === "client") {
+    const citySlug = city.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
     const { error: profileError } = await supabase.from("profiles").update({
+      city,
+      state,
+      city_slug: `${citySlug}-${state.toLowerCase()}`,
       customer_type: isBusiness ? "business" : "individual",
       business_category: isBusiness ? (args.businessCategory ?? "company") : null,
       company_name: isBusiness ? companyName : null,
       cnpj: isBusiness ? cnpj : null,
     }).eq("id", data.user.id);
-    if (profileError) throw new Error("Conta criada, mas não foi possível salvar os dados da empresa. Entre em contato com o suporte antes de tentar criar outra conta.");
+    if (profileError) throw new Error("Conta criada, mas não foi possível salvar sua cidade e seu estado. Entre em contato com o suporte antes de tentar criar outra conta.");
   }
   return { ok: true as const, needsEmailConfirmation: false as const };
 }
