@@ -1,4 +1,3 @@
-import { PaymentEmailField } from "@/features/booking/components/PaymentEmailField";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -57,7 +56,6 @@ function AuthPage() {
     if (isSignup && !search.role) navigate({ to: "/cadastro", search: { tipo: "" }, replace: true });
   }, [isSignup, search.role, navigate]);
   const [email, setEmail] = useState("");
-  const [paymentEmail, setPaymentEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -128,7 +126,7 @@ function AuthPage() {
         if (role === "client" && (!clientState || !clientCity)) throw new Error("Selecione seu estado e sua cidade para continuar.");
         if (role === "client" && (serviceCitiesQuery.isLoading || serviceCitiesQuery.isError)) throw new Error("Não foi possível confirmar o atendimento nesta região. Tente novamente.");
         if (role === "client" && !clientCityIsServed) throw new Error("Ainda não atendemos na sua região. Estamos trabalhando para chegar até você!");
-        const result = await signUpAccount({ password, fullName, role, phone, email, paymentEmail, city: role === "client" ? clientCity : undefined, state: role === "client" ? clientState : undefined, isBusiness: role === "client" && isBusiness, businessCategory, companyName, cnpj });
+        const result = await signUpAccount({ password, fullName, role, phone, email, paymentEmail: email, city: role === "client" ? clientCity : undefined, state: role === "client" ? clientState : undefined, isBusiness: role === "client" && isBusiness, businessCategory, companyName, cnpj });
         if (result.needsEmailConfirmation) {
           toast.success("Cadastro iniciado! Enviamos um link de confirmação para seu e-mail. Confirme para acessar sua conta.");
           trackMeta("CompleteRegistration", { content_name: role });
@@ -306,7 +304,6 @@ function AuthPage() {
               <Input id="signup-phone" className={fieldCls} type="tel" autoComplete="tel" placeholder="(47) 99999-9999" required value={phone} onChange={(e) => setPhone(e.target.value)} />
               {isPro && <p className="text-xs font-semibold text-[#4A6B6B]">Você poderá completar o perfil assim que entrar.</p>}
             </div>
-            {!isPro && <PaymentEmailField value={paymentEmail} onChange={setPaymentEmail} />}
             {!isPro && (
               <section className="space-y-3 rounded-2xl border border-[#dce9e2] bg-[#f7faf7] p-4">
                 <label className="flex cursor-pointer items-center justify-between gap-3">
