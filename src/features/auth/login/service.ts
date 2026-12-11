@@ -17,7 +17,7 @@ export type LoginRole = "client" | "professional";
  */
 export async function signInWithPassword(email: string, password: string) {
   const value = email.trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)) throw new Error("Informe um e-mail válido.");
+  if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(value)) throw new Error("Informe um e-mail válido.");
   const credentials = { email: value, password };
   const { error } = await supabase.auth.signInWithPassword(credentials);
   if (error) throw error;
@@ -115,9 +115,6 @@ export async function signUpAccount(args: {
   if (!data.user) throw new Error("Não foi possível criar a conta.");
   if (!data.session) {
     return { ok: true as const, needsEmailConfirmation: true as const };
-  }
-  if (!data.session) {
-    throw new Error("A conta foi criada, mas o acesso imediato está indisponível. Entre em contato com o suporte antes de tentar criar outra conta.");
   }
   if (args.role === "client") {
     const citySlug = city.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
