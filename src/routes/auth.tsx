@@ -16,12 +16,9 @@ import { toMessage } from "@/shared/lib/result";
 import { ArrowLeft, ArrowRight, Briefcase, Check, Sparkles, User as UserIcon } from "lucide-react";
 import { useBranding } from "@/hooks/use-branding";
 import { trackMeta } from "@/lib/meta-pixel";
-import { PasswordSetupCard } from "@/features/auth/login/components/PasswordSetupCard";
 import {
-  sendPasswordSetupEmail,
   signInWithPassword,
   signUpAccount,
-  requestPasswordSetupEmail,
   type LoginRole,
 } from "@/features/auth/login/service";
 
@@ -72,11 +69,6 @@ function AuthPage() {
   const [cnpj, setCnpj] = useState("");
   const [busy, setBusy] = useState(false);
   const [signupError, setSignupError] = useState("");
-  // Clientes são cadastrados com telefone; profissionais entram por e-mail.
-  const [legacy, setLegacy] = useState(role === "client");
-  useEffect(() => setLegacy(role === "client"), [role]);
-  const [sending, setSending] = useState(false);
-  const sendSetup = useServerFn(sendPasswordSetupEmail);
   const { logoUrl } = useBranding();
   const statesQuery = useQuery({
     queryKey: ["signup-client-states"],
@@ -144,30 +136,16 @@ function AuthPage() {
           trackMeta("CompleteRegistration", { content_name: role });
         }
       } else {
-        await signInWithPassword(legacy ? phone : email, password);
+        await signInWithPassword(email, password);
       }
     } catch (err) {
       if (mode === "signup") {
         setSignupError(toMessage(err, "Não foi possível criar a conta."));
       } else {
-        toast.error(legacy ? "WhatsApp ou senha inválidos." : "E-mail ou senha inválidos.");
+        toast.error("E-mail ou senha inválidos.");
       }
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function requestPasswordSetup() {
-    if (!email) return toast.error("Informe seu e-mail primeiro");
-    setSending(true);
-    try {
-      await requestPasswordSetupEmail(email, sendSetup);
-      // Mensagem única, existindo ou não a conta (anti-enumeração).
-      toast.success("Se este e-mail estiver cadastrado, a equipe receberá seu pedido de redefinição.");
-    } catch (err) {
-      toast.error(toMessage(err, "Erro ao enviar e-mail"));
-    } finally {
-      setSending(false);
     }
   }
 
@@ -213,24 +191,7 @@ function AuthPage() {
               <p className="mt-1.5 text-[15px] font-semibold text-[#4A6B6B]">Que bom ter você de volta.</p>
             </div>
             <form onSubmit={submit} className="space-y-4">
-              {!legacy && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className={lblCls}>E-mail</Label>
-                  <Input id="email" type="email" autoComplete="email" className={fieldCls} placeholder="seuemail@exemplo.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                </div>
-              )}
-              {legacy && (
-                <>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="signup-phone" className={lblCls}>WhatsApp com DDD</Label>
-                    <Input id="signup-phone" type="tel" autoComplete="tel" className={fieldCls} placeholder="(47) 99999-9999" value={phone} onChange={(e) => setPhone(e.target.value)} required />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="recovery-email" className={lblCls}>E-mail para recuperação de senha</Label>
-                    <Input id="recovery-email" type="email" className={fieldCls} value={email} onChange={(e) => setEmail(e.target.value)} />
-                  </div>
-                </>
-              )}
+undefined
               <div className="space-y-1.5">
                 <Label htmlFor="password" className={lblCls}>Senha</Label>
                 <PasswordInput id="password" className={fieldCls} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
@@ -239,8 +200,6 @@ function AuthPage() {
                 {busy ? "..." : <>Entrar <ArrowRight className="size-[18px]" /></>}
               </Button>
             </form>
-            <button type="button" className="w-full text-center text-[13.5px] font-bold text-[var(--bc-teal)] hover:underline" disabled={busy} onClick={() => setLegacy(!legacy)}>{legacy ? "Entrar com e-mail" : "Entrar com WhatsApp"}</button>
-            {legacy && <PasswordSetupCard highlighted={false} sending={sending} onRequest={requestPasswordSetup} />}
             <p className="text-center text-sm font-semibold text-[#4A6B6B]">
               Não tem conta?{" "}
               <button className="font-extrabold text-[var(--bc-teal)] hover:underline" disabled={busy} onClick={() => navigate({ to: "/cadastro", search: { tipo: "" } })}>Cadastre-se</button>
@@ -312,13 +271,12 @@ function AuthPage() {
               <Label htmlFor="name" className={lblCls}>Nome completo</Label>
               <Input id="name" autoComplete="name" placeholder="Digite seu nome completo" className={fieldCls} value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </div>
-            {isPro && (
-              <div className="space-y-1.5">
-                <Label htmlFor="signup-email" className={lblCls}>E-mail para confirmação</Label>
-                <Input id="signup-email" type="email" autoComplete="email" placeholder="seuemail@exemplo.com" className={fieldCls} value={email} onChange={(e) => setEmail(e.target.value)} required />
-                <p className="text-xs font-semibold text-[#4A6B6B]">Enviaremos um link para confirmar seu endereço de e-mail.</p>
-              </div>
-            )}
+undefined
+            <div className="space-y-1.5">
+              <Label htmlFor="signup-email" className={lblCls}>E-mail</Label>
+              <Input id="signup-email" type="email" autoComplete="email" placeholder="seuemail@exemplo.com" className={fieldCls} value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <p className="text-xs font-semibold text-[#4A6B6B]">Use este e-mail para entrar na sua conta.</p>
+            </div>
             <div className="space-y-1.5">
               <Label htmlFor="signup-phone" className={lblCls}>WhatsApp com DDD</Label>
               <Input id="signup-phone" className={fieldCls} type="tel" autoComplete="tel" placeholder="(47) 99999-9999" required value={phone} onChange={(e) => setPhone(e.target.value)} />
