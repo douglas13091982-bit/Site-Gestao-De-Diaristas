@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState } from "react";
 import { Users, User, Building2, Briefcase, Search, Pencil, Ban, Trash2, X, ShieldCheck, Mail, Phone, MapPin, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
+import { getAdminClientEmailVerification } from "@/lib/admin-client-email-verification.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
   component: UsersPage,
@@ -22,6 +23,7 @@ type Row = {
   is_professional: boolean | null;
   is_available?: boolean | null;
   created_at: string;
+  email_verification_status?: "verified" | "pending" | "missing";
 };
 
 function UsersPage() {
@@ -42,7 +44,12 @@ function UsersPage() {
         result.push(...(data??[]));
         if(!data || data.length<500) break;
       }
-      return result;
+      const clientIds = result.filter((u) => !u.is_professional).map((u) => u.id);
+      const verification = await getAdminClientEmailVerification({ data: { userIds: clientIds } });
+      return result.map((u) => ({
+        ...u,
+        email_verification_status: u.is_professional ? undefined : verification[u.id] ?? "missing",
+      }));
     },
   });
 
@@ -115,6 +122,19 @@ function UsersPage() {
   const typeLabel = (u: Row) => u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio (PJ)" : "Empresa (PJ)") : "Cliente (PF)";
   const typeClass = (u: Row) => u.is_professional ? "bg-[#FFEBD6] text-[#B8651A]" : u.customer_type === "business" ? "bg-[var(--bc-navy)] text-white" : "bg-[var(--bc-mist)] text-[var(--bc-teal)]";
   const initialsOf = (u: Row) => (u.full_name || u.email || "?").trim().split(/\s+/).slice(0, 2).map((v) => v[0]?.toUpperCase()).join("");
+  const emailVerificationPill = (u: Row) => {
+    if (u.is_professional) return null;
+    const status = u.email_verification_status ?? "missing";
+    const config = status === "verified"
+      ? { label: "E-mail verificado", cls: "bg-[#E8F5EC] text-[#247044]", dot: "bg-[#247044]" }
+      : status === "pending"
+        ? { label: "Verificação pendente", cls: "bg-[#FFF4DF] text-[#986515]", dot: "bg-[#C58A25]" }
+        : { label: "Sem e-mail confirmado", cls: "bg-[#F1F4F3] text-[#647B72]", dot: "bg-[#82958D]" };
+    return <span title={config.label} className={"inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold " + config.cls}>
+      <span className={"size-[7px] shrink-0 rounded-full " + config.dot} />{config.label}
+    </span>;
+  };
+
   const statusPill = (blocked: boolean) => (
     <span className={"inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold " + (blocked ? "bg-[#FCE9E4] text-[#B4442F]" : "bg-[var(--bc-mist)] text-[var(--bc-teal)]")}>
       <span className={"size-[7px] rounded-full " + (blocked ? "bg-[#B4442F]" : "bg-[var(--bc-teal)]")} />{blocked ? "Bloqueado" : "Ativo"}
@@ -170,6 +190,7 @@ function UsersPage() {
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-[15px] font-extrabold text-[var(--bc-navy)]">{u.full_name || "Sem nome"}</p>
                   <p className="mt-0.5 text-xs font-semibold text-[#4A6B6B]">{u.is_professional ? "Profissional" : u.customer_type === "business" ? (u.business_category === "condominium" ? "Condomínio · PJ" : "Empresa · PJ") : "Cliente · PF"}</p>
+                  {!u.is_professional && <div className="mt-1.5">{emailVerificationPill(u)}</div>}
                   {!u.is_professional && u.customer_type === "business" && <p className="text-xs font-extrabold text-[var(--bc-teal)]">{u.company_name || "Empresa sem nome"}</p>}
                 </div>
                 {statusPill(blocked)}
@@ -202,6 +223,7 @@ function UsersPage() {
                 <th role="columnheader" scope="col" className="p-3.5 text-left">Tipo</th>
                 <th role="columnheader" scope="col" className="p-3.5 text-left">Cidade</th>
                 <th role="columnheader" scope="col" className="p-3.5 text-left">Status</th>
+                {tab === "clients" && <th role="columnheader" scope="col" className="p-3.5 text-left">Verificação de e-mail</th>}
                 <th role="columnheader" scope="col" className="p-3.5 text-left">Cadastro</th>
                 <th role="columnheader" scope="col" className="p-3.5 pr-[22px] text-right">Ações</th>
               </tr>
@@ -222,6 +244,7 @@ function UsersPage() {
                     <td role="cell" className="p-3.5"><span className="admin-cell-label" aria-hidden="true">Tipo</span><span className={"inline-block rounded-full px-2.5 py-1 text-[11px] font-extrabold " + typeClass(u)}>{typeLabel(u)}</span></td>
                     <td role="cell" className="p-3.5 font-semibold text-[#2E5A5A]"><span className="admin-cell-label" aria-hidden="true">Cidade</span>{u.city ?? "—"}</td>
                     <td role="cell" className="p-3.5"><span className="admin-cell-label" aria-hidden="true">Status</span>{statusPill(blocked)}</td>
+                    {!u.is_professional && <td role="cell" className="p-3.5"><span className="admin-cell-label" aria-hidden="true">Verificação de e-mail</span>{emailVerificationPill(u)}</td>}
                     <td role="cell" className="p-3.5 text-[13px] font-semibold text-[#2E5A5A]"><span className="admin-cell-label" aria-hidden="true">Cadastro</span>{new Date(u.created_at).toLocaleDateString("pt-BR")}</td>
                     <td role="cell" data-wide="true" className="p-3.5 pr-[22px]"><span className="admin-cell-label" aria-hidden="true">Ações</span>
                       <div className="flex flex-wrap items-center justify-end gap-1.5">
