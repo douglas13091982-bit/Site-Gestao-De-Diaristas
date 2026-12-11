@@ -17,7 +17,7 @@ export type LoginRole = "client" | "professional";
  */
 export async function signInWithPassword(email: string, password: string) {
   const value = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(value)) throw new Error("Informe um e-mail válido.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) throw new Error("Informe um e-mail válido.");
   const credentials = { email: value, password };
   const { error } = await supabase.auth.signInWithPassword(credentials);
   if (error) throw error;
