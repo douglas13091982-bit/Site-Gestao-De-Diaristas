@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 export type SearchableOption = { value: string; label: string };
 
 type Props = {
+  id?: string;
   value: string;
   options: SearchableOption[];
   onChange: (value: string) => void;
@@ -21,6 +22,7 @@ function normalize(value: string) {
 
 /** Campo de busca com sugestões, sem depender do seletor nativo do navegador. */
 export function SearchableSelect({
+  id,
   value,
   options,
   onChange,
@@ -49,6 +51,7 @@ export function SearchableSelect({
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 z-[1] size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
+          id={id}
           role="combobox"
           aria-expanded={open}
           aria-autocomplete="list"
