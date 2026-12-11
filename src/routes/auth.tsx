@@ -233,7 +233,7 @@ function AuthPage() {
                 <Label htmlFor="password" className={lblCls}>Senha</Label>
                 <PasswordInput id="password" className={fieldCls} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
               </div>
-              <Button type="submit" disabled={loading || busy || (!isPro && (!clientState || !clientCity || serviceCitiesQuery.isLoading || serviceCitiesQuery.isError || !clientCityIsServed))} className="mt-1 h-[54px] w-full gap-2.5 rounded-[14px] bg-[#FF9A45] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] transition-all hover:bg-[#FFAB63] motion-safe:hover:-translate-y-0.5">
+              <Button type="submit" disabled={loading || busy || (isSignup && !isPro && (!clientState || !clientCity || serviceCitiesQuery.isLoading || serviceCitiesQuery.isError || !clientCityIsServed))} className="mt-1 h-[54px] w-full gap-2.5 rounded-[14px] bg-[#FF9A45] text-base font-extrabold text-[var(--bc-navy)] shadow-[0_10px_24px_-10px_rgba(255,154,69,.9)] transition-all hover:bg-[#FFAB63] motion-safe:hover:-translate-y-0.5">
                 {busy ? "..." : <>Entrar <ArrowRight className="size-[18px]" /></>}
               </Button>
             </form>
