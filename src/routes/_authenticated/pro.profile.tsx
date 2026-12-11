@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useCategoriesQuery, useCategorySpecialtiesQuery } from "@/features/auth/signup/queries";
 import { DEFAULT_PROFESSION_CATEGORY } from "@/features/auth/signup/types";
 import { ChipToggle, toggleInArray } from "@/features/auth/signup/components/ChipToggle";
+import { SearchableSelect } from "@/shared/components/SearchableSelect";
 import { compressImage } from "@/lib/image-utils";
 import {
   sanitizeText,
@@ -74,8 +75,7 @@ function ProfilePage() {
       ? savedCity.data.state
       : null);
   const selectedState = cityDraft?.state ?? savedState ?? "";
-  const citySearch = cityDraft?.text ?? registeredCity;
-  const [cityOpen, setCityOpen] = useState(false);
+  const stateOptions = (states.data ?? []).map((state) => ({ value: state.sigla, label: `${state.nome} — ${state.sigla}` }));
   const ibgeCities = useQuery({
     queryKey: ["ibge-cities", selectedState],
     enabled: !!selectedState,
@@ -86,7 +86,7 @@ function ProfilePage() {
     },
     staleTime: 24 * 60 * 60 * 1000,
   });
-  const filteredCities = (ibgeCities.data ?? []).filter((city) => normalizeCity(city.nome).includes(normalizeCity(citySearch))).slice(0, 50);
+  const cityOptions = (ibgeCities.data ?? []).map((city) => ({ value: city.nome, label: city.nome }));
 
 
   const [editMode, setEditMode] = useState<boolean | null>(null);
@@ -279,40 +279,35 @@ function ProfilePage() {
         </Row>
         </section><section className="space-y-4 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5"><SectionTitle icon={MapPin} title="Área de atendimento" subtitle="Onde você oferece seus serviços."/>
         <Row label="Estado (UF)">
-          <select className="w-full h-10 rounded-md border bg-background px-3 text-sm"
-            value={selectedState} disabled={save.isPending} onChange={(e) => {
-              setCityDraft({ state: e.target.value, text: "", city: null });
-              setCityOpen(false);
-            }}>
-            <option value="">Selecione o estado</option>
-            {states.data?.map((state) => <option key={state.id} value={state.sigla}>{state.nome} — {state.sigla}</option>)}
-          </select>
+          <SearchableSelect
+            value={selectedState}
+            options={stateOptions}
+            onChange={(next) => setCityDraft({ state: next, text: "", city: null })}
+            placeholder="Digite o nome do estado ou a UF"
+            loading={states.isLoading}
+            disabled={save.isPending}
+            className="h-10 rounded-md text-sm"
+            emptyMessage="Nenhum estado encontrado."
+          />
           {states.isError && <p className="text-sm text-destructive">Falha ao carregar estados. Tente atualizar a página.</p>}
         </Row>
         <Row label="Cidade">
-          <div className="relative">
-            <Input role="combobox" aria-expanded={cityOpen} aria-autocomplete="list"
-              placeholder={!selectedState ? "Selecione primeiro o estado" : ibgeCities.isLoading ? "Carregando cidades…" : "Digite o nome da cidade"}
-              disabled={!selectedState || ibgeCities.isLoading || save.isPending} value={citySearch}
-              onFocus={() => setCityOpen(true)}
-              onChange={(e) => { setCityDraft({ state: selectedState, text: e.target.value, city: null }); setCityOpen(true); }} />
-            {cityOpen && selectedState && !ibgeCities.isLoading && (
-              <div role="listbox" className="absolute z-20 mt-1 w-full max-h-56 overflow-y-auto rounded-md border bg-background shadow-lg">
-                {filteredCities.map((city) => (
-                  <button key={city.id} type="button" role="option" aria-selected={cityDraft ? cityDraft.city?.id === city.id : normalizeCity(registeredCity) === normalizeCity(city.nome)}
-                    className="block w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                    disabled={save.isPending}
-                    onClick={() => { setCityDraft({ state: selectedState, text: city.nome, city }); setCityOpen(false); }}>
-                    {city.nome}
-                  </button>
-                ))}
-                {!filteredCities.length && <p className="px-3 py-2 text-sm text-muted-foreground">Nenhuma cidade encontrada.</p>}
-              </div>
-            )}
-          </div>
+          <SearchableSelect
+            value={cityDraft?.city?.nome ?? (cityDraft ? "" : registeredCity)}
+            options={cityOptions}
+            onChange={(next) => {
+              const city = ibgeCities.data?.find((item) => item.nome === next) ?? null;
+              setCityDraft({ state: selectedState, text: next, city });
+            }}
+            placeholder={!selectedState ? "Selecione primeiro o estado" : "Digite o nome da cidade"}
+            disabled={!selectedState || save.isPending}
+            loading={!!selectedState && ibgeCities.isLoading}
+            className="h-10 rounded-md text-sm"
+            emptyMessage="Nenhuma cidade encontrada neste estado."
+          />
           {ibgeCities.isError && <p className="text-sm text-destructive">Falha ao carregar cidades deste estado.</p>}
           {cityDraft && !cityDraft.city && <p className="text-xs text-muted-foreground">Escolha uma cidade nas sugestões para confirmar.</p>}
-          {cityDraft && registeredCity && <Button type="button" variant="ghost" size="sm" disabled={save.isPending} onClick={() => { setCityDraft(null); setCityOpen(false); }}>Manter cidade atual</Button>}
+          {cityDraft && registeredCity && <Button type="button" variant="ghost" size="sm" disabled={save.isPending} onClick={() => setCityDraft(null)}>Manter cidade atual</Button>}
         </Row>
 
         </section><section className="space-y-4 rounded-3xl bg-white shadow-[0_0_0_1px_rgba(10,69,69,.08)] p-5"><SectionTitle icon={Wallet} title="Recebimentos" subtitle="Seus dados para pagamento."/>

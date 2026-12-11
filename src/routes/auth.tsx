@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordChecklist } from "@/shared/components/PasswordChecklist";
+import { SearchableSelect } from "@/shared/components/SearchableSelect";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -100,6 +101,8 @@ function AuthPage() {
     },
     staleTime: 60 * 1000,
   });
+  const stateOptions = (statesQuery.data ?? []).map((item) => ({ value: item.sigla, label: `${item.nome} — ${item.sigla}` }));
+  const cityOptions = (citiesQuery.data ?? []).map((item) => ({ value: item.nome, label: item.nome }));
   const normalizedCity = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("pt-BR");
   const clientCityIsServed = serviceCitiesQuery.data?.some(
     (item) => item.state.toUpperCase() === clientState && normalizedCity(item.name) === normalizedCity(clientCity),
@@ -247,18 +250,32 @@ function AuthPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="client-state" className={lblCls}>Estado</Label>
-                  <select id="client-state" value={clientState} onChange={(e) => { setClientState(e.target.value); setClientCity(""); }} className={fieldCls + " w-full bg-white px-3"} required>
-                    <option value="">Selecione seu estado</option>
-                    {statesQuery.data?.map((item) => <option key={item.id} value={item.sigla}>{item.nome} — {item.sigla}</option>)}
-                  </select>
-                  {statesQuery.isLoading && <p className="text-xs text-[#58736a]">Carregando estados…</p>}
+                  <SearchableSelect
+                    id="client-state"
+                    value={clientState}
+                    options={stateOptions}
+                    onChange={(next) => { setClientState(next); setClientCity(""); }}
+                    placeholder="Digite o nome do estado ou a UF"
+                    loading={statesQuery.isLoading}
+                    className={fieldCls}
+                    emptyMessage="Nenhum estado encontrado."
+                  />
+                  {statesQuery.isError && <p className="text-xs text-destructive">Não foi possível carregar os estados. Tente novamente.</p>}
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="client-city" className={lblCls}>Cidade</Label>
-                  <select id="client-city" value={clientCity} onChange={(e) => setClientCity(e.target.value)} className={fieldCls + " w-full bg-white px-3"} disabled={!clientState || citiesQuery.isLoading} required>
-                    <option value="">{!clientState ? "Primeiro selecione o estado" : citiesQuery.isLoading ? "Carregando cidades…" : "Selecione sua cidade"}</option>
-                    {citiesQuery.data?.map((item) => <option key={item.id} value={item.nome}>{item.nome}</option>)}
-                  </select>
+                  <SearchableSelect
+                    id="client-city"
+                    value={clientCity}
+                    options={cityOptions}
+                    onChange={setClientCity}
+                    placeholder={!clientState ? "Primeiro selecione o estado" : "Digite o nome da cidade"}
+                    disabled={!clientState}
+                    loading={!!clientState && citiesQuery.isLoading}
+                    className={fieldCls}
+                    emptyMessage="Nenhuma cidade encontrada neste estado."
+                  />
+                  {citiesQuery.isError && clientState && <p className="text-xs text-destructive">Não foi possível carregar as cidades.</p>}
                 </div>
                 {clientCity && serviceCitiesQuery.isLoading && <p className="text-xs font-semibold text-[#58736a]">Verificando cobertura da região…</p>}
                 {clientCity && serviceCitiesQuery.isError && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-800">Não foi possível verificar o atendimento agora. Tente novamente.</p>}
