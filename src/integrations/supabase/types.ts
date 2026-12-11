@@ -209,7 +209,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          state?: string | null
           address?: string | null
           address_complement?: string | null
           bathrooms?: number | null
@@ -251,7 +250,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          state?: string | null
           address?: string | null
           address_complement?: string | null
           bathrooms?: number | null
@@ -648,7 +646,6 @@ export type Database = {
       }
       profiles: {
         Row: {
-          state: string | null
           address: string | null
           address_complement: string | null
           address_neighborhood: string | null
@@ -681,6 +678,7 @@ export type Database = {
           rating: number
           regions: string | null
           specialties: string[]
+          state: string | null
           suspended_until: string | null
           total_bookings: number
           total_reviews: number
@@ -720,6 +718,7 @@ export type Database = {
           rating?: number
           regions?: string | null
           specialties?: string[]
+          state?: string | null
           suspended_until?: string | null
           total_bookings?: number
           total_reviews?: number
@@ -758,6 +757,7 @@ export type Database = {
           rating?: number
           regions?: string | null
           specialties?: string[]
+          state?: string | null
           suspended_until?: string | null
           total_bookings?: number
           total_reviews?: number
@@ -1124,6 +1124,13 @@ export type Database = {
           specialties: string[]
           total_bookings: number
           total_reviews: number
+        }[]
+      }
+      get_public_professional_booking_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          professional_id: string
+          total_bookings: number
         }[]
       }
       has_role: {
