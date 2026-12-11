@@ -11,7 +11,6 @@ import { PasswordChecklist } from "@/shared/components/PasswordChecklist";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { useServerFn } from "@tanstack/react-start";
 import { toMessage } from "@/shared/lib/result";
 import { ArrowLeft, ArrowRight, Briefcase, Check, Sparkles, User as UserIcon } from "lucide-react";
 import { useBranding } from "@/hooks/use-branding";
