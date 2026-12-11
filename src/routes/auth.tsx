@@ -72,7 +72,9 @@ function AuthPage() {
   const [cnpj, setCnpj] = useState("");
   const [busy, setBusy] = useState(false);
   const [signupError, setSignupError] = useState("");
-  const [legacy, setLegacy] = useState(false);
+  // Clientes são cadastrados com telefone; profissionais entram por e-mail.
+  const [legacy, setLegacy] = useState(role === "client");
+  useEffect(() => setLegacy(role === "client"), [role]);
   const [sending, setSending] = useState(false);
   const sendSetup = useServerFn(sendPasswordSetupEmail);
   const { logoUrl } = useBranding();
@@ -237,7 +239,7 @@ function AuthPage() {
                 {busy ? "..." : <>Entrar <ArrowRight className="size-[18px]" /></>}
               </Button>
             </form>
-            <button type="button" className="w-full text-center text-[13.5px] font-bold text-[var(--bc-teal)] hover:underline" disabled={busy} onClick={() => setLegacy(!legacy)}>{legacy ? "Entrar com e-mail" : "Entrar com WhatsApp (contas antigas)"}</button>
+            <button type="button" className="w-full text-center text-[13.5px] font-bold text-[var(--bc-teal)] hover:underline" disabled={busy} onClick={() => setLegacy(!legacy)}>{legacy ? "Entrar com e-mail" : "Entrar com WhatsApp"}</button>
             {legacy && <PasswordSetupCard highlighted={false} sending={sending} onRequest={requestPasswordSetup} />}
             <p className="text-center text-sm font-semibold text-[#4A6B6B]">
               Não tem conta?{" "}
