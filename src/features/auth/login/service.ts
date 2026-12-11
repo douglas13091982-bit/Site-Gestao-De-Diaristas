@@ -15,11 +15,10 @@ export type LoginRole = "client" | "professional";
  * Login com senha. Nunca revela se o e-mail existe: em caso de credenciais
  * inválidas, apenas propaga o erro para exibição genérica na UI.
  */
-export async function signInWithPassword(identifier: string, password: string) {
-  const value = identifier.trim();
-  const credentials = value.includes("@")
-    ? { email: value.toLowerCase(), password }
-    : { phone: normalizeLoginPhone(value), password };
+export async function signInWithPassword(email: string, password: string) {
+  const value = email.trim().toLowerCase();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)) throw new Error("Informe um e-mail válido.");
+  const credentials = { email: value, password };
   const { error } = await supabase.auth.signInWithPassword(credentials);
   if (error) throw error;
   return { ok: true as const };
@@ -35,7 +34,7 @@ function signupErrorMessage(error: { code?: string; status?: number }) {
     case "user_already_exists":
       return "Este e-mail ou WhatsApp já está cadastrado. Use a opção Entrar.";
     case "validation_failed":
-      return "Confira seu nome, o WhatsApp com DDD e os requisitos da senha.";
+      return "Confira seu nome, e-mail, WhatsApp e os requisitos da senha.";
     case "weak_password":
       return "Essa senha foi recusada. Confira os requisitos abaixo do campo e escolha outra senha.";
     case "over_request_rate_limit":
@@ -44,7 +43,7 @@ function signupErrorMessage(error: { code?: string; status?: number }) {
     case "signup_disabled":
     case "phone_provider_disabled":
     case "sms_send_failed":
-      return "O cadastro por WhatsApp está indisponível no momento. Entre em contato com o suporte.";
+      return "O cadastro está indisponível no momento. Entre em contato com o suporte.";
     default:
       return signupFallback;
   }
@@ -67,8 +66,8 @@ export async function signUpAccount(args: {
 }) {
   const phone = normalizeLoginPhone(args.phone);
   const email = args.email?.trim().toLowerCase() ?? "";
-  if (args.role === "professional" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error("Informe um e-mail válido para receber o link de confirmação.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Informe um e-mail válido para criar sua conta.");
   }
   const isBusiness = args.role === "client" && !!args.isBusiness;
   const companyName = sanitizeText(args.companyName ?? "", { maxLength: 160, collapseWhitespace: true });
@@ -102,24 +101,19 @@ export async function signUpAccount(args: {
       full_name: fullName,
       phone,
       role: args.role,
+      email,
       ...(args.role === "client" && paymentEmail.success ? { payment_email: paymentEmail.data } : {}),
     },
   };
-  const { data, error } = await (args.role === "professional"
-    ? supabase.auth.signUp({
-        email,
-        password: args.password,
-        options: { ...signupOptions, emailRedirectTo: `${window.location.origin}/pro` },
-      })
-    : supabase.auth.signUp({
-        phone,
-        password: args.password,
-        options: signupOptions,
-      })
-  ).catch(() => { throw new Error(signupFallback); });
+  const redirectPath = args.role === "professional" ? "/pro" : "/cliente";
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password: args.password,
+    options: { ...signupOptions, emailRedirectTo: `${window.location.origin}${redirectPath}` },
+  }).catch(() => { throw new Error(signupFallback); });
   if (error) throw new Error(signupErrorMessage(error));
   if (!data.user) throw new Error("Não foi possível criar a conta.");
-  if (args.role === "professional" && !data.session) {
+  if (!data.session) {
     return { ok: true as const, needsEmailConfirmation: true as const };
   }
   if (!data.session) {
