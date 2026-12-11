@@ -251,6 +251,7 @@ function AuthPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="client-state" className={lblCls}>Estado</Label>
                   <SearchableSelect
+                    id="client-state"
                     value={clientState}
                     options={stateOptions}
                     onChange={(next) => { setClientState(next); setClientCity(""); }}
@@ -264,6 +265,7 @@ function AuthPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="client-city" className={lblCls}>Cidade</Label>
                   <SearchableSelect
+                    id="client-city"
                     value={clientCity}
                     options={cityOptions}
                     onChange={setClientCity}
