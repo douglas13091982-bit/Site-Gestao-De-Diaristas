@@ -107,7 +107,7 @@ function AuthPage() {
     },
     staleTime: 60 * 1000,
   });
-  const normalizedCity = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLocaleLowerCase("pt-BR");
+  const normalizedCity = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("pt-BR");
   const clientCityIsServed = serviceCitiesQuery.data?.some(
     (item) => item.state.toUpperCase() === clientState && normalizedCity(item.name) === normalizedCity(clientCity),
   ) ?? false;
