@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toMessage } from "@/shared/lib/result";
-import { ArrowLeft, ArrowRight, Briefcase, Check, Sparkles, User as UserIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Briefcase, Check, MapPin, Sparkles, User as UserIcon } from "lucide-react";
 import { useBranding } from "@/hooks/use-branding";
 import { trackMeta } from "@/lib/meta-pixel";
 import {
@@ -282,7 +282,13 @@ function AuthPage() {
                 {clientCity && serviceCitiesQuery.isSuccess && (
                   clientCityIsServed
                     ? <p className="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800">Atendemos na sua região! Você já pode continuar o cadastro.</p>
-                    : <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-800">Ainda não atendemos na sua região. Estamos trabalhando para chegar até você!</p>
+                    : <div role="alert" className="flex flex-col items-center gap-2.5 rounded-2xl border border-[#EBCB8D] bg-[#FFF7E8] px-4 py-5 text-center shadow-[0_4px_14px_-8px_rgba(135,82,15,.28)]">
+                      <span className="grid size-11 place-items-center rounded-full bg-[#FCE8C1] text-[#A56816]">
+                        <MapPin className="size-5" />
+                      </span>
+                      <p className="text-[15px] font-extrabold leading-snug text-[#87520F]">Ainda não atendemos na sua região</p>
+                      <p className="text-sm font-semibold leading-relaxed text-[#795D35]">Estamos trabalhando para chegar até você!</p>
+                    </div>
                 )}
               </div>
             )}
